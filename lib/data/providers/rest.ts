@@ -13,6 +13,7 @@ import { createObservation, createRawImport } from '@/lib/data/providers/shared'
 import type { ObservationProvider, WeekProviderContext } from '@/lib/data/providers/types'
 import { loadSeasonGames, type ScheduleGame } from '@/lib/nfl/schedule'
 import type { TeamCode } from '@/lib/nfl/teams'
+import { gameWindowEnd, isKickoffTbd } from '@/lib/nfl/game'
 import { getVenueWeatherProfile } from '@/lib/nfl/venues'
 
 const EARTH_RADIUS_MILES = 3958.8
@@ -28,6 +29,7 @@ export type TeamRestContext = {
   consecutive_road_games: boolean
   travel_miles_from_home: number | null
   data_scope: 'regular_season_schedule'
+  kickoff_time_tbd?: true
 }
 
 function availability(checkedAt: string, count: number): SnapshotAvailability {
@@ -60,6 +62,11 @@ function gameIncludesTeam(game: ScheduleGame, team: TeamCode): boolean {
   return game.away_team === team || game.home_team === team
 }
 
+function easternDay(kickoff: string): number {
+  // en-CA formats as YYYY-MM-DD, which Date.parse reads as UTC midnight.
+  return Date.parse(new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date(kickoff)))
+}
+
 function isRoadGame(game: ScheduleGame, team: TeamCode): boolean {
   return game.neutral_site || game.away_team === team
 }
@@ -77,8 +84,12 @@ export function deriveTeamRestContext(params: {
     .filter(game => gameIncludesTeam(game, params.team))
     .filter(game => Date.parse(game.kickoff) < Date.parse(params.game.kickoff))
     .at(-1)
+  // A TBD kickoff is a placeholder instant, so count whole calendar days instead.
+  const timeTbd = Boolean(previousGame) && [previousGame!, params.game].some(game => isKickoffTbd(game.kickoff))
   const turnaroundHours = previousGame
-    ? (Date.parse(params.game.kickoff) - Date.parse(previousGame.kickoff)) / (60 * 60 * 1000)
+    ? (timeTbd
+        ? easternDay(params.game.kickoff) - easternDay(previousGame.kickoff)
+        : Date.parse(params.game.kickoff) - Date.parse(previousGame.kickoff)) / (60 * 60 * 1000)
     : null
   const scheduleSpot = turnaroundHours === null
     ? 'opening_week'
@@ -112,6 +123,7 @@ export function deriveTeamRestContext(params: {
     consecutive_road_games: Boolean(previousGame && isRoadGame(previousGame, params.team) && isRoadGame(params.game, params.team)),
     travel_miles_from_home: travelMiles,
     data_scope: 'regular_season_schedule',
+    ...(timeTbd ? { kickoff_time_tbd: true as const } : {}),
   }
 }
 
@@ -154,7 +166,7 @@ export const scheduleRestProvider: ObservationProvider = {
       },
       observedAt: checkedAt,
       effectiveAt: checkedAt,
-      expiresAt: new Date(Date.parse(item.game.kickoff) + 6 * 60 * 60 * 1000).toISOString(),
+      expiresAt: new Date(gameWindowEnd(item.game.kickoff)).toISOString(),
       importedAt: checkedAt,
       rawImportId: rawImport.raw_import_id,
       providerRecordId: `${item.game.game_id}:${item.context.team}`,

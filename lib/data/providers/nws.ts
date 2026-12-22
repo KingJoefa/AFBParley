@@ -8,6 +8,7 @@ import {
 } from '@/lib/data/contracts'
 import { createObservation, createRawImport } from '@/lib/data/providers/shared'
 import type { ObservationProvider, WeekProviderContext } from '@/lib/data/providers/types'
+import { isKickoffTbd } from '@/lib/nfl/game'
 import { getVenueWeatherProfile } from '@/lib/nfl/venues'
 
 const NWS_TERMS_URL = 'https://www.weather.gov/documentation/services-web-api'
@@ -91,6 +92,14 @@ async function collectGameWeather(
         checkedAt,
         message: 'Enclosed venue; exterior weather is not treated as a game condition',
       }),
+    }
+  }
+
+  if (isKickoffTbd(game.kickoff)) {
+    return {
+      observations: [],
+      rawImports: [],
+      availability: state({ state: 'missing', checkedAt, message: 'Kickoff time is not set yet' }),
     }
   }
 

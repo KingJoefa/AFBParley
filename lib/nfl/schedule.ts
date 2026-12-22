@@ -4,6 +4,8 @@ import { z } from 'zod'
 import {
   createGameId,
   GameSchema,
+  gameWindowEnd,
+  isKickoffTbd,
   GameStatusSchema,
   SeasonSchema,
   TeamCodeSchema,
@@ -63,7 +65,6 @@ export type LoadedSchedule = {
 export class ScheduleNotFoundError extends Error {}
 
 const SCHEDULES_ROOT = path.join(process.cwd(), 'data', 'schedules')
-const GAME_WINDOW_MS = 6 * 60 * 60 * 1000
 
 function environmentInteger(value?: string): number | undefined {
   if (!value?.trim()) return undefined
@@ -96,6 +97,7 @@ function readSeasonSchedule(season: number): SeasonSchedule {
 }
 
 function formatEasternTime(kickoff: string): string {
+  if (isKickoffTbd(kickoff)) return 'Time TBD'
   const date = new Date(kickoff)
   const weekday = new Intl.DateTimeFormat('en-US', {
     weekday: 'short',
@@ -124,7 +126,7 @@ function priorityWeek(schedule: SeasonSchedule, now: Date): number {
   const chronological = [...schedule.games].sort((left, right) => (
     Date.parse(left.kickoff) - Date.parse(right.kickoff)
   ))
-  return chronological.find(game => Date.parse(game.kickoff) + GAME_WINDOW_MS >= now.getTime())?.week
+  return chronological.find(game => gameWindowEnd(game.kickoff) >= now.getTime())?.week
     ?? chronological.at(-1)?.week
     ?? 1
 }
