@@ -45,9 +45,9 @@ SWANTAIL_SCRIPT_MODEL=gpt-4o-mini # Optional model override
 POSTGRES_URL=postgres://...        # Managed Postgres for snapshots and lineage
 CRON_SECRET=...                    # Protects scheduled ingestion
 SWANTAIL_NWS_USER_AGENT=...        # App identity and owner contact for NWS
-NFL_SEASON=2026                   # Optional schedule override
-NFL_WEEK=1                        # Optional schedule override
 ```
+
+The app picks the latest season and the current week from the schedule. To pin one (for local debugging), set the optional `NFL_SEASON` and `NFL_WEEK` overrides; do not set them in production, where they would freeze the week.
 
 After attaching Postgres, apply the schema with `npm run db:migrate`. Until both Postgres and `CRON_SECRET` are configured, the daily cron exits successfully without ingesting data.
 
