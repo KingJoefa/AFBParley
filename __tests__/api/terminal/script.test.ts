@@ -12,6 +12,7 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.useRealTimers()
+  vi.unstubAllGlobals()
   if (originalApiKey === undefined) delete process.env.OPENAI_API_KEY
   else process.env.OPENAI_API_KEY = originalApiKey
 })
@@ -89,5 +90,43 @@ describe('/api/terminal/script', () => {
   it('rejects mutually exclusive anchors', async () => {
     const response = await POST(request({ ...selection, anchor_ids: ['game_over', 'game_under'] }))
     expect(response.status).toBe(400)
+  })
+
+  it('sends a token-capped request built from server facts to the model', async () => {
+    process.env.OPENAI_API_KEY = 'test-key'
+    const draft = {
+      title: 'Model title',
+      summary: 'Model summary',
+      causal_chain: [
+        { agent_id: 'weather', statement: 'Conditions narrow the passing game.' },
+        { agent_id: 'pressure', statement: 'Protection breaks down on long downs.' },
+      ],
+      key_conditions: ['Pressure keeps arriving'],
+      failure_conditions: ['Both offenses stay ahead of the sticks'],
+    }
+    const fetcher = vi.fn<typeof fetch>(async () => new Response(JSON.stringify({
+      choices: [{ message: { content: JSON.stringify(draft) } }],
+    }), { status: 200, headers: { 'Content-Type': 'application/json' } }))
+    vi.stubGlobal('fetch', fetcher)
+
+    const body = await (await POST(request(selection))).json()
+    const sent = JSON.parse(String(fetcher.mock.calls[0][1]?.body))
+
+    expect(body.script.generation).toBe('model')
+    expect(body.script.title).toBe('Model title')
+    expect(sent.max_completion_tokens).toBe(2000)
+    expect(JSON.parse(sent.messages[1].content).matchup).toBe('New England Patriots @ Seattle Seahawks')
+  })
+
+  it('falls back to the deterministic script when the model call fails, without retrying', async () => {
+    process.env.OPENAI_API_KEY = 'test-key'
+    const fetcher = vi.fn<typeof fetch>(async () => new Response('{}', { status: 500 }))
+    vi.stubGlobal('fetch', fetcher)
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+
+    const body = await (await POST(request(selection))).json()
+
+    expect(body.script.generation).toBe('deterministic')
+    expect(fetcher).toHaveBeenCalledTimes(1)
   })
 })
