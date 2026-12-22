@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { GET } from '@/app/api/nfl/schedule/route'
 import { loadSchedule } from '@/lib/nfl/schedule'
 
@@ -9,6 +9,7 @@ const ORIGINAL_ENV = {
 }
 
 afterEach(() => {
+  vi.useRealTimers()
   for (const [key, value] of Object.entries(ORIGINAL_ENV)) {
     if (value === undefined) delete process.env[key]
     else process.env[key] = value
@@ -70,6 +71,8 @@ describe('NFL schedule', () => {
   })
 
   it('serves the upcoming Week 1 slate as the default API view', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-08-09T12:00:00Z'))
     delete process.env.NFL_SEASON
     delete process.env.NFL_YEAR
     delete process.env.NFL_WEEK

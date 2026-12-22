@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { POST } from '@/app/api/terminal/scenario/route'
 import { loadSchedule } from '@/lib/nfl/schedule'
 
@@ -10,6 +10,15 @@ function request(body: unknown): Request {
   })
 }
 describe('/api/terminal/scenario', () => {
+  // The route follows the wall clock, so pin it to the Week 1 slate these cases assert on.
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-08-09T12:00:00Z'))
+  })
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
   it('accepts only games from the operational week', async () => {
     const response = await POST(request({ game_id: 'not-current', agent_ids: ['weather'] }))
     expect(response.status).toBe(409)
