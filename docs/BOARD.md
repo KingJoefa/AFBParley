@@ -12,9 +12,20 @@ The record for the area owner. Resume from this file, not from memory.
 - Build and type check pass. Tests: 36 of 37; the failure is a wall-clock test (`__tests__/api/nfl/schedule.test.ts`, "upcoming Week 1 slate"), so CI is red on any new run. `[V]`
 - The app has moved to Week 16. Week 18 ends 2027-01-10. No postseason schedule exists. `[V]`
 - Production (`afb-parley.vercel.app`) serves Week 16 with no database, and a script request came back `deterministic-v1`: there is no OpenAI key, or the model call is failing silently. Live users get only Rest/Travel findings and template text. `[V]`
-- Jobs in flight: **none**.
+- Jobs in flight: **Job 1, awaiting acceptance**.
 
-## Top three risks
+## Job 1: reported done, owner-verified, awaiting acceptance
+
+Branch `claude/job1-stop-the-bleeding`. Not merged, so **production still has the old code**.
+
+- Tests 48/48, type check and build pass, production dependency audit is 0. `[V]`
+- Script route takes ids only; forged scenario, unknown game and oversized bodies are rejected on a local production server. `[V]`
+- 17 kickoffs updated. Weeks 1-16 match nflverse; the five changed Week 17 times match the league's finalized schedule as reported by CBS Sports and NFL.com. `[V]`
+- Week 18 shows "Time TBD". `[V code]`
+
+Still open: no rate limit or auth on the script route; no real model or database call tested; dev-only audit findings (2 critical); CI does not run `build`; React 18 is deprecated by Next 16.5; stale `broadcast` fields; the script route now re-resolves from the latest snapshot rather than a stored revision.
+
+## Top three risks (on `main`)
 
 1. **The product says nothing, live, today.** Only Rest/Travel returns a matchup finding; four of ten lenses have no data source at all. The script repeats lens definitions. `[V]`
 2. **Vulnerable dependencies.** `next@16.3.0` carries critical advisories; `npm audit --omit=dev` reports 7 (1 critical, 4 high). `[V]` Which apply on Vercel is not assessed.
@@ -90,7 +101,7 @@ Rule once reconciled: GitHub is the only source of truth, the checkout lives out
 
 ## Briefs (proposed, not launched)
 
-### Job 1: stop the bleeding
+### Job 1: stop the bleeding (run 2026-12-22)
 
 - **Outcome:** green CI, correct kickoffs, no client-trusted prompt, patched dependencies.
 - **Ground:** findings 1, 2, 7; risks 2 and 3. Preserve PR #16.
