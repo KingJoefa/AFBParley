@@ -11,14 +11,14 @@ The record for the area owner. Resume from this file, not from memory.
 - `main` = `ad7da6d`, last pushed to 2026-08-16. `[V]`
 - Build and type check pass. Tests: 36 of 37; the failure is a wall-clock test (`__tests__/api/nfl/schedule.test.ts`, "upcoming Week 1 slate"), so CI is red on any new run. `[V]`
 - The app has moved to Week 16. Week 18 ends 2027-01-10. No postseason schedule exists. `[V]`
-- Production (`afb-parley.vercel.app`) not yet inspected: its env vars, database and OpenAI key are unknown.
+- Production (`afb-parley.vercel.app`) serves Week 16 with no database, and a script request came back `deterministic-v1`: there is no OpenAI key, or the model call is failing silently. Live users get only Rest/Travel findings and template text. `[V]`
 - Jobs in flight: **none**.
 
 ## Top three risks
 
-1. **Open prompt proxy.** With an OpenAI key and no database, `/api/terminal/script` sends whatever scenario the client posts to the model, with no auth, rate limit or size cap. A forged, self-contradicting request returned 200 and passed evaluation. `[V]`
+1. **The product says nothing, live, today.** Only Rest/Travel returns a matchup finding; four of ten lenses have no data source at all. The script repeats lens definitions. `[V]`
 2. **Vulnerable dependencies.** `next@16.3.0` carries critical advisories; `npm audit --omit=dev` reports 7 (1 critical, 4 high). `[V]` Which apply on Vercel is not assessed.
-3. **The product says nothing.** Without a database, only Rest/Travel returns a matchup finding; four of ten lenses have no data source at all. The script repeats lens definitions. `[V]`
+3. **Latent open prompt proxy.** Once a working OpenAI key is set without a database, `/api/terminal/script` sends whatever scenario the client posts to the model, with no auth, rate limit or size cap. A forged, self-contradicting request returned 200 and passed evaluation locally. `[V]` Do not add the key before Job 1.
 
 ## Verdict
 
@@ -92,8 +92,8 @@ Rule once reconciled: GitHub is the only source of truth, the checkout lives out
 
 ### Job 1: stop the bleeding
 
-- **Outcome:** green CI, correct kickoffs, no open model proxy, patched dependencies.
-- **Ground:** findings 1, 2, 7; risks 1 and 2. Preserve PR #16.
+- **Outcome:** green CI, correct kickoffs, no client-trusted prompt, patched dependencies.
+- **Ground:** findings 1, 2, 7; risks 2 and 3. Preserve PR #16.
 - **Authority:** edit and commit on one new branch. No merge, no deploy, no env changes.
 - **Do:** fix the clock test with a fixed date; refresh the schedule; send only `game_id`, lens ids and anchor ids and rebuild on the server; add size cap, timeout and `max_tokens`; upgrade `next` and `zod`; remove the week pin.
 - **Limits:** one worker, 60 minutes; stop if a dependency upgrade needs code redesign.
