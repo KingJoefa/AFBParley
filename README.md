@@ -21,7 +21,7 @@ Active-week matchup
 
 - `GET /api/nfl/schedule` returns only the operational week while the full released schedule remains backend reference data.
 - `POST /api/terminal/scenario` accepts a current-week `game_id` and selected Game Agents, then reads the latest stored snapshot when configured.
-- `POST /api/terminal/script` accepts a resolved scenario and compatible outcome anchors.
+- `POST /api/terminal/script` accepts `game_id`, `agent_ids`, compatible `anchor_ids`, and an optional `parent_script_id`. The server rebuilds the scenario itself and returns it with the script.
 - `GET /api/cron/ingest` is the secured scheduled boundary for provider imports and immutable snapshots.
 - `lib/bet-station/contracts.ts` defines the lineage-preserving handoff and reserved position families without adding betting behavior to the terminal.
 - The terminal has no free-text hypothesis, odds paste, output mode, future-week navigation, or parlay builder.

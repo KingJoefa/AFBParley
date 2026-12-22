@@ -175,10 +175,16 @@ export default function AssistedBuilder() {
       const response = await fetch('/api/terminal/script', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ scenario, anchor_ids: selectedAnchorIds }),
+        body: JSON.stringify({
+          game_id: scenario.game.game_id,
+          agent_ids: scenario.selected_agent_ids,
+          anchor_ids: selectedAnchorIds,
+        }),
       })
       const body = await response.json()
       if (!response.ok) throw new Error(body.error ?? 'The Game Script could not be generated')
+      // The server re-resolves the scenario, so show the one the script was written from.
+      setScenario(ScenarioResolutionSchema.parse(body.scenario))
       setScript(GameScriptSchema.parse(body.script))
     } catch (scriptError) {
       setError((scriptError as Error).message)

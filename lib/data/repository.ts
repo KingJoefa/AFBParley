@@ -6,7 +6,6 @@ import {
 import { getDatabase, isDatabaseConfigured } from '@/lib/data/database'
 import {
   GameScriptSchema,
-  ScenarioResolutionSchema,
   ScriptEvaluationSchema,
   type GameScript,
   type ScenarioResolution,
@@ -168,20 +167,6 @@ export async function persistScenario(scenario: ScenarioResolution): Promise<'st
     on conflict (scenario_revision_id) do nothing
   `
   return 'stored'
-}
-
-export async function loadScenarioRevision(revisionId: string): Promise<ScenarioResolution | null> {
-  const sql = getDatabase()
-  if (!sql) return null
-  const rows = await sql<{ payload: unknown }[]>`
-    select payload
-    from scenarios
-    where scenario_revision_id = ${revisionId}
-    limit 1
-  `
-  if (!rows[0]) return null
-  const parsed = ScenarioResolutionSchema.safeParse(rows[0].payload)
-  return parsed.success ? parsed.data : null
 }
 
 export async function persistScript(params: {
