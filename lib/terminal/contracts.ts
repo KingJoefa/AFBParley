@@ -239,11 +239,13 @@ export const GameScriptSchema = z.object({
   model_id: z.string().min(1),
 })
 
+// Strict: the client names a selection; the server supplies every fact about it.
 export const ScriptRequestSchema = z.object({
-  scenario: ScenarioResolutionSchema,
-  anchor_ids: z.array(ScenarioAnchorIdSchema).min(1),
-  parent_script_id: z.string().min(1).optional(),
-})
+  game_id: z.string().min(1).max(64),
+  agent_ids: z.array(GameAgentIdSchema).min(1).max(GAME_AGENT_IDS.length),
+  anchor_ids: z.array(ScenarioAnchorIdSchema).min(1).max(SCENARIO_ANCHOR_IDS.length),
+  parent_script_id: z.string().min(1).max(128).optional(),
+}).strict()
 
 export const ScriptEvaluationSchema = z.object({
   evaluation_version: z.literal('script-eval-v1'),

@@ -3,7 +3,7 @@
   "season": 2026,
   "season_label": "2026-27",
   "season_type": "regular",
-  "imported_at": "2026-08-09T23:55:09.589Z",
+  "imported_at": "2026-12-22T18:30:00.000Z",
   "sources": [
     {
       "name": "NFL schedule",
@@ -14,6 +14,16 @@
       "name": "ESPN scoreboard API",
       "url": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=2026&seasontype=2&week={week}",
       "role": "structured game data"
+    },
+    {
+      "name": "nflverse schedules (games.csv)",
+      "url": "https://github.com/nflverse/nfldata/blob/master/data/games.csv",
+      "role": "kickoff refresh 2026-12-22, weeks 1-16"
+    },
+    {
+      "name": "NFL Week 17 flex announcement",
+      "url": "https://www.nfl.com/news/nfl-finalizes-week-17-schedule-broncos-patriots-flexed-to-sunday-night-football",
+      "role": "week 17 kickoff refresh 2026-12-22 (read via search summaries, page not fetched)"
     }
   ],
   "games": [
@@ -836,7 +846,7 @@
       "week": 5,
       "away_team": "CHI",
       "home_team": "GB",
-      "kickoff": "2026-10-11T20:25:00.000Z",
+      "kickoff": "2026-10-11T17:00:00.000Z",
       "status": "scheduled",
       "neutral_site": false,
       "venue": "Lambeau Field",
@@ -1463,7 +1473,7 @@
       "week": 9,
       "away_team": "LV",
       "home_team": "SF",
-      "kickoff": "2026-11-08T21:05:00.000Z",
+      "kickoff": "2026-11-08T21:25:00.000Z",
       "status": "scheduled",
       "neutral_site": false,
       "venue": "Levi's Stadium",
@@ -1738,7 +1748,7 @@
       "week": 11,
       "away_team": "JAX",
       "home_team": "NYG",
-      "kickoff": "2026-11-22T18:00:00.000Z",
+      "kickoff": "2026-11-22T21:25:00.000Z",
       "status": "scheduled",
       "neutral_site": false,
       "venue": "MetLife Stadium",
@@ -1782,7 +1792,7 @@
       "week": 11,
       "away_team": "PIT",
       "home_team": "PHI",
-      "kickoff": "2026-11-22T21:25:00.000Z",
+      "kickoff": "2026-11-22T18:00:00.000Z",
       "status": "scheduled",
       "neutral_site": false,
       "venue": "Lincoln Financial Field",
@@ -1881,7 +1891,7 @@
       "week": 12,
       "away_team": "LV",
       "home_team": "CLE",
-      "kickoff": "2026-11-29T18:00:00.000Z",
+      "kickoff": "2026-11-30T01:20:00.000Z",
       "status": "scheduled",
       "neutral_site": false,
       "venue": "Huntington Bank Field",
@@ -1936,7 +1946,7 @@
       "week": 12,
       "away_team": "TEN",
       "home_team": "JAX",
-      "kickoff": "2026-11-29T21:05:00.000Z",
+      "kickoff": "2026-11-29T18:00:00.000Z",
       "status": "scheduled",
       "neutral_site": false,
       "venue": "EverBank Stadium",
@@ -1969,7 +1979,7 @@
       "week": 12,
       "away_team": "NE",
       "home_team": "LAC",
-      "kickoff": "2026-11-30T01:20:00.000Z",
+      "kickoff": "2026-11-29T21:05:00.000Z",
       "status": "scheduled",
       "neutral_site": false,
       "venue": "SoFi Stadium",
@@ -2255,7 +2265,7 @@
       "week": 14,
       "away_team": "KC",
       "home_team": "CIN",
-      "kickoff": "2026-12-13T21:25:00.000Z",
+      "kickoff": "2026-12-13T18:00:00.000Z",
       "status": "scheduled",
       "neutral_site": false,
       "venue": "Paycor Stadium",
@@ -2530,7 +2540,7 @@
       "week": 16,
       "away_team": "TB",
       "home_team": "ATL",
-      "kickoff": "2026-12-27T05:00:00.000Z",
+      "kickoff": "2026-12-27T18:00:00.000Z",
       "status": "scheduled",
       "neutral_site": false,
       "venue": "Mercedes-Benz Stadium"
@@ -2540,7 +2550,7 @@
       "week": 16,
       "away_team": "CIN",
       "home_team": "IND",
-      "kickoff": "2026-12-27T05:00:00.000Z",
+      "kickoff": "2026-12-26T21:30:00.000Z",
       "status": "scheduled",
       "neutral_site": false,
       "venue": "Lucas Oil Stadium"
@@ -2550,7 +2560,7 @@
       "week": 16,
       "away_team": "WAS",
       "home_team": "MIN",
-      "kickoff": "2026-12-27T05:00:00.000Z",
+      "kickoff": "2026-12-27T01:00:00.000Z",
       "status": "scheduled",
       "neutral_site": false,
       "venue": "U.S. Bank Stadium"
@@ -2560,7 +2570,7 @@
       "week": 16,
       "away_team": "CAR",
       "home_team": "PIT",
-      "kickoff": "2026-12-27T05:00:00.000Z",
+      "kickoff": "2026-12-27T18:00:00.000Z",
       "status": "scheduled",
       "neutral_site": false,
       "venue": "Acrisure Stadium"
@@ -2669,7 +2679,7 @@
       "week": 17,
       "away_team": "DEN",
       "home_team": "NE",
-      "kickoff": "2027-01-03T05:00:00.000Z",
+      "kickoff": "2027-01-04T01:20:00.000Z",
       "status": "scheduled",
       "neutral_site": false,
       "venue": "Gillette Stadium"
@@ -2679,7 +2689,7 @@
       "week": 17,
       "away_team": "KC",
       "home_team": "LAC",
-      "kickoff": "2027-01-03T05:00:00.000Z",
+      "kickoff": "2027-01-03T01:00:00.000Z",
       "status": "scheduled",
       "neutral_site": false,
       "venue": "SoFi Stadium"
@@ -2689,7 +2699,7 @@
       "week": 17,
       "away_team": "LAR",
       "home_team": "TB",
-      "kickoff": "2027-01-03T05:00:00.000Z",
+      "kickoff": "2027-01-03T18:00:00.000Z",
       "status": "scheduled",
       "neutral_site": false,
       "venue": "Raymond James Stadium"
@@ -2699,7 +2709,7 @@
       "week": 17,
       "away_team": "WAS",
       "home_team": "JAX",
-      "kickoff": "2027-01-03T05:00:00.000Z",
+      "kickoff": "2027-01-02T21:30:00.000Z",
       "status": "scheduled",
       "neutral_site": false,
       "venue": "EverBank Stadium"
@@ -2808,7 +2818,7 @@
       "week": 17,
       "away_team": "PHI",
       "home_team": "SF",
-      "kickoff": "2027-01-04T01:20:00.000Z",
+      "kickoff": "2027-01-03T21:25:00.000Z",
       "status": "scheduled",
       "neutral_site": false,
       "venue": "Levi's Stadium",

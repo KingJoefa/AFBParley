@@ -1,4 +1,4 @@
-import { mkdir, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 
 const season = Number(process.argv[2] ?? 2026)
@@ -66,6 +66,35 @@ if (games.length !== 272 || uniqueEvents.size !== games.length) {
   throw new Error(`Expected 272 unique regular-season games, received ${games.length}`)
 }
 
+const outputDir = path.join(process.cwd(), 'data', 'schedules')
+const outputPath = path.join(outputDir, `${season}.json`)
+
+// Never let a source that still shows a placeholder undo a known kickoff, and
+// print every change so a stale source is visible before it is committed.
+const easternClock = new Intl.DateTimeFormat('en-US', {
+  hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'America/New_York',
+})
+const isTbd = kickoff => easternClock.format(new Date(kickoff)) === '00:00'
+const previousGames = await readFile(outputPath, 'utf8')
+  .then(text => JSON.parse(text).games)
+  .catch(error => {
+    if (error.code === 'ENOENT') return []
+    throw error
+  })
+const previousById = new Map(previousGames.map(game => [game.external_id, game]))
+
+for (const game of games) {
+  const previous = previousById.get(game.external_id)
+  if (!previous || previous.kickoff === game.kickoff) continue
+  const label = `Week ${game.week} ${game.away_team} at ${game.home_team}`
+  if (isTbd(game.kickoff) && !isTbd(previous.kickoff)) {
+    console.warn(`${label}: source has no time, keeping ${previous.kickoff}`)
+    game.kickoff = previous.kickoff
+  } else {
+    console.log(`${label}: ${previous.kickoff} -> ${game.kickoff}`)
+  }
+}
+
 const document = {
   schema_version: 1,
   season,
@@ -87,8 +116,6 @@ const document = {
   games,
 }
 
-const outputDir = path.join(process.cwd(), 'data', 'schedules')
-const outputPath = path.join(outputDir, `${season}.json`)
 await mkdir(outputDir, { recursive: true })
 await writeFile(outputPath, `${JSON.stringify(document, null, 2)}\n`, 'utf8')
 

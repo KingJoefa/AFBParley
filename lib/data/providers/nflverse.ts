@@ -1,4 +1,5 @@
 import { parse } from 'csv-parse/sync'
+import { gameWindowEnd } from '@/lib/nfl/game'
 import {
   IngestionFeedResultSchema,
   type IngestionFeedResult,
@@ -154,7 +155,7 @@ export const nflverseInjuryProvider: ObservationProvider = {
         },
         observedAt,
         effectiveAt: game.kickoff,
-        expiresAt: new Date(Date.parse(game.kickoff) + 6 * 60 * 60 * 1000).toISOString(),
+        expiresAt: new Date(gameWindowEnd(game.kickoff)).toISOString(),
         importedAt: checkedAt,
         rawImportId: rawImport.raw_import_id,
         providerRecordId: `${context.season}:${context.week}:${row.gsis_id || row.full_name}`,

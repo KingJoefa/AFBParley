@@ -25,6 +25,27 @@ export const GameSchema = z.object({
 
 export type Game = z.infer<typeof GameSchema>
 
+const GAME_WINDOW_MS = 6 * 60 * 60 * 1000
+const DAY_MS = 24 * 60 * 60 * 1000
+
+const EASTERN_CLOCK = new Intl.DateTimeFormat('en-US', {
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23',
+  timeZone: 'America/New_York',
+})
+
+// Schedule sources publish midnight Eastern for games whose time the league
+// has not set. No NFL game kicks off then, so only the date is meaningful.
+export function isKickoffTbd(kickoff: string): boolean {
+  return EASTERN_CLOCK.format(new Date(kickoff)) === '00:00'
+}
+
+// When a game stops counting as current. A TBD game may start at any time that day.
+export function gameWindowEnd(kickoff: string): number {
+  return Date.parse(kickoff) + GAME_WINDOW_MS + (isKickoffTbd(kickoff) ? DAY_MS : 0)
+}
+
 export function createGameId(params: {
   season: number
   week: number

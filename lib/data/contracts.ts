@@ -43,7 +43,7 @@ export const ObservationValueSchema = z.union([
   z.boolean(),
   z.null(),
   z.array(z.unknown()),
-  z.record(z.unknown()),
+  z.record(z.string(), z.unknown()),
 ])
 
 export const ObservationSchema = z.object({
@@ -125,7 +125,7 @@ export const IngestionFeedResultSchema = z.object({
   message: z.string().min(1).optional(),
   raw_imports: z.array(RawImportSchema),
   observations: z.array(ObservationSchema),
-  game_states: z.record(SnapshotAvailabilitySchema),
+  game_states: z.record(z.string(), SnapshotAvailabilitySchema),
 })
 
 export type ObservationAgentId = z.infer<typeof ObservationAgentIdSchema>

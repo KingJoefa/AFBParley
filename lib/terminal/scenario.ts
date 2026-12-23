@@ -419,7 +419,12 @@ function restEvidence(observations: Observation[], game: ScenarioGame): EventEvi
       ],
       caveats: openingWeek
         ? ['Preseason games are intentionally excluded from the rest calculation.']
-        : ['Schedule-derived rest does not yet include overtime or player snap load.'],
+        : [
+            'Schedule-derived rest does not yet include overtime or player snap load.',
+            ...(away.kickoff_time_tbd || home.kickoff_time_tbd
+              ? ['A kickoff time is not set yet, so turnaround is counted in calendar days.']
+              : []),
+          ],
     },
     evidence_state: state === 'material' ? 'observed_support' : 'observed_context',
     observations,

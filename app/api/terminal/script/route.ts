@@ -1,16 +1,14 @@
 import OpenAI from 'openai'
 import { NextResponse } from 'next/server'
-import {
-  isDatabaseConfigured,
-  loadScenarioRevision,
-  persistScript,
-} from '@/lib/data/repository'
+import { persistScript } from '@/lib/data/repository'
+import { readLimitedBody } from '@/lib/terminal/body'
 import {
   ScriptRequestSchema,
   type ScenarioAnchorId,
   type ScenarioResolution,
 } from '@/lib/terminal/contracts'
 import { evaluateScript } from '@/lib/terminal/evaluate'
+import { resolveCurrentScenario } from '@/lib/terminal/resolve'
 import {
   ScriptDraftSchema,
   createDeterministicDraft,
@@ -19,6 +17,11 @@ import {
 } from '@/lib/terminal/script'
 
 export const dynamic = 'force-dynamic'
+export const maxDuration = 30
+
+const MAX_BODY_BYTES = 4 * 1024
+const MODEL_TIMEOUT_MS = 20_000
+const MODEL_MAX_TOKENS = 2_000
 
 function validateAnchorSelection(scenario: ScenarioResolution, anchorIds: ScenarioAnchorId[]): string | null {
   const anchors = new Map(scenario.anchors.map(anchor => [anchor.id, anchor]))
@@ -76,11 +79,12 @@ async function generateDraft(
   if (!apiKey) return null
 
   try {
-    const client = new OpenAI({ apiKey })
+    const client = new OpenAI({ apiKey, timeout: MODEL_TIMEOUT_MS, maxRetries: 0 })
     const modelId = process.env.SWANTAIL_SCRIPT_MODEL ?? 'gpt-4o-mini'
     const response = await client.chat.completions.create({
       model: modelId,
       temperature: 0.35,
+      max_completion_tokens: MODEL_MAX_TOKENS,
       response_format: { type: 'json_object' },
       messages: [
         {
@@ -99,38 +103,46 @@ async function generateDraft(
     const content = response.choices[0]?.message?.content
     if (!content) return null
     return { draft: ScriptDraftSchema.parse(JSON.parse(content)), modelId }
-  } catch {
+  } catch (error) {
+    // Name only: provider messages can echo request content or key fragments.
+    console.error('Script model call failed:', error instanceof Error ? error.name : 'unknown')
     return null
   }
 }
 
 export async function POST(request: Request) {
+  const text = await readLimitedBody(request, MAX_BODY_BYTES)
+  if (text === null) {
+    return NextResponse.json({ error: 'Request body is too large' }, { status: 413 })
+  }
+
   let body: unknown
   try {
-    body = await request.json()
+    body = JSON.parse(text)
   } catch {
     return NextResponse.json({ error: 'Request body must be valid JSON' }, { status: 400 })
   }
 
   const parsed = ScriptRequestSchema.safeParse(body)
   if (!parsed.success) {
-    return NextResponse.json({ error: 'Invalid scenario or anchor selection' }, { status: 400 })
+    return NextResponse.json({ error: 'Invalid matchup, agent, or anchor selection' }, { status: 400 })
   }
 
-  let scenario = parsed.data.scenario
-  if (isDatabaseConfigured()) {
-    try {
-      const storedScenario = await loadScenarioRevision(scenario.scenario_revision_id)
-      if (!storedScenario) {
-        return NextResponse.json(
-          { error: 'The stored scenario revision is unavailable; resolve the agents again' },
-          { status: 409 },
-        )
-      }
-      scenario = storedScenario
-    } catch {
-      return NextResponse.json({ error: 'Scenario storage is unavailable' }, { status: 503 })
+  let scenario: ScenarioResolution
+  try {
+    const resolved = await resolveCurrentScenario({
+      gameId: parsed.data.game_id,
+      agentIds: parsed.data.agent_ids,
+    })
+    if (!resolved) {
+      return NextResponse.json(
+        { error: 'That matchup is not part of the active week' },
+        { status: 409 },
+      )
     }
+    scenario = resolved.scenario
+  } catch {
+    return NextResponse.json({ error: 'The scenario could not be resolved' }, { status: 503 })
   }
 
   const selectedAnchorIds = new Set(parsed.data.anchor_ids)
@@ -155,7 +167,7 @@ export async function POST(request: Request) {
   const evaluation = evaluateScript({ scenario, script })
   try {
     const persistence = await persistScript({ script, evaluation })
-    return NextResponse.json({ script, evaluation, persistence })
+    return NextResponse.json({ scenario, script, evaluation, persistence })
   } catch {
     return NextResponse.json({ error: 'Script storage is unavailable' }, { status: 503 })
   }

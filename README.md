@@ -21,7 +21,7 @@ Active-week matchup
 
 - `GET /api/nfl/schedule` returns only the operational week while the full released schedule remains backend reference data.
 - `POST /api/terminal/scenario` accepts a current-week `game_id` and selected Game Agents, then reads the latest stored snapshot when configured.
-- `POST /api/terminal/script` accepts a resolved scenario and compatible outcome anchors.
+- `POST /api/terminal/script` accepts `game_id`, `agent_ids`, compatible `anchor_ids`, and an optional `parent_script_id`. The server rebuilds the scenario itself and returns it with the script.
 - `GET /api/cron/ingest` is the secured scheduled boundary for provider imports and immutable snapshots.
 - `lib/bet-station/contracts.ts` defines the lineage-preserving handoff and reserved position families without adding betting behavior to the terminal.
 - The terminal has no free-text hypothesis, odds paste, output mode, future-week navigation, or parlay builder.
@@ -45,9 +45,9 @@ SWANTAIL_SCRIPT_MODEL=gpt-4o-mini # Optional model override
 POSTGRES_URL=postgres://...        # Managed Postgres for snapshots and lineage
 CRON_SECRET=...                    # Protects scheduled ingestion
 SWANTAIL_NWS_USER_AGENT=...        # App identity and owner contact for NWS
-NFL_SEASON=2026                   # Optional schedule override
-NFL_WEEK=1                        # Optional schedule override
 ```
+
+The app picks the latest season and the current week from the schedule. To pin one (for local debugging), set the optional `NFL_SEASON` and `NFL_WEEK` overrides; do not set them in production, where they would freeze the week.
 
 After attaching Postgres, apply the schema with `npm run db:migrate`. Until both Postgres and `CRON_SECRET` are configured, the daily cron exits successfully without ingesting data.
 
