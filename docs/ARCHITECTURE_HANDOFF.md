@@ -38,7 +38,7 @@ There are no accounts, saved scripts, or sharing today, so nothing currently nee
 - A live script request returned `deterministic-v1` with persistence `not_configured` `[V]`. Either no model key is set or the call is failing silently.
 - That request was NYG at DET, played indoors at Ford Field. The script listed "Weather: the selected assumption remains material throughout the matchup" as a key condition `[V]`. The roof type is already in `lib/nfl/venues.ts`.
 
-The ingestion code itself works. Run twice against a local Postgres 16 with live nflverse feeds, it took about one second per run and wrote 16 snapshots each time `[V]`. The weather feed could not be tested because the sandbox blocks `api.weather.gov`.
+The ingestion code itself works. Run twice against a local Postgres 16 with live nflverse and National Weather Service feeds, it took 4 to 8 seconds per run and wrote 16 snapshots each time `[V]`. All 12 games in non-enclosed stadiums got a forecast.
 
 ### 3.2 Findings don't discriminate
 
@@ -69,9 +69,9 @@ A lens with no data falls back to fixed outcomes in `AGENT_ANCHORS` (`lib/termin
 | --- | --- |
 | The UI's default pair, no database | under, grind, run-heavy: **identical for 16 of 16** |
 | Efficiency alone, no database | blowout: **16 of 16** |
-| All ten lenses, live data connected | over and blowout: **16 of 16** |
+| All ten lenses, all live feeds connected | over and blowout: **12 of 16**; under and grind: the 4 with a weather finding |
 
-So connecting the database does not fix this. Delete the fallback.
+Connecting the data only partly fixes this. Pace, Quarterback, and Momentum have no data, yet their fixed votes still set the default to over and blowout; one weather finding is enough to flip it. Delete the fallback.
 
 ### 3.4 Season averages miss who is playing
 
@@ -87,7 +87,7 @@ So connecting the database does not fix this. Delete the fallback.
 
 - Weather expires after 6 hours, but the cron runs every 24 `[C]`. Weather would be stale most of each day.
 - All 126 Week 16 injury rows had a blank game status on Wednesday `[V]`. Final designations arrive close to kickoff, so a once-daily pull can miss them.
-- Retractable-roof and canopy stadiums host 65 of 272 games, and `weatherEvidence` ignores the roof field `[C]`.
+- Retractable-roof and canopy stadiums host 65 of 272 games, and `weatherEvidence` ignores the roof field. This week it called rain at Atlanta's retractable-roof stadium material and suggested under, grind, and run-heavy `[V]`.
 - Nine international games have no venue profile, so they get no weather or travel `[V]`.
 
 ### 3.7 The season ends in code before it ends on the field
@@ -185,7 +185,7 @@ This makes invented numbers structurally impossible. Invented *causes* still nee
 | `docs/agents/*` | **Keep as research.** Treat failure modes as test cases. |
 | `__tests__/` | **Keep** schedule, team, kickoff, and route tests. Replace those asserting fixed anchors. |
 
-If the database stays for any reason, fix these first: `ingest.ts:38` filters by game but not by lens, so it stores team stats three times per snapshot (446 stored, 254 unique) `[V]`; an unknown `parent_script_id` causes a database error and a 503 `[V]`; and regenerating a script with the same inputs overwrites the earlier one `[C]`.
+If the database stays for any reason, fix these first: `ingest.ts:38` filters by game but not by lens, so it stores team stats three times per snapshot (458 stored, 266 unique) `[V]`; an unknown `parent_script_id` causes a database error and a 503 `[V]`; and regenerating a script with the same inputs overwrites the earlier one `[C]`.
 
 ## 7. Definition of serviceable
 
@@ -271,7 +271,7 @@ Agents should not settle these. Work can start on the defaults.
 
 **Limits.** Injury files hold final reports, so that lens had more information than it would live. Weather and Rest were not run through the engine. The 2026 season includes games through Week 15.
 
-**Not tested.** Weather service calls, any real model call, production under load, the interface in a browser, and paid data providers.
+**Not tested.** Any real model call, production under load, the interface in a browser, and paid data providers.
 
 **Baseline to reproduce first:**
 
