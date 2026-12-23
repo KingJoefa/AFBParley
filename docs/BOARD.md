@@ -6,17 +6,22 @@ The record for the area owner. Resume from this file, not from memory.
 
 **Evidence marks:** `[V]` verified by the owner (run, or code read), `[R]` reported by a review worker and not re-checked, `[I]` inferred.
 
+## Checkpoint: 2026-12-23
+
+PR #17 (Job 1) was accepted and merged as `1558e1b`. Production was checked after deploy: Week 16 kickoffs correct, old script request shape rejected (400), new shape returns a `deterministic` script, no database. `[V]` Jobs in flight: **none**. A check of the Drive folder `swantail-angles` is scheduled for 2026-12-24 17:00 ET (HOU at PHI).
+
+The 2026-12-22 notes below describe `main` before the merge.
+
 ## Checkpoint: 2026-12-22
 
 - `main` = `ad7da6d`, last pushed to 2026-08-16. `[V]`
 - Build and type check pass. Tests: 36 of 37; the failure is a wall-clock test (`__tests__/api/nfl/schedule.test.ts`, "upcoming Week 1 slate"), so CI is red on any new run. `[V]`
 - The app has moved to Week 16. Week 18 ends 2027-01-10. No postseason schedule exists. `[V]`
 - Production (`afb-parley.vercel.app`) serves Week 16 with no database, and a script request came back `deterministic-v1`: there is no OpenAI key, or the model call is failing silently. Live users get only Rest/Travel findings and template text. `[V]`
-- Jobs in flight: **Job 1, awaiting acceptance**.
 
-## Job 1: reported done, owner-verified, awaiting acceptance
+## Job 1: accepted and merged 2026-12-23
 
-Branch `claude/job1-stop-the-bleeding`. Not merged, so **production still has the old code**.
+Branch `claude/job1-stop-the-bleeding`, merged through PR #17.
 
 - Tests 48/48, type check and build pass, production dependency audit is 0. `[V]`
 - Script route takes ids only; forged scenario, unknown game and oversized bodies are rejected on a local production server. `[V]`
@@ -25,7 +30,9 @@ Branch `claude/job1-stop-the-bleeding`. Not merged, so **production still has th
 
 Still open: no rate limit or auth on the script route; no real model or database call tested; dev-only audit findings (2 critical); CI does not run `build`; React 18 is deprecated by Next 16.5; stale `broadcast` fields; the script route now re-resolves from the latest snapshot rather than a stored revision.
 
-## Top three risks (on `main`)
+## Top three risks
+
+Risk 2's production audit is now clean, and risk 3 is narrowed to spend: the client can no longer supply facts, but there is still no rate limit or auth.
 
 1. **The product says nothing, live, today.** Only Rest/Travel returns a matchup finding; four of ten lenses have no data source at all. The script repeats lens definitions. `[V]`
 2. **Vulnerable dependencies.** `next@16.3.0` carries critical advisories; `npm audit --omit=dev` reports 7 (1 critical, 4 high). `[V]` Which apply on Vercel is not assessed.
