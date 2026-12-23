@@ -154,7 +154,7 @@ Two rules keep this honest: `engine/` never performs I/O, and **the backtest imp
 | --- | --- |
 | Publish a file, not Postgres | About 16 games, read-mostly, one writer. Dated copies provide replay. Add a database when saved scripts or accounts exist. |
 | Publish outside the deployment | Data refreshes should not need a redeploy, and a bad deploy should not lose data. |
-| Default store: Vercel Blob | Avoids republishing data from a public repository before rights are settled. |
+| Default store: a `data` branch | Needs no extra secret, and Git history gives dated copies. Use Vercel Blob if the project turns commercial. |
 | GitHub Actions for the job | Handles large files and flexible schedules. Scheduled runs can be late, so the app must display data age. |
 | Weather on request | It is the only fact that goes stale within hours. |
 | Fact IDs, not free numbers | See below. |
@@ -243,18 +243,21 @@ Freeze the contracts first. After that, streams A to D own separate folders and 
 
 **If time is short,** ship schedule, quarterback-adjusted efficiency, and weather end to end before widening. That is a complete product slice.
 
-## 9. Decisions for the project owner
+## 9. Decisions from the project owner
 
-Agents should not settle these. Work can start on the defaults.
+Answered 2026-12-23. These replace any conflicting line in this document, `docs/PRODUCT_CONTRACT.md`, or `docs/BOARD.md`.
 
-| # | Decision | Default until answered |
+| # | Decision | Answer |
 | --- | --- | --- |
-| 1 | May the spread and total be shown to users? Recommended: yes, as labeled context. "Covers" means nothing without a number. | Backtest only; not shown |
-| 2 | Personal project, free public tool, or commercial product? This determines data rights. | Non-commercial, with attribution |
-| 3 | Model provider, key, and monthly cap? | Build and test with a stub |
-| 4 | Is this for the current playoffs or the 2027 season? | Playoffs, with the short slice in Section 8 |
-| 5 | May agents run Section 8 in parallel? | **Answered 2026-12-23: yes.** The two-job limit is lifted. Approval, launch, and acceptance stay with the project owner, as `docs/BOARD.md` says. |
-| 6 | Approve deleting the database layer and Bet Station code? | Build alongside; delete nothing |
+| 1 | Show the spread and total to users? | **Yes**, with source and time. |
+| 2 | Audience | **A public project for friends and family.** Non-commercial; credit data sources. |
+| 3 | Model provider | **Claude API, $10 per month to start.** |
+| 4 | Target | **This season, and the playoffs especially.** Ship the short slice in Section 8 first, then widen. |
+| 5 | Agents in parallel | **Yes**, no job limit. |
+| 6 | Delete the database layer and Bet Station code | **Yes, if** a full review finds them unneeded and not the best path. Record the reasoning. |
+| 7 | Authority | **The owner agent has full control to deliver**, including review, acceptance, merge, and release. |
+
+Because the project is public and non-commercial, the data file may be published to a dedicated `data` branch instead of Vercel Blob. That needs no extra secret.
 
 ## 10. Corrections to existing documents
 

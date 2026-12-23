@@ -2,7 +2,7 @@
 
 The record for the area owner. Resume from this file, not from memory.
 
-**Authority (Z5 A4):** write briefs, sequence work, send weak work back. Never approve, launch or accept. The two-job limit was lifted by the project owner on 2026-12-23 for the parallel plan in `docs/ARCHITECTURE_HANDOFF.md`, Section 8.
+**Authority:** from 2026-12-23 the owner agent has full control to deliver: sequence, review, accept, merge, and release, with no job limit. Granted by the project owner; see `docs/ARCHITECTURE_HANDOFF.md`, Section 9. This replaces the earlier "never approve, launch or accept" rule.
 
 **Evidence marks:** `[V]` verified by the owner (run, or code read), `[R]` reported by a review worker and not re-checked, `[I]` inferred.
 
