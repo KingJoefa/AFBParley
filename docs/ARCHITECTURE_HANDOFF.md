@@ -253,7 +253,7 @@ Agents should not settle these. Work can start on the defaults.
 | 2 | Personal project, free public tool, or commercial product? This determines data rights. | Non-commercial, with attribution |
 | 3 | Model provider, key, and monthly cap? | Build and test with a stub |
 | 4 | Is this for the current playoffs or the 2027 season? | Playoffs, with the short slice in Section 8 |
-| 5 | May agents run Section 8 in parallel? `docs/BOARD.md` caps work at two jobs in flight and reserves approval, launch, and acceptance. | **The board's limit stands** |
+| 5 | May agents run Section 8 in parallel? | **Answered 2026-12-23: yes.** The two-job limit is lifted. Approval, launch, and acceptance stay with the project owner, as `docs/BOARD.md` says. |
 | 6 | Approve deleting the database layer and Bet Station code? | Build alongside; delete nothing |
 
 ## 10. Corrections to existing documents

@@ -2,7 +2,7 @@
 
 The record for the area owner. Resume from this file, not from memory.
 
-**Authority (Z5 A4):** write briefs, sequence work, send weak work back. Never approve, launch or accept. At most two jobs in flight.
+**Authority (Z5 A4):** write briefs, sequence work, send weak work back. Never approve, launch or accept. The two-job limit was lifted by the project owner on 2026-12-23 for the parallel plan in `docs/ARCHITECTURE_HANDOFF.md`, Section 8.
 
 **Evidence marks:** `[V]` verified by the owner (run, or code read), `[R]` reported by a review worker and not re-checked, `[I]` inferred.
 
