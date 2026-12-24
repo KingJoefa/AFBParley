@@ -60,7 +60,7 @@ Update this section at every step.
 
 **Blind story review:** all 12 stories matched to the right game with teams and values hidden. The reviewer also found faulty reasoning in most of them (good ranks called weaknesses, a fact pointing the other way). The code check cannot catch that.
 
-**In progress:** prompt now says in a word what each rank means and tells the writer to check each "so". Being measured on a third round of 16 drafts.
+**Third round of drafts:** the prompt now says in a word what each rank means and tells the writer to check each "so". 12 of 16 passed on the first try with the checker unchanged, and the owner agent read all 16: far fewer facts pointing the wrong way. This round was not reviewed blind.
 
 **Next, once the key is added:** write a script for several games on production, read them, and check the server log for rejected drafts.
 

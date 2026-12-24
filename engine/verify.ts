@@ -248,7 +248,7 @@ const VERB_LINK = "(?:is|are|ranks?|sits?|sitting|owns?|has|have|gets?|comes?|po
 
 function checkTeams(field: Field, { game, byToken }: Context): string[] {
   const sideOf = (fact: Fact) => fact.team === game.game.home_team ? 'home' : fact.team === game.game.away_team ? 'away' : null
-  const aliases = { home: /@home|\bhome (?:team|side)\b|\bhosts\b/, away: /@away|\b(?:road|visiting) (?:team|side)\b|\bvisitors\b/ }
+  const aliases = { home: /@home|\bhome (?:team|side|offense|defense|attack|ground game|passing game|run|rush|line|front)\b|\bhosts\b/, away: /@away|\b(?:road|visiting) (?:team|side|offense|defense|attack|ground game|passing game|run|rush|line|front)\b|\bvisitors\b/ }
   const mentions = (side: 'home' | 'away') => aliases[side].test(field.text)
     || [...byToken].some(([token, fact]) => field.text.includes(token) && isPerson(fact) && sideOf(fact) === side)
 
