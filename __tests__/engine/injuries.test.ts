@@ -43,10 +43,10 @@ describe('injuries lens', () => {
     expect(JSON.stringify(finding)).not.toContain('Bench')
   })
 
-  it('leaves quarterbacks to the efficiency lens, with a note', () => {
+  it('leaves quarterbacks out of the count, with a note', () => {
     const finding = run([hurt('Joe Thrower', 'QB', 1), wideout], [])
     expect(finding.state).toBe('quiet')
-    expect(finding.caveats[0]).toContain('Eagles quarterback Joe Thrower is ruled out')
+    expect(finding.caveats[0]).toBe('Quarterback Joe Thrower (Eagles, ruled out) is not in this count.')
     expect(finding.facts.some(fact => fact.text === 'Joe Thrower')).toBe(false)
   })
 
@@ -55,7 +55,7 @@ describe('injuries lens', () => {
     expect(run([wideout], null).state).toBe('no_data')
     const oneSided = run([hurt('Lane Johnson', 'T'), hurt('Gary Guard', 'G')], null)
     expect(oneSided.state).toBe('material')
-    expect(oneSided.detail).toContain('The Texans have not listed any game statuses yet.')
+    expect(oneSided.detail).toContain('The Texans have not said who will miss this game yet.')
   })
 
   it('keeps every number it states in the facts', () => {

@@ -65,6 +65,16 @@ describe('facts', () => {
   })
 })
 
+describe('what the writer is told beyond the facts', () => {
+  it('gets the quarterback note whichever findings are used, and never the screen-only numbers', () => {
+    const [first] = fixtureFindings(game, ['pressure'])
+    const shown = { ...first, facts: first.facts.map(fact => ({ ...fact, value: '+9.99 per play' })) }
+    const { user } = buildStoryPrompt({ game, findings: [shown], outcomeIds: [] })
+    expect(user).toMatch(/Caveat: Joe Milton III.*listed as out/)
+    expect(user).not.toContain('9.99')
+  })
+})
+
 describe('renderStory', () => {
   it('fills every placeholder and lists the facts used', () => {
     for (const entry of GOOD) {

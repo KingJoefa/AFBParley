@@ -1,6 +1,7 @@
 import { FindingSchema, WeekFileSchema, type WeekGame } from '@/engine/contracts'
 import { pace, PACE_RULES } from '@/engine/lenses/pace'
 import sample from '@/engine/sample-week.json'
+import { quarterbackNotes } from '@/engine/lenses/shared'
 
 const week = WeekFileSchema.parse(sample)
 const find = (id: string): WeekGame => structuredClone(week.games.find(item => item.game.game_id.includes(id))!)
@@ -56,8 +57,9 @@ describe('pace lens', () => {
     expect(run(game).state).toBe('quiet')
   })
 
-  it('warns when the quarterback is ruled out or new', () => {
-    expect(run(find('HOU-at-PHI')).caveats.join(' ')).toContain('Joe Milton III is listed as out')
-    expect(run(find('TB-at-ATL')).caveats.join(' ')).toContain('Daniel Jones did not start')
+  it('leaves the quarterback warnings to the note shown once per game', () => {
+    expect(quarterbackNotes(find('HOU-at-PHI')).join(' ')).toMatch(/Joe Milton III.*listed as out/)
+    expect(quarterbackNotes(find('TB-at-ATL')).join(' ')).toContain('Daniel Jones did not start')
+    expect(run(find('HOU-at-PHI')).caveats).toEqual([])
   })
 })

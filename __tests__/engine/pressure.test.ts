@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import sample from '@/engine/sample-week.json'
 import { FindingSchema, WeekFileSchema, type Metric, type Side, type WeekGame } from '@/engine/contracts'
 import { pressure, PRESSURE_RULES } from '@/engine/lenses/pressure'
+import { quarterbackNotes } from '@/engine/lenses/shared'
 
 const base = WeekFileSchema.parse(sample).games[0] // Texans at Eagles
 const metric = (value: number, rank: number): Metric => ({ value, rank, z: (16.5 - rank) / 9 })
@@ -21,7 +22,7 @@ describe('pressure lens', () => {
     const finding = run(value)
     expect(finding.state).toBe('material')
     expect(finding.headline).toBe("The Texans pass rush has a clear edge on the Eagles' protection.")
-    expect(finding.detail).toContain('19% of pass plays, 23rd in the league at avoiding it')
+    expect(finding.detail).toContain('19% of pass plays (23rd in the league at avoiding it')
     expect(PRESSURE_RULES.pressure_cover(input(value))).toBe('away_cover')
   })
 
@@ -50,7 +51,8 @@ describe('pressure lens', () => {
     const away = side(base.away, 12, 10)
     expect(run(game(changed, away)).caveats[0]).toContain('other quarterbacks, not Sam Starter')
     expect(run(game(back, away)).caveats).toEqual([])
-    expect(run(game(out, away)).caveats[0]).toContain('is out')
+    expect(run(game(out, away)).caveats).toEqual([])
+    expect(quarterbackNotes(game(out, away))[0]).toContain('listed as out')
     expect(run(game(home, away)).caveats).toEqual([])
   })
 

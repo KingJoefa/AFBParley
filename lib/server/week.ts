@@ -38,7 +38,7 @@ export async function loadWeek(now = Date.now()): Promise<WeekResponse> {
   const useRemote = remote !== null && Date.parse(remote.generated_at) >= Date.parse(fallback.generated_at)
   const week = useRemote ? remote : fallback
   const age = Math.max(0, (now - Date.parse(week.generated_at)) / HOUR_MS)
-  return { week, origin: useRemote ? 'published' : 'bundled', age_hours: age, stale: age > STALE_HOURS }
+  return { week, origin: useRemote ? 'published' : 'bundled', age_hours: age, stale: age > STALE_HOURS, scripts: Boolean(process.env.ANTHROPIC_API_KEY) }
 }
 
 export async function findGame(gameId: string): Promise<WeekGame | null> {

@@ -51,6 +51,7 @@ async function expectStatus(response, ...allowed) {
 }
 
 let games = []
+let scripts = null
 
 await check('Home page', async () => {
   const response = await request('/')
@@ -69,7 +70,9 @@ await check('Current week', async () => {
     expect(game?.game_id && game.home_team && game.away_team && game.home_team !== game.away_team,
       `a game does not have two teams: ${JSON.stringify(game)}`)
   }
+  expect(typeof body.scripts === 'boolean', `bad scripts ${body.scripts}`)
   games = body.week.games
+  scripts = body.scripts
   if (requirePublished) {
     expect(body.origin === 'published', `week file is ${body.origin}, not published`)
     // After the Super Bowl the job stops publishing until the next season.
@@ -93,6 +96,7 @@ await check('Script', async () => {
     return `${gameId}, story written`
   }
   expect(body.no_story?.reason && body.no_story.message, 'no story and no message saying why')
+  expect(scripts !== (body.no_story.reason === 'not_configured'), `the page says scripts are ${scripts ? 'on' : 'off'}, the writer says ${body.no_story.reason}`)
   return `${gameId}, no story: ${body.no_story.reason}`
 })
 

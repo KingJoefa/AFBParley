@@ -62,6 +62,8 @@ Update this section at every step.
 
 **Third round of drafts:** the prompt now says in a word what each rank means and tells the writer to check each "so". 12 of 16 passed on the first try with the checker unchanged, and the owner agent read all 16: far fewer facts pointing the wrong way. This round was not reviewed blind.
 
+**Outside usability review (2026-12-24):** a reviewer the project owner chose used the live site as a fan would and scored it 6 out of 10. Fixed: an intro line; script controls appear only when scripts are switched on; picks and the script are kept when moving between games; the quarterback note is said once; plainer wording without "EPA"; the number behind each season rank; empty findings share one line; larger checkboxes and a sticky bar on phones; one clock time for freshness. The reviewer has not seen the fixes, and did not compare with the old screen.
+
 **Next, once the key is added:** write a script for several games on production, read them, and check the server log for rejected drafts.
 
 **Not proven yet:** the alert when a data job fails (needs a real failure), the shared daily cap on Vercel, a real script.

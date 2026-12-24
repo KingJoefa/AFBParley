@@ -124,7 +124,7 @@ const STATUS_TEXT: Record<Injury['status'], string> = { out: 'ruled out', doubtf
 
 function describe({ team, filed, missing, questionable, quarterback }: Report): string {
   const name = nickname(team)
-  if (!filed) return `The ${name} have not listed any game statuses yet.`
+  if (!filed) return `The ${name} have not said who will miss this game yet.`
   const byStatus = (status: Injury['status']) => list(missing.filter(injury => injury.status === status).map(described))
   const [out, doubtful] = [byStatus('out'), byStatus('doubtful')]
   return [
@@ -177,7 +177,7 @@ export const injuries: Lens = input => {
   const waiting = both.filter(report => !report.filed)
   // With one report in, a hurt team is already news. "Nobody is hurt" is not.
   if (waiting.length && !hurt.length) {
-    return noData('injuries', `The ${waiting.map(({ team }) => nickname(team)).join(' and the ')} have not listed any game statuses yet.`)
+    return noData('injuries', `The ${waiting.map(({ team }) => nickname(team)).join(' and the ')} have not said who will miss this game yet. Teams usually do a day or two before kickoff.`)
   }
   return {
     lens_id: 'injuries',
@@ -186,10 +186,11 @@ export const injuries: Lens = input => {
     detail: ordered.map(describe).join(' '),
     facts: ordered.flatMap(factsOf),
     caveats: [
-      ...both.flatMap(({ team, filed, quarterback }) => (filed && quarterback
-        ? [`${nickname(team)} quarterback ${quarterback.player} is ${STATUS_TEXT[quarterback.status]}. The efficiency lens covers quarterbacks, so this count leaves them out.`]
+      // quarterbackNotes already covers the listed starter.
+      ...both.flatMap(({ key, team, filed, quarterback }) => (filed && quarterback && quarterback.player !== input.game[key].quarterback?.name
+        ? [`Quarterback ${quarterback.player} (${nickname(team)}, ${STATUS_TEXT[quarterback.status]}) is not in this count.`]
         : [])),
-      'Players on injured reserve do not appear on this report, so they are not counted.',
+      'Players on injured reserve are not counted.',
     ],
   }
 }
