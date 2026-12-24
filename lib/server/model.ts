@@ -10,7 +10,7 @@ import {
   type Story,
   type WeekGame,
 } from '@/engine/contracts'
-import { buildStoryPrompt, renderStory } from '@/engine/story'
+import { buildStoryPrompt, renderStory, useTeamPlaceholders } from '@/engine/story'
 import { buildRetryMessage, verifyDraft } from '@/engine/verify'
 import { MAX_OUTPUT_TOKENS, STORY_MODEL, reserveCall } from '@/lib/server/budget'
 
@@ -50,7 +50,7 @@ async function writeStory(input: StoryInput): Promise<Story> {
       console.error('Story model stopped early:', response.stop_reason)
       throw new NoStory('model_unavailable')
     }
-    const draft = response.parsed_output
+    const draft = useTeamPlaceholders(response.parsed_output, input.game)
     const verdict = verifyDraft(draft, input)
     if (verdict.ok) return renderStory(draft, input)
     console.warn(`Story draft ${attempt} rejected:`, verdict.problems.join(' | '))

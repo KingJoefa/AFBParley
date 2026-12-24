@@ -160,6 +160,7 @@ under underneath unless until up upfield upset us use
 versus very volume wait waiting walk wall want war watch way we wear wears week weight well went were what whatever when whenever where wherever whether which while white who whoever whole whose why wide will win window windows wind winning wins with within without won't work works would wrong
 yards yet you your zone zones
 airing asking attack attacks backs bend bending better beware big-play bleed bleeding body boring bodies brute busted chaos chasing choke cloud clouds collapse comfort comfortable cost costs crack creep crumbles danger deficit depth desperate dictate dink dirt discipline disguise dominate dominates downhill duel dull dam drought early-down easy efficiency escape eyes fear feet fewer finally fire flood fog freedom funnel fuel game-long garbage gas gone grass gravity green grip gusts guts handoffs heat heavyweight hole holes home-run hunting hurry-up ice impatient inches isolation jailbreak kicking knives ladder lanes lean leaning legs lid living lights-out line-of-scrimmage lonely loaded march method misdirection mismatch mismatches missing mud music nasty need needs nerves off-schedule on-schedule option options over-the-top paper parade passive patchwork play-action playmakers pound pounding points-per-play pre-snap quicksand quick-game race rain red-zone reset resistance rope rock roll rollouts rubber ruled runway rust scoreboard scorers second-half separation shootout shovel siege silent sink sitting sixty sky slog slugfest smoke snow squeeze squeezed stagnant statement stale starved starve steady storm street strength suffocate survive swallow swamp sweat swamped tax test tests thread tick ticking timeouts track trading trailing trenchwork tug turf under-center uphill versus vice vise volatile wall-to-wall wave waves weak weakness weather wheel wheels winter wreck yardage year zero
+leaky porous stout solid expected both parts neither either extra shorter longer points possessions
 again's back's defense's offense's quarterback's rush's game's front's line's pocket's clock's nobody's everybody's what's here's who's one's team's coverage's ball's he's she's you're we're they've you'll they'll it'll isn't aren't won't wouldn't couldn't shouldn't hasn't haven't
 altogether defensively offensively ultimately tackling turning blitz-happy sustaining chipping checking dumping
 `.split(/\s+/).filter(Boolean))
@@ -451,7 +452,7 @@ const BETTING = any(
   String.raw`\b(?:a|your|several|multiple|max|few|some) units? (?:on|play)\b(?! (?:the field|offense|defense|third|early))`, String.raw`\b(?:max|full)[- ]unit\b`,
   String.raw`\bguarantee[ds]?\b`, String.raw`\bhammer (?:the )?(?:over|under|line|spread|total|points|this|it)\b`, String.raw`\bhammer (?:the )?@(?:home|away)(?=[.,!;]|$| (?:now|here|at|plus|minus|tonight|before|and don't))`,
   String.raw`\b(?:take|taking|play|like|love|smash|grab|lay|laying|lean|leaning|ride) the (?:over|under|spread|number|underdog|dog|favorite)\b`, String.raw`\b(?:lay|laying|grab|getting|plus|swallow) the points\b`, String.raw`\btake the points\b(?=[.!]|$| (?:with|and (?:run|enjoy|don't|move)|here|tonight))`,
-  String.raw`\bfade (?:the )?@(?:home|away)`, String.raw`\b(?:back|ride) (?:the )?@(?:home|away)(?=[.,!;]|$| to )`, String.raw`\b(?:the play|the pick|our pick|best pick|my pick) (?:is|here)\b`, String.raw`\bcash(?:es|ing)? (?:the |a |your )?(?:ticket|over|under|in on)\b`,
+  String.raw`\bfade (?:the )?@(?:home|away)`, String.raw`\b(?:back|ride) (?:the )?@(?:home|away)(?=[.,!;]|$| to )`, String.raw`\b(?:the play|the pick|our pick|best pick|my pick) (?:is|here)\b`, String.raw`\bcash(?:es|ing)? (?:the |a |your )?(?:ticket|over|under)\b`,
   String.raw`\b(?:the|a|heavy|slight|road|home|clear|big) favorites?\b`, String.raw`\b(?:heavily |slightly )?favored\b`, String.raw`\bunderdogs?\b`,
   String.raw`\b(?:smart|right|sharp|only) (?:play|side) is (?:the )?@(?:home|away)`, String.raw`\bsprinkle (?:a little|some)\b`, String.raw`\b(?:over|under)(?:rated|valued|priced)\b`, String.raw`\b(?:looking for|pick|like) a side\b`, String.raw`\bthe number (?:will|won't|moves|is moving|won|gets away)\b`,
   String.raw`\b(?:put|throw) (?:your |some |the )?(?:money|cash|house)\b`,
@@ -459,7 +460,7 @@ const BETTING = any(
 const CERTAINTY = any(
   String.raw`\bprobabilit(?:y|ies)\b`, String.raw`\bconfidence (?:level|score|rating|is|in this)\b`, String.raw`\b(?:high|low|medium|full|total|complete|our|my|great) confidence\b(?! (?:throw|throws|play))`, String.raw`\bconfidently (?:predict|say|call|expect)\b`, String.raw`\b(?:i'm|we're|we are|i am|very|extremely) confident\b`,
   String.raw`\b(?:predict(?:s|ed|ion|ions|ing)?|projected|projection|our model|the model|the numbers say)\b`, String.raw`\b(?:sure thing|can't miss|can't lose|no-brainer|no doubt|without (?:a )?doubt|without question|foregone conclusion|definitely|certainly|inevitabl[ey]|100)\b`,
-  String.raw`\b(?:good|great|strong|better|best|slim|real|high|low) chances? (?:of|to|that)\b`, String.raw`\b(?:percent|big) chance\b`, String.raw`\bchances of (?:winning|covering)\b`,
+  String.raw`\b(?:good|great|strong|better|best|slim|high|low) chances? (?:of|that|to (?:win|cover|lose))\b`, String.raw`\breal chance (?:of|that|to (?:win|cover|lose))\b`, String.raw`\b(?:percent|big) chance\b`, String.raw`\bchances of (?:winning|covering)\b`,
   String.raw`\b(?:will|should|are|is) (?:probably|likely|certain|sure|bound|destined)(?: to)? (?:win|cover|lose|beat|roll|cruise)\b`, String.raw`\bwill (?:win|cover) (?:the|this) game\b`, String.raw`\bcertain to\b`, String.raw`\bmore often than not,? (?:the )?@(?:home|away) (?:win|cover|come out)\b`,
 )
 // Context no fact ever carries. Allowed only if a given fact uses the word.
@@ -540,7 +541,7 @@ function checkShape(field: Field, values: ReadonlyMap<string, string>): string[]
   const [min, max] = LIMITS[field.kind]
   if (rendered.length < min) return ['is too short to say anything specific']
   if (rendered.length > max) return [`is too long; keep it under ${max} characters`]
-  const repeated = rendered.match(/\b([\p{L}\p{N}%°]+(?: [\p{L}\p{N}%°]+){0,4})\s+\1(?![\p{L}\p{N}])/iu)
+  const repeated = rendered.match(/(?<![\p{L}\p{N}'’])([\p{L}\p{N}%°'’]+(?: [\p{L}\p{N}%°'’]+){0,6})\s+\1(?![\p{L}\p{N}])/iu)
   if (repeated && !/^(?:that|had|drive|play|down)$/i.test(repeated[1])) return [`repeats words once the fact is filled in (${quote(repeated[0])})`]
   return []
 }

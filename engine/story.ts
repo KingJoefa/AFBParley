@@ -2,6 +2,7 @@ import {
   LENS_LABELS,
   type Fact, type Finding, type LensId, type OutcomeId, type Story, type StoryDraft, type WeekGame,
 } from '@/engine/contracts'
+import { nickname } from '@/engine/lenses/shared'
 import { getTeamDisplayName, type TeamCode } from '@/lib/nfl/teams'
 
 // The model writes placeholders; this file decides what it sees and fills the
@@ -77,7 +78,7 @@ You are given one game, a list of facts, and sometimes a scenario the reader cho
 
 HOW TO WRITE VALUES
 - To use a fact, write its id in double braces: {{fact_id}}. The fact's text is dropped in exactly there, so build the sentence around that text and do not repeat its words. If the text is "4th in the league", write "the defense sits {{fact_id}}", not "ranks {{fact_id}} in the league".
-- Write teams only as {{home}} and {{away}}. They become plural nicknames, as in "the {{home}} are" and "the {{home}} offense".
+- Write teams only as {{home}} and {{away}}, in the title too. They become plural nicknames, as in "the {{home}} are" and "the {{home}} offense".
 - Never type a digit, a number word, a fraction or a ranking. This includes "twenty", "half of", "top-five", "double-digit" and "twice as". Ordinary football phrases are fine: third down, second half, fourth quarter, four-man rush, one-score game.
 - Never type the name of a team, city, stadium, player, coach or day. A player appears only if a fact supplies the name.
 - Write everything, including the title, in sentence case. The only capitals are sentence starts, "EPA" and "NFL".
@@ -85,7 +86,8 @@ HOW TO WRITE VALUES
 HOW TO STAY TRUE
 - Each fact has a team: "home", "away" or null. Credit it to that team and name that team in the same step.
 - A fact about an offense is not a fact about the defense.
-- Mention injuries, absences or a quarterback change only if a fact says so, and cite that fact in the same step.
+- Ranks run from 1st, the best, to 32nd, the worst. Do not call a middling rank a strength or a weakness.
+- Mention injuries, absences or a quarterback change only if a fact says so, and cite that fact in the same field. That includes the title and the summary, so leave it out of those if you do not cite it there.
 - Mention wind, rain, snow or temperature only if a weather fact says so, and cite it. Never mention them for an indoor game.
 - A player whose fact says he is out or doubtful is not on the field in this story. Say who is missing; never have him make a play.
 - Do not bring in history, records, streaks, rest, travel, rivalry, coaching or anything else you may know about these teams. It may be out of date.
@@ -101,7 +103,7 @@ WHAT TO RETURN
 - title: a short, specific phrase of about four to nine words. No team needed.
 - summary: two or three sentences giving the shape of the game.
 - steps: two to five steps in causal order. Each one follows from the last. Each has the lens_id of the facts it rests on; if it cites facts, at least one must be from that lens. One or two sentences each.
-- breaks_if: two or three specific on-field events that would undo this story.
+- breaks_if: two or three specific on-field events that would undo this story. Read each one back: if it would help the story along, it does not belong here.
 - Cite at least two different facts overall when three or more are available. Prefer the few that matter over listing all of them. The reader should be able to tell this game from any other.
 - Plain text only: no markup, links, lists or emoji.
 
@@ -120,7 +122,7 @@ export function outcomePremise(outcome: OutcomeId, game: WeekGame): string {
     if (spread === undefined || spread === 0) return `the {{${side}}} beat the spread`
     const favored = side === 'home' ? spread < 0 : spread > 0
     return favored
-      ? `the {{${side}}}, who are favored, win by more than the spread asks`
+      ? `the {{${side}}}, who are favored, win by more than the spread asks, which here is ${Math.abs(spread) <= 3.5 ? 'a small margin, not a rout' : Math.abs(spread) <= 7.5 ? 'a comfortable margin, not a rout' : 'a wide margin'}`
       : `the {{${side}}}, who are the underdog, keep it closer than the spread says or win outright`
   }
   switch (outcome) {
@@ -196,6 +198,23 @@ export function storyValues(game: WeekGame, facts: readonly Fact[]): Map<string,
     ['home', teamNickname(game.game.home_team)] as const,
     ['away', teamNickname(game.game.away_team)] as const,
   ])
+}
+
+/**
+ * Swaps a typed nickname of either team in this game for its placeholder. The
+ * two read the same, so it saves a retry; every other name is still rejected.
+ */
+export function useTeamPlaceholders(draft: StoryDraft, game: WeekGame): StoryDraft {
+  const { home, away } = Object.fromEntries((['home', 'away'] as const).map(side => (
+    [side, new RegExp(`(?<![\\p{L}\\p{N}])${nickname(game.game[`${side}_team`])}(?![\\p{L}\\p{N}])`, 'gu')]
+  )))
+  const swap = (text: string) => text.replace(home, '{{home}}').replace(away, '{{away}}')
+  return {
+    title: swap(draft.title),
+    summary: swap(draft.summary),
+    steps: draft.steps.map(step => ({ ...step, text: swap(step.text) })),
+    breaks_if: draft.breaks_if.map(swap),
+  }
 }
 
 /** Ids cited anywhere in the draft, in order of first use, without the teams. */

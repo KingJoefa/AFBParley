@@ -137,11 +137,11 @@ export const efficiency: Lens = ({ game }) => {
       if (dropbacks === 0) {
         caveats.push(`${name} has not thrown a pass for the ${one.name} this season, so their offense is an estimate.`)
       } else {
-        const text = `${percent(share)} of the team's pass plays`
+        const text = percent(share)
         facts.push(fact(`${key(one)}_qb_share`, {
           subject: `${name}`, measure: `share of ${one.name} pass plays this season`, text, team: one.team, source: 'pbp',
         }))
-        caveats.push(`${name} has run only ${text} for the ${one.name} this season, so their offense is partly an estimate.`)
+        caveats.push(`${name} has run only ${text} of the ${one.name}' pass plays this season, so their offense is partly an estimate.`)
       }
     }
     if (quarterback.changed) caveats.push(`${name} did not start the ${one.name}' last game.`)
@@ -183,12 +183,12 @@ export const efficiency: Lens = ({ game }) => {
       .sort((a, b) => Math.abs(b.shift) - Math.abs(a.shift))
     const top = moves[0]
     if (!top) return null
-    const text = `${ordinal(top.recent.rank)} over the last four games`
+    const text = ordinal(top.recent.rank)
     facts.push(fact(`${key(top.one)}_${top.unit}_recent`, {
       subject: `${top.one.name} ${top.unit}`, measure: 'rank in points per play (EPA) over the last four games, 1st is best',
       text, team: top.one.team, source: 'pbp',
     }))
-    return `The ${top.one.name} ${top.unit} has been ${top.shift > 0 ? 'better' : 'worse'} lately: ${text}.`
+    return `The ${top.one.name} ${top.unit} has been ${top.shift > 0 ? 'better' : 'worse'} lately: ${text} over the last four games.`
   }
 
   const sentences = [

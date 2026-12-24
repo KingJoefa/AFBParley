@@ -76,7 +76,7 @@ export const pace: Lens = ({ game }) => {
   })]
   const describe = (team: (typeof known)[number]) => {
     const { tempo, pass, plays } = team.numbers
-    const clock = `${tempo.value.toFixed(1)} seconds between snaps`
+    const clock = `${tempo.value.toFixed(1)} seconds`
     const speed = standing(tempo.rank, 'fastest', 'slowest', 'tempo')
     const tendency = standing(pass.rank, 'most pass-heavy', 'most run-heavy', 'how often they pass')
     const count = `${Math.round(plays.value)} plays`

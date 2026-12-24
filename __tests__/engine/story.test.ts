@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { GOOD, caseInput } from '@/engine/evals/cases'
 import { fixtureFindings, sampleGame } from '@/engine/evals/fixtures'
-import { buildStoryPrompt, renderStory, renderText, storyFacts, storyFindings } from '@/engine/story'
+import { buildStoryPrompt, renderStory, renderText, storyFacts, storyFindings, useTeamPlaceholders } from '@/engine/story'
 
 const game = sampleGame('HOU-at-PHI')
 const findings = fixtureFindings(game, ['efficiency', 'pressure', 'weather'])
@@ -37,6 +37,13 @@ describe('buildStoryPrompt', () => {
 
   it('throws when there is nothing to write from', () => {
     expect(() => buildStoryPrompt({ game, findings: [], outcomeIds: [] })).toThrow()
+  })
+})
+
+describe('useTeamPlaceholders', () => {
+  it('swaps typed nicknames of this game only', () => {
+    const draft = { title: 'Texans lean on the run', summary: "The Eagles' line and the Cowboys", steps: [], breaks_if: [] }
+    expect(useTeamPlaceholders(draft, game)).toMatchObject({ title: '{{away}} lean on the run', summary: "The {{home}}' line and the Cowboys" })
   })
 })
 
