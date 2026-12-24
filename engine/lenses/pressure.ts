@@ -59,8 +59,8 @@ export const PRESSURE_RULES: Record<string, (input: LensInput) => OutcomeId | nu
 }
 
 const describe = ({ offense, defense, allowed, rush }: Matchup): string =>
-  `The ${nickname(offense)}' quarterback is hit or sacked on ${percent(allowed.value)} of pass plays, `
-  + `${rankText(allowed)} at avoiding it. The ${nickname(defense)} hit or sack the other quarterback on `
+  `The ${nickname(offense)}' quarterback is hit or sacked on ${percent(allowed.value)} of pass plays (${rankText(allowed)} at avoiding it).`
+  + ` The ${nickname(defense)} hit or sack the other quarterback on `
   + `${percent(rush.value)}, ${rankText(rush)}.`
 
 function factsOf({ key, offense, defense, allowed, rush }: Matchup): Fact[] {
@@ -80,9 +80,8 @@ function quarterbackCaveat(side: Side, team: TeamCode): string[] {
   const { quarterback } = side
   if (!quarterback) return []
   const name = nickname(team)
-  if (quarterback.report_status === 'out' || quarterback.report_status === 'doubtful') {
-    return [`${quarterback.name}, the ${name}' listed starter at quarterback, is ${quarterback.report_status}. A different quarterback may handle pressure differently.`]
-  }
+  // quarterbackNotes already covers a starter who is out.
+  if (quarterback.report_status === 'out' || quarterback.report_status === 'doubtful') return []
   return quarterback.share < 0.5
     ? [`The ${name}' numbers mostly come from games with other quarterbacks, not ${quarterback.name}.`]
     : []

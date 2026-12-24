@@ -1,4 +1,4 @@
-import type { Fact, Finding, Lens, LensId, Metric } from '@/engine/contracts'
+import type { Fact, Finding, Lens, LensId, Metric, WeekGame } from '@/engine/contracts'
 import { getTeamDisplayName, type TeamCode } from '@/lib/nfl/teams'
 
 export type { Fact, Finding, Lens, LensId, LensInput, Metric } from '@/engine/contracts'
@@ -29,6 +29,7 @@ export type FactInput = {
   subject: string // who or what it describes: "Eagles offense", "Jalen Hurts", "Forecast wind"
   measure: string // what is measured: "rank in points added per play"
   text: string // drops into a sentence: "4th in the league"
+  value?: string // the number behind a rank, for the screen only
   team: TeamCode | null
   source: string // "pbp", "games", "injuries", "schedule" or "nws"
 }
@@ -41,6 +42,7 @@ export function factsFor(lens: LensId) {
     return {
       id: `${lens}_${key}`,
       text: input.text,
+      ...(input.value && { value: input.value }),
       label: `${input.subject}, ${input.measure}`,
       team: input.team,
       source_id: input.source,
@@ -65,3 +67,20 @@ export const noData = (lens: LensId, reason: string): Finding => ({
   facts: [],
   caveats: [],
 })
+
+/** What a reader must know about either quarterback. Said once per game, not once per lens. */
+export function quarterbackNotes(game: WeekGame): string[] {
+  return (['away', 'home'] as const).flatMap(key => {
+    const { quarterback } = game[key]
+    if (!quarterback) return []
+    const team = nickname(game.game[`${key}_team`])
+    const { name, report_status: status, changed } = quarterback
+    if (status === 'out' || status === 'doubtful') {
+      return [`${name} is still named as the ${team} starter but is listed as ${status}. The replacement is not known, so read the ${team} offense numbers with care.`]
+    }
+    return [
+      ...(changed ? [`${name} did not start the ${team}' last game, so their recent numbers may not fit.`] : []),
+      ...(status === 'questionable' ? [`${name} is listed as questionable for the ${team}.`] : []),
+    ]
+  })
+}

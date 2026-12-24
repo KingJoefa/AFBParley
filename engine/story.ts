@@ -2,7 +2,7 @@ import {
   LENS_LABELS,
   type Fact, type Finding, type LensId, type OutcomeId, type Story, type StoryDraft, type WeekGame,
 } from '@/engine/contracts'
-import { nickname } from '@/engine/lenses/shared'
+import { nickname, quarterbackNotes } from '@/engine/lenses/shared'
 import { getTeamDisplayName, type TeamCode } from '@/lib/nfl/teams'
 
 // The model writes placeholders; this file decides what it sees and fills the
@@ -186,6 +186,7 @@ export function buildStoryPrompt({ game, findings, outcomeIds }: StoryInput): { 
       `Setting: ${setting(game)}`,
       'Facts:',
       blocks.join('\n\n'),
+      ...quarterbackNotes(game).map(note => `Caveat: ${note}`),
       `Scenario: ${scenario}`,
     ].join('\n\n'),
   }

@@ -17,6 +17,7 @@ import {
   type Side,
   type WeekGame,
 } from '@/engine/contracts'
+import { quarterbackNotes } from '@/engine/lenses/shared'
 import { TEAM_COLORS } from '@/lib/nfl/colors'
 import type { TeamCode } from '@/lib/nfl/teams'
 
@@ -35,14 +36,14 @@ function TeamHeading({ team, side }: { team: TeamCode; side: Side }) {
   )
 }
 
-function FindingRow({ finding, used, onToggle }: { finding: Finding; used: boolean; onToggle: () => void }) {
+// onToggle is missing while written scripts are switched off.
+function FindingRow({ finding, used, onToggle }: { finding: Finding; used: boolean; onToggle?: () => void }) {
   const label = LENS_LABELS[finding.lens_id]
-  const empty = finding.state === 'no_data'
   return (
     <li className="grid gap-x-5 gap-y-2 px-4 py-4 sm:grid-cols-[7rem_minmax(0,1fr)_auto] sm:px-5">
       <h4 className="font-display text-lg font-semibold leading-tight">{label}</h4>
       <div className="min-w-0">
-        <p className={empty ? 'text-soft' : 'font-medium'}>
+        <p className="font-medium">
           {finding.state === 'material' ? <mark>{finding.headline}</mark> : finding.headline}
         </p>
         <p className="mt-1 max-w-prose text-[0.95rem] text-soft">{finding.detail}</p>
@@ -56,17 +57,19 @@ function FindingRow({ finding, used, onToggle }: { finding: Finding; used: boole
               {finding.facts.map(fact => (
                 <div key={fact.id} className="flex justify-between gap-4 py-1.5">
                   <dt className="text-soft">{fact.label}</dt>
-                  <dd className="text-right font-medium tabular-nums">{fact.text}</dd>
+                  <dd className="text-right font-medium tabular-nums">
+                    {fact.text}{fact.value && <span className="font-normal text-soft">, {fact.value}</span>}
+                  </dd>
                 </div>
               ))}
             </dl>
           </details>
         )}
       </div>
-      {!empty && (
-        <label className="flex min-h-[2.75rem] cursor-pointer items-center gap-2 self-start text-sm sm:min-h-0">
+      {onToggle && (
+        <label className="flex min-h-[2.75rem] cursor-pointer items-center gap-2 self-start text-sm">
           <input type="checkbox" className="check" checked={used} onChange={onToggle} />
-          In the script<span className="sr-only">: {label}</span>
+          Use in script<span className="sr-only">: {label}</span>
         </label>
       )}
     </li>
@@ -114,15 +117,29 @@ function StoryView({ result }: { result: ScriptResponse }) {
 
 const STATE_ORDER: Record<Finding['state'], number> = { material: 0, quiet: 1, no_data: 2 }
 
-export default function GameSheet({ item }: { item: WeekGame }) {
+export type Picks = { lenses: LensId[]; outcomes: OutcomeId[]; result: ScriptResponse | null }
+
+export default function GameSheet({ item, scripts, saved, onChange }: {
+  item: WeekGame
+  scripts: boolean
+  saved: Picks | undefined
+  onChange: (picks: Picks) => void
+}) {
   const { game, line } = item
   const [findings, setFindings] = useState<Finding[] | null>(null)
   const [failed, setFailed] = useState(false)
-  const [lenses, setLenses] = useState<LensId[]>([])
-  const [outcomes, setOutcomes] = useState<OutcomeId[]>([])
-  const [result, setResult] = useState<ScriptResponse | null>(null)
+  const [lenses, setLenses] = useState<LensId[]>(saved?.lenses ?? [])
+  const [outcomes, setOutcomes] = useState<OutcomeId[]>(saved?.outcomes ?? [])
+  const [result, setResult] = useState<ScriptResponse | null>(saved?.result ?? null)
   const [writing, setWriting] = useState(false)
   const [error, setError] = useState<string | null>(null)
+
+  const restored = useRef(saved !== undefined)
+  const keep = useRef(onChange)
+  useEffect(() => { keep.current = onChange })
+  useEffect(() => {
+    if (findings) keep.current({ lenses, outcomes, result })
+  }, [findings, lenses, outcomes, result])
 
   const load = useCallback(async (signal?: AbortSignal) => {
     setFailed(false)
@@ -132,8 +149,10 @@ export default function GameSheet({ item }: { item: WeekGame }) {
       const next = GameResponseSchema.parse(await response.json()).findings
       setFindings([...next].sort((a, b) => STATE_ORDER[a.state] - STATE_ORDER[b.state]))
       // Start from what stands out, plus how good the teams are, so every script has both teams in it.
-      setLenses(next.filter(finding => finding.state === 'material' || (finding.lens_id === 'efficiency' && finding.state === 'quiet'))
-        .map(finding => finding.lens_id))
+      if (!restored.current) {
+        setLenses(next.filter(finding => finding.state === 'material' || (finding.lens_id === 'efficiency' && finding.state === 'quiet'))
+          .map(finding => finding.lens_id))
+      }
     } catch {
       if (!signal?.aborted) setFailed(true)
     }
@@ -191,8 +210,26 @@ export default function GameSheet({ item }: { item: WeekGame }) {
 
   const choices = OUTCOME_IDS.filter(id => line || !['spread', 'total'].includes(OUTCOME_GROUP[id]))
 
+  const shownFindings = findings?.filter(finding => finding.state !== 'no_data') ?? []
+  const missing = findings?.filter(finding => finding.state === 'no_data') ?? []
+  // The Injuries line below says this too, and says when to expect them.
+  const notes = [...quarterbackNotes(item), ...item.notes.filter(note => !note.includes('filed injury statuses'))]
+  const section = useRef<HTMLElement>(null)
+
   return (
     <div>
+      <div className="sticky top-0 z-10 -mx-4 mb-4 flex items-center justify-between border-b border-rule bg-field px-4 sm:-mx-6 sm:px-6 lg:hidden">
+        <a href="#" className="flex min-h-[2.75rem] items-center font-semibold underline underline-offset-4">All games</a>
+        {scripts && findings && (
+          <button
+            type="button"
+            className="min-h-[2.75rem] font-semibold underline underline-offset-4"
+            onClick={() => section.current?.scrollIntoView()}
+          >
+            Pick an ending
+          </button>
+        )}
+      </div>
       <div className="grid grid-cols-2 gap-4">
         <TeamHeading team={game.away_team} side={item.away} />
         <TeamHeading team={game.home_team} side={item.home} />
@@ -204,12 +241,12 @@ export default function GameSheet({ item }: { item: WeekGame }) {
       {line ? (
         <p className="mt-1">
           <strong className="font-semibold">{spreadText(item)}, total {line.total}</strong>
-          <span className="text-sm text-soft"> from {line.source}, read {stamp(line.as_of)}</span>
+          <span className="text-sm text-soft"> {game.status === 'scheduled' ? 'latest line from' : 'from'} {line.source}, read {stamp(line.as_of)}</span>
         </p>
       ) : <p className="mt-1 text-soft">No spread or total yet.</p>}
-      {item.notes.length > 0 && (
+      {notes.length > 0 && (
         <ul className="mt-3 max-w-prose space-y-0.5 text-sm text-soft">
-          {item.notes.map(note => <li key={note}>{note}</li>)}
+          {notes.map(note => <li key={note}>{note}</li>)}
         </ul>
       )}
 
@@ -223,23 +260,35 @@ export default function GameSheet({ item }: { item: WeekGame }) {
           </div>
         ) : findings ? (
           <ul className="divide-y divide-rule bg-white">
-            {findings.map(finding => (
+            {shownFindings.map(finding => (
               <FindingRow
                 key={finding.lens_id}
                 finding={finding}
                 used={lenses.includes(finding.lens_id)}
-                onToggle={() => toggleLens(finding.lens_id)}
+                onToggle={scripts ? () => toggleLens(finding.lens_id) : undefined}
               />
             ))}
+            {missing.length > 0 && (
+              <li className="space-y-1 px-4 py-4 text-[0.95rem] text-soft sm:px-5">
+                {missing.map(finding => (
+                  <p key={finding.lens_id}><strong className="font-semibold">{LENS_LABELS[finding.lens_id]}:</strong> {finding.detail}</p>
+                ))}
+              </li>
+            )}
           </ul>
         ) : <p role="status" className="bg-white px-4 py-10 text-soft">Checking the matchup and the forecast…</p>}
       </section>
 
-      {findings && (
-        <section className="mt-8" aria-labelledby="script">
-          <h3 id="script" className="font-display text-2xl font-bold">Script the game</h3>
+      {findings && !scripts && (
+        <p className="mt-6 border-l-4 border-rule pl-4 text-soft">
+          Written scripts are not switched on yet. When they are, you will pick an ending here and get a story built from these findings.
+        </p>
+      )}
+      {findings && scripts && (
+        <section ref={section} className="mt-8 scroll-mt-16" aria-labelledby="script">
+          <h3 id="script" className="font-display text-2xl font-bold">Pick an ending</h3>
           <fieldset className="mt-1">
-            <legend className="text-sm text-soft">Pick how it ends, or leave it open.</legend>
+            <legend className="text-sm text-soft">Choose how the game ends, or leave it open.</legend>
             <div className="mt-3 flex flex-wrap gap-2">
               {choices.map(id => (
                 <button key={id} type="button" className="chip" aria-pressed={outcomes.includes(id)} onClick={() => toggleOutcome(id)}>

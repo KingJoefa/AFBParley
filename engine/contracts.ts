@@ -177,6 +177,7 @@ export type Weather = z.infer<typeof WeatherSchema>
 export const FactSchema = z.object({
   id: z.string().regex(/^[a-z][a-z0-9_]*$/), // unique within a game; prefix with the lens id
   text: z.string().min(1), // drops into a sentence: "4th in the league", "18 mph"
+  value: z.string().min(1).optional(), // the number behind a rank, for the screen only; the writer never sees it
   label: z.string().min(1), // always names its subject: "Eagles offense, rank in EPA per play"
   team: TeamCodeSchema.nullable(), // the team it describes, so a story cannot credit the other one
   source_id: z.string().min(1), // a SourceSchema id, or "nws"
@@ -250,5 +251,6 @@ export const WeekResponseSchema = z.object({
   origin: z.enum(['published', 'bundled']),
   age_hours: z.number().min(0),
   stale: z.boolean(),
+  scripts: z.boolean(), // whether written scripts are switched on
 })
 export type WeekResponse = z.infer<typeof WeekResponseSchema>

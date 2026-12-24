@@ -1,6 +1,7 @@
 import { FindingSchema, WeekFileSchema, type Finding, type WeekGame } from '@/engine/contracts'
 import { efficiency, EFFICIENCY_RULES } from '@/engine/lenses/efficiency'
 import sample from '@/engine/sample-week.json'
+import { quarterbackNotes } from '@/engine/lenses/shared'
 
 const week = WeekFileSchema.parse(sample)
 const find = (id: string): WeekGame => structuredClone(week.games.find(item => item.game.game_id.includes(id))!)
@@ -64,20 +65,27 @@ describe('efficiency lens', () => {
     game.home.quarterback!.report_status = status
     const finding = run(game)
     expect(finding).toMatchObject({ state: 'quiet' })
-    expect(finding.headline).toContain(`Joe Milton III is listed as ${status}`)
+    expect(finding.headline).toContain('no fair read on the Eagles offense')
+    expect(quarterbackNotes(game).join(' ')).toMatch(new RegExp(`Joe Milton III.*listed as ${status}`))
     expect(finding.facts.some(fact => fact.id === 'efficiency_home_pass_offense')).toBe(false)
     expect(finding.facts.find(fact => fact.id === 'efficiency_home_qb_status')).toMatchObject({ text: 'Joe Milton III' })
     game.home.quarterback!.report_status = 'questionable'
     expect(run(game).state).toBe('material')
-    expect(run(game).caveats.join(' ')).toContain('questionable')
+    expect(quarterbackNotes(game).join(' ')).toContain('questionable')
   })
 
   it('warns when the quarterback is new, barely used or unknown', () => {
-    expect(run(find('TB-at-ATL')).caveats.join(' ')).toMatch(/Daniel Jones has not thrown.*did not start/)
+    expect(run(find('TB-at-ATL')).caveats.join(' ')).toContain('Daniel Jones has not thrown')
+    expect(quarterbackNotes(find('TB-at-ATL')).join(' ')).toContain('Daniel Jones did not start')
     expect(run(find('CIN-at-IND')).caveats.join(' ')).toContain('21%')
     const game = find('GB-at-CHI')
     game.home.quarterback = null
     expect(run(game).caveats.join(' ')).toContain('No starting quarterback is listed for the Bears')
+  })
+
+  it('shows the number behind each season rank', () => {
+    const { facts } = run(find('JAX-at-DAL'))
+    expect(facts.find(fact => fact.id === 'efficiency_home_offense')).toMatchObject({ value: expect.stringMatching(/^[+-]?0\.\d\d per play$/) })
   })
 
   it('is not material before three games', () => {

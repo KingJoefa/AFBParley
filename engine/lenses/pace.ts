@@ -98,15 +98,8 @@ export const pace: Lens = ({ game }) => {
   }
   const detail = known.map(describe).join(' ')
 
-  const caveats = known.flatMap(({ name, side, numbers }) => {
-    const quarterback = side.quarterback
-    return [
-      numbers.games < MIN_GAMES ? `The ${name} have played too few games for these ranks to mean much.` : null,
-      quarterback?.report_status === 'out' || quarterback?.report_status === 'doubtful'
-        ? `${quarterback.name} is listed as ${quarterback.report_status}, and the ${name} may play at a different speed without him.` : null,
-      quarterback?.changed ? `${quarterback.name} did not start the ${name}' last game, so their tempo may change.` : null,
-    ].filter((text): text is string => text !== null)
-  })
+  const caveats = known.filter(({ numbers }) => numbers.games < MIN_GAMES)
+    .map(({ name }) => `The ${name} have played too few games for these ranks to mean much.`)
   const material = materialPace(game) !== 0
   return {
     lens_id: 'pace',

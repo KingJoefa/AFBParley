@@ -1,6 +1,6 @@
 import type { LensInput, OutcomeId, Side, WeekGame } from '@/engine/contracts'
 import type { TeamCode } from '@/lib/nfl/teams'
-import { factsFor, nickname, noData, ordinal, percent, rankText, type Fact, type Lens, type Metric } from '@/engine/lenses/shared'
+import { factsFor, nickname, noData, ordinal, percent, rankText, signed, type Fact, type Lens, type Metric } from '@/engine/lenses/shared'
 
 // Each offense against the defense it faces, with the offense re-weighted to the
 // expected quarterback. Net edge = (home offense z - away defense z) minus
@@ -84,6 +84,8 @@ function adjustedRank(offense: Metric, z: number): number {
   return Math.min(32, Math.max(1, Math.round(moved)))
 }
 
+const perPlay = (metric: Metric): string => `${signed(metric.value)} per play`
+
 export const efficiency: Lens = ({ game }) => {
   const home = half(game.game.home_team, game.home)
   const away = half(game.game.away_team, game.away)
@@ -103,11 +105,11 @@ export const efficiency: Lens = ({ game }) => {
   for (const one of [away, home]) {
     const { quarterback, features } = one.side
     facts.push(fact(`${key(one)}_offense`, {
-      subject: `${one.name} offense`, measure: 'season rank in points added per play (EPA), all quarterbacks',
-      text: rankText(one.offense), team: one.team, source: 'pbp',
+      subject: `${one.name} offense`, measure: 'season rank in points added per play, all quarterbacks',
+      text: rankText(one.offense), value: perPlay(one.offense), team: one.team, source: 'pbp',
     }), fact(`${key(one)}_defense`, {
-      subject: `${one.name} defense`, measure: 'season rank in points allowed per play (EPA), 1st is best',
-      text: rankText(one.defense), team: one.team, source: 'pbp',
+      subject: `${one.name} defense`, measure: 'season rank in points allowed per play, 1st is best',
+      text: rankText(one.defense), value: perPlay(one.defense), team: one.team, source: 'pbp',
     }))
     offenseRank.set(one, ordinal(one.offense.rank))
     if (features!.games < MIN_GAMES) caveats.push(`The ${one.name} have played too few games for these ranks to mean much.`)
@@ -117,7 +119,6 @@ export const efficiency: Lens = ({ game }) => {
     }
     const { name, share, dropbacks, report_status: status } = quarterback
     if (one.ruledOut) {
-      caveats.push(`${name} is still named as the ${one.name} starter but is listed as ${status}. We do not know who replaces him.`)
       facts.push(fact(`${key(one)}_qb_status`, {
         subject: `${one.name} quarterback`, measure: `listed starter, ${status}; the replacement is not known`,
         text: name, team: one.team, source: 'injuries',
@@ -129,7 +130,7 @@ export const efficiency: Lens = ({ game }) => {
       const text = `about ${ordinal(adjusted)}`
       offenseRank.set(one, text)
       facts.push(fact(`${key(one)}_offense_qb`, {
-        subject: `${one.name} offense with ${name} at quarterback`, measure: 'estimated rank in points added per play (EPA)',
+        subject: `${one.name} offense with ${name} at quarterback`, measure: 'estimated rank in points added per play',
         text: `${text} in the league`, team: one.team, source: 'pbp',
       }))
     }
@@ -144,8 +145,6 @@ export const efficiency: Lens = ({ game }) => {
         caveats.push(`${name} has run only ${text} of the ${one.name}' pass plays this season, so their offense is partly an estimate.`)
       }
     }
-    if (quarterback.changed) caveats.push(`${name} did not start the ${one.name}' last game.`)
-    if (status === 'questionable') caveats.push(`${name} is listed as questionable for the ${one.name}.`)
   }
 
   // The better of passing and running for an offense, against the defense it faces.
@@ -162,14 +161,14 @@ export const efficiency: Lens = ({ game }) => {
     const best = options[0]
     if (!best) return null
     facts.push(fact(`${key(offense)}_${best.kind}_offense`, {
-      subject: `${offense.name} ${best.kind} offense`, measure: 'season rank in points added per play (EPA)',
-      text: rankText(best.off), team: offense.team, source: 'pbp',
+      subject: `${offense.name} ${best.kind} offense`, measure: 'season rank in points added per play',
+      text: rankText(best.off), value: perPlay(best.off), team: offense.team, source: 'pbp',
     }), fact(`${key(defense)}_${best.kind}_defense`, {
-      subject: `${defense.name} ${best.kind} defense`, measure: 'season rank in points allowed per play (EPA), 1st is best',
-      text: rankText(best.def), team: defense.team, source: 'pbp',
+      subject: `${defense.name} ${best.kind} defense`, measure: 'season rank in points allowed per play, 1st is best',
+      text: rankText(best.def), value: perPlay(best.def), team: defense.team, source: 'pbp',
     }))
     const lead = options.length > 1 ? `The ${offense.name}' better matchup is` : `The ${offense.name} matchup we can judge is`
-    return `${lead} ${best.gerund} the ball: ${ordinal(best.off.rank)} against a ${best.kind} defense ranked ${ordinal(best.def.rank)}.`
+    return `${lead} ${best.gerund} the ball: they rank ${ordinal(best.off.rank)} at it, against a defense ranked ${ordinal(best.def.rank)} at stopping it.`
   }
 
   // The one unit whose last four games look least like its season.
@@ -185,25 +184,24 @@ export const efficiency: Lens = ({ game }) => {
     if (!top) return null
     const text = ordinal(top.recent.rank)
     facts.push(fact(`${key(top.one)}_${top.unit}_recent`, {
-      subject: `${top.one.name} ${top.unit}`, measure: 'rank in points per play (EPA) over the last four games, 1st is best',
-      text, team: top.one.team, source: 'pbp',
+      subject: `${top.one.name} ${top.unit}`, measure: 'rank in points per play over the last four games, 1st is best',
+      text, value: perPlay(top.recent), team: top.one.team, source: 'pbp',
     }))
     return `The ${top.one.name} ${top.unit} has been ${top.shift > 0 ? 'better' : 'worse'} lately: ${text} over the last four games.`
   }
 
   const sentences = [
-    'Ranks use points added per play (EPA): how much each play helped or hurt a team\'s expected score.',
     matchup(away, home), matchup(home, away), form(),
+    'Teams are ranked by how many points a typical play is worth to them.',
   ].filter((text): text is string => text !== null)
   const base = { lens_id: 'efficiency' as const, facts, caveats }
 
   const out = [away, home].filter(one => one.ruledOut)
   if (out.length > 0) {
-    const who = out.map(one => `${one.side.quarterback!.name} is listed as ${one.side.quarterback!.report_status}`).join(' and ')
     return {
       ...base,
       state: 'quiet',
-      headline: `${who}, so there is no fair read on the ${out.map(one => one.name).join(' or ')} offense.`,
+      headline: `There is no fair read on the ${out.map(one => one.name).join(' or ')} offense without the listed quarterback.`,
       detail: sentences.join(' '),
     }
   }
@@ -215,14 +213,14 @@ export const efficiency: Lens = ({ game }) => {
     return {
       ...base,
       state: 'material',
-      headline: `The ${better.name} have been clearly better per play: ${ranks(better)}, against ${ranks(worse)} for the ${worse.name}.`,
+      headline: `The ${better.name} have been clearly better, play for play: ${ranks(better)}, against ${ranks(worse)} for the ${worse.name}.`,
       detail: sentences.join(' '),
     }
   }
   return {
     ...base,
     state: 'quiet',
-    headline: `No clear gap per play: the ${away.name} are ${ranks(away)}, the ${home.name} ${ranks(home)}.`,
+    headline: `No clear gap between these teams: the ${away.name} are ${ranks(away)}, the ${home.name} ${ranks(home)}.`,
     detail: sentences.join(' '),
   }
 }

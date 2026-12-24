@@ -299,7 +299,7 @@ const SOURCE_NAME: Record<KickoffSource, string> = { espn: 'ESPN', saved: 'our s
 
 export type PlannedGame = ScheduledGame & { week: number; kickoffSource: KickoffSource; conflict: string | null }
 
-const LINE_SOURCE = 'nflverse (closing or latest line)'
+const LINE_SOURCE = 'nflverse'
 
 export function mergeSchedule(params: {
   saved: SavedSchedule | null

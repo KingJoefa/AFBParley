@@ -47,6 +47,6 @@ body {
     @apply border-ink bg-ink text-white;
   }
   .check {
-    @apply h-5 w-5 accent-ink;
+    @apply h-6 w-6 accent-ink;
   }
 }

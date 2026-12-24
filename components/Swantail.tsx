@@ -1,8 +1,8 @@
 'use client'
 
 import { useEffect, useMemo, useRef, useState } from 'react'
-import GameSheet from '@/components/GameSheet'
-import { ageText, day, nickname, spreadText, statusText } from '@/components/format'
+import GameSheet, { type Picks } from '@/components/GameSheet'
+import { ageText, day, nickname, spreadText, stamp, statusText } from '@/components/format'
 import { WeekResponseSchema, type WeekGame, type WeekResponse } from '@/engine/contracts'
 import { TEAM_COLORS } from '@/lib/nfl/colors'
 
@@ -101,6 +101,9 @@ export default function Swantail() {
   // On a wide screen the sheet is always open, starting with the next game to be played.
   const shown = chosen ?? games.find(item => item.game.status === 'scheduled') ?? games[0] ?? null
 
+  // Choices for each game, kept while the reader looks at others.
+  const picks = useRef(new Map<string, Picks>())
+
   // On a phone the sheet replaces the list, so start at its top. The browser restores the list's place on Back.
   const sheet = useRef<HTMLElement>(null)
   const chosenId = chosen?.game.game_id
@@ -113,10 +116,16 @@ export default function Swantail() {
   return (
     <div className="mx-auto max-w-6xl px-4 pb-12 sm:px-6">
       <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-1 border-b-4 border-ink pb-3 pt-6">
-        <h1 className="font-display text-4xl font-bold leading-none tracking-tight">Swantail</h1>
+        <div>
+          <h1 className="font-display text-4xl font-bold leading-none tracking-tight">Swantail</h1>
+          <p className="mt-2">
+            See what stands out in every NFL game this week.
+            {data?.scripts && ' Then pick an ending and get a written script of how it could happen.'}
+          </p>
+        </div>
         {data && (
           <p className="text-sm text-soft">
-            <span className="font-semibold text-ink">{data.week.round}</span>, updated {ageText(data.age_hours)}
+            <span className="font-semibold text-ink">{data.week.round}</span>, updated {stamp(data.week.generated_at)}
           </p>
         )}
       </header>
@@ -152,8 +161,15 @@ export default function Swantail() {
             ))}
           </nav>
           <main ref={sheet} tabIndex={-1} className={`outline-none ${chosen ? '' : 'hidden lg:block'}`}>
-            <a href="#" className="mb-3 inline-block py-2 font-semibold underline underline-offset-4 lg:hidden">All games</a>
-            {shown && <GameSheet key={shown.game.game_id} item={shown} />}
+            {shown && (
+              <GameSheet
+                key={shown.game.game_id}
+                item={shown}
+                scripts={data.scripts}
+                saved={picks.current.get(shown.game.game_id)}
+                onChange={next => picks.current.set(shown.game.game_id, next)}
+              />
+            )}
           </main>
         </div>
       )}
