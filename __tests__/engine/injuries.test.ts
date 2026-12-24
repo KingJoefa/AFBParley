@@ -24,7 +24,6 @@ describe('injuries lens', () => {
     expect(finding.facts).toContainEqual({
       id: 'injuries_home_missing_1', text: 'Lane Johnson', label: 'Eagles tackle, ruled out', team: 'PHI', source_id: 'injuries',
     })
-    expect(finding.suggested_outcome).toBeNull()
   })
 
   it('is material on heavy losses spread around, and softens for doubtful players', () => {

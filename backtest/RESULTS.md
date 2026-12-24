@@ -1,8 +1,8 @@
 # Backtest results
 
-**One of 11 rules passed.** When Efficiency is material, the game ends 14 or more points apart 43.5% of the time in 2013-20, against 35.8% of all games. It is still less likely than not, and games with a similar spread do almost the same (41.5%), so the lens is describing a mismatch the line already shows.
+**One of 11 rules passed.** When Efficiency is material, the game ends 14 or more points apart 43.5% of the time in 2013-20, against 35.8% of all games. It is still less likely than not, and games with a similar spread do almost the same (41.5%), so the lens is describing a mismatch the line already shows. It was therefore held to the same bar as the winner rule, beating the market, and **the app suggests no outcomes at all**.
 
-**No lens beats the spread, the total, or the market favorite.** Efficiency's team wins as often as the favorite does in the same games, because it is the same team in 642 of 657 games (98%). The other four lenses ship as description only.
+**No lens beats the spread, the total, or the market favorite.** Efficiency's team wins as often as the favorite does in the same games, because it is the same team in 642 of 657 games (98%). All five lenses ship as description only.
 
 Run it: `npx tsx backtest/run.ts`. It rewrites only the section between the markers.
 
@@ -28,7 +28,7 @@ The last six were written by the author of those lenses, in the header of each l
 
 **To pass**, a rule must beat its baseline in all three regular-season splits (2021-24, 2025-26 and 2013-20), and the 95% interval for 2013-20 must sit wholly above the baseline. Pushes and tied games are left out. Postseason is reported and never decides anything.
 
-A lens whose rule fails keeps `suggested_outcome: null`. No threshold is changed after seeing a result.
+A lens whose rule fails suggests no outcome. No threshold is changed after seeing a result.
 
 For blowout and one-score rules we also show the rate in games with a similar spread. That does not decide the pass, but it shows whether the lens knows anything the line does not.
 

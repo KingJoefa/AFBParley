@@ -131,8 +131,9 @@ export default function GameSheet({ item }: { item: WeekGame }) {
       if (!response.ok) throw new Error('game')
       const next = GameResponseSchema.parse(await response.json()).findings
       setFindings([...next].sort((a, b) => STATE_ORDER[a.state] - STATE_ORDER[b.state]))
-      const material = next.filter(finding => finding.state === 'material')
-      setLenses((material.length ? material : next.filter(finding => finding.state === 'quiet')).map(finding => finding.lens_id))
+      // Start from what stands out, plus how good the teams are, so every script has both teams in it.
+      setLenses(next.filter(finding => finding.state === 'material' || (finding.lens_id === 'efficiency' && finding.state === 'quiet'))
+        .map(finding => finding.lens_id))
     } catch {
       if (!signal?.aborted) setFailed(true)
     }

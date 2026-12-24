@@ -35,7 +35,6 @@ describe('weather lens', () => {
     const texts = finding.facts.map(fact => fact.text).join(' ')
     for (const number of `${finding.headline} ${finding.detail}`.match(/\d+/g)!) expect(texts).toContain(number)
     expect(finding.facts.every(fact => fact.label.includes('Test Field') && fact.source_id === 'nws')).toBe(true)
-    expect(finding.suggested_outcome).toBeNull()
   })
 
   it('counts wind but not rain under a canopy', () => {

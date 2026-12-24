@@ -64,5 +64,4 @@ export const noData = (lens: LensId, reason: string): Finding => ({
   detail: reason,
   facts: [],
   caveats: [],
-  suggested_outcome: null,
 })

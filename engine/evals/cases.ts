@@ -6,7 +6,7 @@ import type { StoryInput } from '@/engine/story'
 // BAD must fail for the stated reason; the tests require all of both.
 // Written by hand by the verifier's author, so a perfect score here shows the
 // rules do what they say. It does not estimate how often a real model's draft
-// is wrongly accepted or rejected.
+// is wrongly accepted or rejected; attacks.ts has the closer figure.
 
 export type EvalCase = {
   name: string

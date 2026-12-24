@@ -22,7 +22,6 @@ describe('pace lens', () => {
       const known = new Set(finding.facts.flatMap(fact => numbers(fact.text)))
       expect(numbers(`${finding.headline} ${finding.detail}`).filter(number => !known.has(number))).toEqual([])
       expect(finding.facts).toHaveLength(9)
-      expect(finding.suggested_outcome).toBeNull()
     }
   })
 
@@ -46,7 +45,7 @@ describe('pace lens', () => {
     const game = find('GB-at-CHI')
     game.away.features = null
     const finding = run(game)
-    expect(finding).toMatchObject({ state: 'no_data', facts: [], suggested_outcome: null })
+    expect(finding).toMatchObject({ state: 'no_data', facts: [] })
     expect(finding.detail).toContain('Packers')
   })
 

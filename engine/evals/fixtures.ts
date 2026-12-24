@@ -25,7 +25,7 @@ const SIDES = ['home', 'away'] as const
 
 const finding = (lens_id: LensId, facts: Fact[]): Finding => ({
   lens_id, state: facts.length ? 'material' : 'no_data', facts,
-  headline: 'Fixture headline.', detail: 'Fixture detail.', caveats: [], suggested_outcome: null,
+  headline: 'Fixture headline.', detail: 'Fixture detail.', caveats: [],
 })
 
 function perSide(game: WeekGame, build: (side: 'home' | 'away', team: TeamCode, name: string) => (Fact | null)[]): Fact[] {

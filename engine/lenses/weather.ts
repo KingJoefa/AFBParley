@@ -71,7 +71,6 @@ export const weather: Lens = ({ game, weather: forecast, weatherNote }) => {
       detail: 'The stadium has a fixed roof.',
       facts: [fact('roof', { subject: venue.name, measure: 'playing conditions', text: 'indoors', team: null, source: 'schedule' })],
       caveats: [],
-      suggested_outcome: null,
     }
   }
   if (!venue || !forecast) return noData('weather', weatherNote ?? NO_FORECAST)
@@ -103,7 +102,6 @@ export const weather: Lens = ({ game, weather: forecast, weatherNote }) => {
       detail: conditions,
       facts,
       caveats: [weatherNote ?? ROOF_CAVEAT],
-      suggested_outcome: null,
     }
   }
 
@@ -129,6 +127,5 @@ export const weather: Lens = ({ game, weather: forecast, weatherNote }) => {
       ...(reasons.length ? ['Forecasts can change before kickoff.'] : []),
       ...(weatherNote ? [weatherNote] : []),
     ],
-    suggested_outcome: null,
   }
 }

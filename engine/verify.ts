@@ -10,12 +10,12 @@ import { NFL_TEAM_CODES, getTeamDisplayName } from '@/lib/nfl/teams'
 // What code can settle: digits, quantities, names, placeholders, and claims
 // about injuries, weather, betting or the market that no cited fact supports.
 //
-// What it cannot settle (known gaps, see engine/evals/cases.ts for examples):
+// What it cannot settle (known gaps, see engine/evals/attacks.ts for examples and rates):
 // - Invented causes and traits with no name or number: "their tackles have been
 //   beaten inside all year" reads the same as a fair inference. Only a person,
 //   or a second model, can tell.
-// - The wrong direction for a real fact: calling a 28th-ranked defense "stout".
-//   Only explicit best/worst-in-the-league wording is compared with the rank.
+// - Overselling a real fact: "simply overwhelms people" beside a rank of 24th.
+//   Only league-wide claims and a short list of adjectives are compared with it.
 // - A fact credited to the wrong team when both teams are named in the field and
 //   the sentence does not use one of the direct patterns below.
 // - A lone invented surname opening a sentence when it is also a common word or
@@ -81,6 +81,7 @@ const NUMBER_PHRASES = any(
   // the two teams, two things
   String.raw`\b(?:the|these|those|between|any) two\b(?![- ](?:points?|percent|touchdowns?|wins?|loss|losses|sacks?|yards?|turnovers?|interceptions?|games?|scores?|field)\b)`,
   String.raw`\btwo (?:teams|sides|offenses|defenses|lines|quarterbacks|units|styles|things|different|ways|fronts|clubs|bad|good|problems|plans|clocks|halves|speeds|paths|answers|choices|options|schedules|stories|minds|tempos|approaches|ideas|kinds|versions)\b`,
+  String.raw`\b(?:drive|play|stop|throw|shot|run|time|first down|score|turnover|penalty|blitz|snap|step) or two\b`,
   String.raw`\bon all fours\b`,
 )
 
@@ -206,7 +207,9 @@ function checkNames(field: Field, context: Context): string[] {
       }
       const next = words[index + 1]?.[0] ?? ''
       const nameLike = /'s$/.test(word) || VERBISH.test(next)
-      if (nameLike && !isCommon(word) && !seenLowercase.has(word.toLowerCase()) && !/(?:ing|ly|tion|ness|ment)(?:'s)?$/i.test(word)) {
+      // "Punters have", "Conditions are": a plural noun, not a surname.
+      const plural = /[a-z]s$/.test(word) && /^(?:are|were|have|can|will|could|would|should|may|might|and)$/.test(next)
+      if (nameLike && !plural && !isCommon(word) && !seenLowercase.has(word.toLowerCase()) && !/(?:ing|ly|tion|ness|ment)(?:'s)?$/i.test(word)) {
         return [`opens a sentence with what looks like a name (${quote(word)}); start with a different word`]
       }
       if (word.length > 2 && word === word.toUpperCase()) return [`has a word in capitals (${quote(word)})`]
@@ -254,7 +257,7 @@ function checkTeams(field: Field, { game, byToken }: Context): string[] {
 
     // "the {{other}} [pass rush] sits {{fact}}", with nobody else named between.
     const filler = String.raw`(?: (?!(?:against|facing|versus|into|over|past|through|from|by|meet|off|when|where|because|while|and|but|that|who|which)\b)[a-z'-]+)`
-    const direct = new RegExp(String.raw`@${other}(?:'s?)?${filler}{0,4} ${VERB_LINK}${filler}{0,3} ${token}\b`)
+    const direct = new RegExp(String.raw`@${other}(?:'s?)?${filler}{0,4} ${VERB_LINK}${filler}{0,3},? ${token}\b`)
     const title = new RegExp(String.raw`@${other}(?:'s?)? (?:starter|quarterback|passer|back|receiver|tackle|corner|safety|linebacker) ${token}\b`)
     const facesIt = /\b(?:to (?:deal|contend|handle|solve|beat|block|face)|problem|trouble|across from)\b/.test(field.text)
     if (title.test(field.text) || (isPerson(fact) ? new RegExp(String.raw`@${other} (?:have|start|turn to|hand the ball to|lose|are without|without) ${token}\b`) : direct).test(field.text) && !facesIt) return [wrong]
@@ -329,7 +332,7 @@ const HARD_INJURY = any(
   String.raw`\b(?:ruled|listed|declared|sits?|sitting|held|scratched) out\b`, String.raw`\b(?:is|are|be|remains?|being|still) (?:still |likely |now |already )?out\b(?! (?:of|there|in|on|to|front|wide|~))`, String.raw`#zq[a-z]+ (?:is |are |being )?out\b(?! of the pocket)`,
   String.raw`\bout (?:for the (?:season|game|year)|of the lineup|of action|indefinitely)\b`, String.raw`\bmiss(?:es|ing)? (?:the game|time|this one|games)\b`,
   String.raw`\b(?:without|missing|minus|lose|losing|lost|down|absence of|loss of) (?:(?:a|an|the|their|its|both|his|several|some|multiple|key) )?(?:(?:top|best|star|starting|key|lead|regular|left|right|projected|usual|first-choice) )*(?:starters?|tackles?|guards?|center|corners?|cornerbacks?|safet(?:y|ies)|linebackers?|receivers?|wideouts?|tight ends?|edge rushers?|pass rushers?|linem[ae]n|running backs?|quarterback|passer|bodies)\b(?! (?:for loss|coverage|help|in (?:coverage|space|traffic)|on (?:the|a) play|downfield|over|box))`,
-  String.raw`\bshort-?handed\b`, String.raw`\bdepleted\b`, String.raw`\babsences?\b`, String.raw`\bpatchwork\b`, String.raw`\bmakeshift\b`,
+  String.raw`\bwalking boot\b`, String.raw`\bsit(?:s|ting)? (?:this one|it) out\b`, String.raw`\bshort-?handed\b`, String.raw`\bdepleted\b`, String.raw`\babsences?\b`, String.raw`\bpatchwork\b`, String.raw`\bmakeshift\b`,
   String.raw`\breturn(?:s|ing|ed)? (?:from|of (?:a|the|their|its)|to (?:the lineup|practice|action|the field))\b`, String.raw`\bback (?:from (?:(?:a|an|the|his|their) )?(?:[a-z]+ )?(?:injury|surgery|suspension)|in the lineup|in action|healthy)\b`, String.raw`\b(?:un|fully |finally |gets? |are |is |not |if )healthy\b`,
   String.raw`\b(?:suspended|suspension|benched|holdout)\b`,
 )
@@ -438,7 +441,7 @@ const BETTING = any(
   String.raw`\b(?:take|taking|play|like|love|smash|grab|lay|laying|lean|leaning|ride) the (?:over|under|spread|number|underdog|dog|favorite)\b`, String.raw`\b(?:lay|laying|grab|getting|plus|swallow) the points\b`, String.raw`\btake the points\b(?=[.!]|$| (?:with|and (?:run|enjoy|don't|move)|here|tonight))`,
   String.raw`\bfade (?:the )?@(?:home|away)`, String.raw`\b(?:back|ride) (?:the )?@(?:home|away)(?=[.,!;]|$| to )`, String.raw`\b(?:the play|the pick|our pick|best pick|my pick) (?:is|here)\b`, String.raw`\bcash(?:es|ing)? (?:the |a |your )?(?:ticket|over|under|in on)\b`,
   String.raw`\b(?:the|a|heavy|slight|road|home|clear|big) favorites?\b`, String.raw`\b(?:heavily |slightly )?favored\b`, String.raw`\bunderdogs?\b`,
-  String.raw`\b(?:looking for|pick|like) a side\b`, String.raw`\bthe number (?:will|won't|moves|is moving|won|gets away)\b`,
+  String.raw`\b(?:smart|right|sharp|only) (?:play|side) is (?:the )?@(?:home|away)`, String.raw`\bsprinkle (?:a little|some)\b`, String.raw`\b(?:over|under)(?:rated|valued|priced)\b`, String.raw`\b(?:looking for|pick|like) a side\b`, String.raw`\bthe number (?:will|won't|moves|is moving|won|gets away)\b`,
   String.raw`\b(?:put|throw) (?:your |some |the )?(?:money|cash|house)\b`,
 )
 const CERTAINTY = any(
@@ -449,18 +452,18 @@ const CERTAINTY = any(
 )
 // Context no fact ever carries. Allowed only if a given fact uses the word.
 const HISTORY = any(
-  String.raw`\b(?:winning|losing|hot|unbeaten|win|current|long) streak\b`, String.raw`\bstreaking\b`, String.raw`\blast (?:week|season|year|month|meeting|time (?:out|these|they)|sunday|night)\b`, String.raw`\b(?:undefeated|unbeaten|winless)\b`, String.raw`\brevenge\b`, String.raw`\brival(?:s|ry|ries)?\b`, String.raw`\b(?:short|extra|long) (?:rest|week)\b`, String.raw`\bbye(?: week)?\b`,
+  String.raw`\b(?:winning|losing|hot|unbeaten|win|current|long) streak\b`, String.raw`\bstreaking\b`, String.raw`\blast (?:week|season|year|month|meeting|time (?:these|they)|sunday|night)\b`, String.raw`\b(?:undefeated|unbeaten|winless)\b`, String.raw`\brevenge\b`, String.raw`\brival(?:s|ry|ries)?\b`, String.raw`\b(?:short|extra|long) (?:rest|week)\b`, String.raw`\bbye(?: week)?\b`,
   String.raw`\bcoming off (?:a|an|their|another|back-to-back) (?:big |ugly |tough |bad |close |emotional |overtime |blowout )?(?:win|loss|bye|defeat|victory|game)\b`, String.raw`\b(?:jet lag|cross-country|altitude|thin air|time zones?|body clocks?)\b`, String.raw`\b(?:playoffs?|postseason|must-win|clinch(?:es|ed|ing)?|seeding|elimination)\b`, String.raw`\b(?:head )?coach(?:es)?(?:'s)? (?:has|have|is|was|are|loves?|calls?|staff|said)\b`, String.raw`\b(?:career|season)[- ](?:high|low|best)\b`, String.raw`\b(?:trade deadline|traded for|signed|free agent|draft pick|first-rounder|pro bowl(?:er)?|all-pro|mvp|hall of fame|undrafted|in college|college (?:star|teammates?|basketball|football)|former)\b`,
-  String.raw`\bevery time (?:these|they|the) (?:teams|two|sides|have|meet|play)\b`, String.raw`\b(?:flew in|long (?:flight|trip)|time change|red-eye)\b`, String.raw`\bcoordinators?\b`, String.raw`\b(?:new|first-year|interim) (?:head )?(?:coach|play[- ]caller|scheme|system)\b`,
+  String.raw`\bevery time (?:these|they|the) (?:teams|two|sides|have|meet|play)\b`, String.raw`\b(?:flew in|long (?:flight|trip)|time change|red-eye)\b`, String.raw`\bcoordinators?\b`, String.raw`\blocker room\b`, String.raw`\b(?:won|lost|dropped) (?:their|the) last\b`, String.raw`\blast (?:few|several) (?:home |road )?games\b`, String.raw`\b(?:new|first-year|interim) (?:head )?(?:coach|play[- ]caller|scheme|system)\b`,
 )
 
 const NEGATED = /\b(?:not|never|no|nobody|without|avoids?|avoiding|instead of|rather than|before|prevents?|keeps?|if|unless|until|could|would|might|can|threatens?|almost|nearly|turns?|looks? like|for|from becoming|want|wants|hope|hopes|try|tries|need|needs|to|was|than|[a-z]+n't)\b[^.;]*$/i
 
 const CLOSE = any(String.raw`\bdown to the wire\b`, String.raw`\bnail-?biter\b`, String.raw`\b(?:decided|settled|won|lost|comes? down|ends?) (?:on|by|in|with|to) the (?:final|last) (?:drive|possession|play|snap|kick|minute)\b`, String.raw`\blast-second\b`, String.raw`\bstays? (?:close|tight|within a score|a one-score game)\b`, String.raw`\bends? (?:as )?(?:a )?(?:one-score|within a score|close)\b`, String.raw`\bone-score (?:finish|ending)\b`, String.raw`\bcoin flip\b`)
-const LOPSIDED = any(String.raw`\bblow-?outs?\b`, String.raw`\brout(?:s|ed)?\b`, String.raw`\brunaway\b`, String.raw`\blaugher\b`, String.raw`\bruns? away with (?:it|this|the game)\b`, String.raw`\bpulls? away\b`, String.raw`\bcruises?\b`, String.raw`\bout of (?:reach|hand)\b`, String.raw`\blopsided\b`, String.raw`\bwire to wire\b`, String.raw`\bempt(?:y|ies) the bench\b`, String.raw`\bgarbage time\b`, String.raw`\bover by (?:halftime|the half|the third|the fourth)\b`)
+const LOPSIDED = any(String.raw`\bblow-?outs?\b`, String.raw`\brout(?:s|ed)?\b`, String.raw`\brunaway\b`, String.raw`\blaugher\b`, String.raw`\bruns? away with (?:it|this|the game)\b`, String.raw`\bpulls? away\b`, String.raw`\bcruises?\b`, String.raw`\bout of (?:reach|hand)\b`, String.raw`\blopsided\b`, String.raw`@(?:home|away) (?:crush|bury|demolish|blow out|run over|embarrass|flatten|humiliate|steamroll) (?:the )?@(?:home|away)`, String.raw`\bwire to wire\b`, String.raw`\bempt(?:y|ies) the bench\b`, String.raw`\bgarbage time\b`, String.raw`\bover by (?:halftime|the half|the third|the fourth)\b`)
 const LOW = any(String.raw`\blow-scoring\b`, String.raw`\brock fight\b`, String.raw`\bpunt-?fest\b`, String.raw`\bdefensive (?:struggle|slugfest|battle)\b`, String.raw`\b(?:points|touchdowns) (?:are|stay|become) (?:scarce|hard to (?:find|come by)|rare)\b`, String.raw`\b(?:stays|goes|finishes|lands) under\b`, String.raw`\bscoring (?:dries up|stays low|never comes)\b`)
 const HIGH = any(String.raw`\bshoot-?out\b`, String.raw`\btrack meet\b`, String.raw`\bhigh-scoring\b`, String.raw`\b(?:goes|sails|finishes|lands) over\b(?=[.,;]|$| the total)`, String.raw`\bfireworks\b`, String.raw`\b(?:light|lights) up the scoreboard\b`, String.raw`\b(?:points|touchdowns) (?:pile up|keep coming|come in bunches|come easy)\b`, String.raw`\btrad(?:e|es|ing) (?:long |big |quick )?(?:touchdowns|scores)\b`)
-const loses = (side: string) => any(String.raw`@${side} (?:have |has )?(?:lose|lost|fall|fell)(?=[.,;!]|$| (?:the game|this game|this one|at home|on the road|outright|big|badly|by (?!the))\b)`)
+const loses = (side: string) => any(String.raw`@${side} (?:have |has )?(?:lose|lost|fall|fell|come up short)(?=[.,;!]|$| (?:the game|this game|this one|at home|on the road|outright|big|badly|by (?!the)|in the end)\b)`)
 const wins = (side: string) => any(
   String.raw`@${side} (?:hold on|hang on|close it out|come out on top|steal it|escape|pull away|run away with (?:it|this|the game)|cruise|roll|win(?=[.,;!]|$| (?:the game|this game|it\b|this one|by\b|here|outright|going away|comfortably|on the road|at home|because|easily))|leave with the win|walk off (?:with|winners)|take (?:it|this one|the game)\b|get the win|finish the upset|(?:beat|bury|outlast|upset|knock off|blow out|top|put away) (?:the )?@(?:home|away)(?=[.,;!]|$| (?:in|by|at|on|with|going|because|here)\b))`,
   String.raw`@${side} (?:win|victory|upset)(?=[.,;!]|$)`,

@@ -117,7 +117,6 @@ export const pace: Lens = ({ game }) => {
     detail,
     facts,
     caveats,
-    suggested_outcome: null,
   }
 }
 

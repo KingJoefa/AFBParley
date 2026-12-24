@@ -108,6 +108,5 @@ export const pressure: Lens = input => {
     detail: (mismatches.length ? mismatches : ordered).map(describe).join(' '),
     facts: ordered.flatMap(factsOf),
     caveats: [...quarterbackCaveat(home, input.game.game.home_team), ...quarterbackCaveat(away, input.game.game.away_team)],
-    suggested_outcome: null,
   }
 }

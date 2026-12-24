@@ -191,6 +191,5 @@ export const injuries: Lens = input => {
         : [])),
       'Players on injured reserve do not appear on this report, so they are not counted.',
     ],
-    suggested_outcome: null,
   }
 }

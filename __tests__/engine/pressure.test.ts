@@ -22,7 +22,6 @@ describe('pressure lens', () => {
     expect(finding.state).toBe('material')
     expect(finding.headline).toBe("The Texans pass rush has a clear edge on the Eagles' protection.")
     expect(finding.detail).toContain('19% of pass plays, 23rd in the league at avoiding it')
-    expect(finding.suggested_outcome).toBeNull()
     expect(PRESSURE_RULES.pressure_cover(input(value))).toBe('away_cover')
   })
 

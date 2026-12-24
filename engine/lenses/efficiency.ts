@@ -55,7 +55,8 @@ function materialSide(game: WeekGame): -1 | 0 | 1 {
   return edge > 0 ? 1 : -1
 }
 
-// Rules tried in the backtest. Only the last one passed: these games end 14 or more
+// Rules tried in the backtest. None is used. The last one passed its
+// written test, as these games end 14 or more
 // points apart about 43% of the time, against about 35% of all games. That is no
 // more than the spread already implies.
 const pointAt = (home: OutcomeId, away: OutcomeId) => ({ game }: LensInput): OutcomeId | null => {
@@ -190,7 +191,7 @@ export const efficiency: Lens = ({ game }) => {
     'Ranks use points added per play (EPA): how much each play helped or hurt a team\'s expected score.',
     matchup(away, home), matchup(home, away), form(),
   ].filter((text): text is string => text !== null)
-  const base = { lens_id: 'efficiency' as const, facts, caveats, suggested_outcome: null }
+  const base = { lens_id: 'efficiency' as const, facts, caveats }
 
   const out = [away, home].filter(one => one.ruledOut)
   if (out.length > 0) {
@@ -212,7 +213,6 @@ export const efficiency: Lens = ({ game }) => {
       state: 'material',
       headline: `The ${better.name} have been clearly better per play: ${ranks(better)}, against ${ranks(worse)} for the ${worse.name}.`,
       detail: sentences.join(' '),
-      suggested_outcome: 'blowout', // the one rule that passed
     }
   }
   return {

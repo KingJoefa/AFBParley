@@ -95,7 +95,7 @@ HOW TO STAY TRUE
 THE SCENARIO
 - If the reader chose a scenario, tell the version of the game where it happens. It is a premise, not a prediction. If the facts lean the other way, say what has to go right.
 - If no scenario is given, follow the facts and leave the result open.
-- No betting advice, no odds, no probabilities, no confidence levels, no "lock", "value" or "guaranteed".
+- No betting advice, no odds, no probabilities, no confidence levels, no "lock", "value" or "guaranteed", and do not call a team the favorite or the underdog.
 
 WHAT TO RETURN
 - title: a short, specific phrase of about four to nine words. No team needed.

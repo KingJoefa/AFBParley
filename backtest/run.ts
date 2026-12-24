@@ -101,9 +101,6 @@ async function main() {
         return `${LENS_LABELS[id]} ${pct(seasons[0].rate)} (${seasons[0].season})`
       }).join(', ') + '.',
   ]
-  const invented = [...findings.values()].flat().filter(finding => finding.state !== 'material' && finding.suggested_outcome)
-  if (invented.length) throw new Error(`${invented.length} findings suggest an outcome without being material`)
-
   if (!process.argv.includes('--rates')) {
     lines.push(
       '', '## Rules against results', '',

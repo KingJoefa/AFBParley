@@ -29,7 +29,6 @@ describe('efficiency lens', () => {
       expect(unsupported(finding)).toEqual([])
       expect(finding.facts.length).toBeGreaterThanOrEqual(4)
       expect(new Set(finding.facts.map(fact => fact.id)).size).toBe(finding.facts.length)
-      if (finding.state !== 'material') expect(finding.suggested_outcome).toBeNull()
     }
   })
 
@@ -37,11 +36,10 @@ describe('efficiency lens', () => {
     const finding = run(find('JAX-at-DAL'))
     expect(finding.state).toBe('material')
     expect(finding.headline).toContain('The Jaguars have been clearly better')
-    expect(finding.suggested_outcome).toBe('blowout')
   })
 
   it('is quiet when the teams are close', () => {
-    expect(run(find('GB-at-CHI'))).toMatchObject({ state: 'quiet', suggested_outcome: null })
+    expect(run(find('GB-at-CHI'))).toMatchObject({ state: 'quiet' })
   })
 
   it('favors nobody in a dead heat', () => {
@@ -55,7 +53,7 @@ describe('efficiency lens', () => {
     const game = find('GB-at-CHI')
     game.home.features = null
     const finding = run(game)
-    expect(finding).toMatchObject({ state: 'no_data', facts: [], suggested_outcome: null })
+    expect(finding).toMatchObject({ state: 'no_data', facts: [] })
     expect(finding.detail).toContain('Bears')
     expect(finding.detail).not.toContain('Packers')
   })
@@ -65,7 +63,7 @@ describe('efficiency lens', () => {
     setEdge(game, 9)
     game.home.quarterback!.report_status = status
     const finding = run(game)
-    expect(finding).toMatchObject({ state: 'quiet', suggested_outcome: null })
+    expect(finding).toMatchObject({ state: 'quiet' })
     expect(finding.headline).toContain(`Joe Milton III is listed as ${status}`)
     expect(finding.facts.some(fact => fact.id === 'efficiency_home_pass_offense')).toBe(false)
     game.home.quarterback!.report_status = 'questionable'

@@ -191,8 +191,6 @@ export const FindingSchema = z.object({
   detail: z.string().min(1),
   facts: z.array(FactSchema), // empty when state is no_data
   caveats: z.array(z.string()), // e.g. an untested quarterback
-  // Only when the backtest gate passed for this rule. Never for quiet or no_data.
-  suggested_outcome: OutcomeIdSchema.nullable(),
 })
 export type Finding = z.infer<typeof FindingSchema>
 
