@@ -64,8 +64,6 @@ Update this section at every step.
 
 **Outside usability review (2026-12-24):** a reviewer the project owner chose used the live site as a fan would and scored it 6 out of 10. Fixed: an intro line; script controls appear only when scripts are switched on; picks and the script are kept when moving between games; the quarterback note is said once; plainer wording without "EPA"; the number behind each season rank; empty findings share one line; larger checkboxes and a sticky bar on phones; one clock time for freshness. The reviewer has not seen the fixes, and did not compare with the old screen.
 
-**Next, once the key is added:** write a script for several games on production, read them, and check the server log for rejected drafts.
+**Scripts are on (2026-12-24):** the key is in Vercel and real scripts are written in production. At first 3 of 9 requests were withheld; in the two with a recorded reason, the last draft failed only on a "what would break this script" line. The app now drops such a line and keeps the story, and the next 8 of 8 came through. The owner agent read them: values match the findings and each fits its game, but some sentences are clumsy or reason loosely, which the code check cannot catch.
 
-**Not proven yet:** the alert when a data job fails (needs a real failure), the shared daily cap on Vercel, a real script.
-
-**Waiting on the project owner:** `ANTHROPIC_API_KEY` in Vercel. Everything else works without it.
+**Not proven yet:** the alert when a data job fails (needs a real failure) and the shared daily cap on Vercel.
