@@ -21,13 +21,22 @@ export const PLACEHOLDER = /\{\{\s*([a-z][a-z0-9_]*)\s*\}\}/g
 
 const RESERVED_IDS = new Set(['home', 'away'])
 
+// The page shows every fact. A story gets one offense rank per team, the one for
+// tonight's quarterback when there is one, and not how much he has played: that
+// is a reason for care, already said in a caveat, and nothing happens because of it.
+const tellable = (fact: Fact, all: readonly Fact[]): boolean =>
+  !fact.id.endsWith('_qb_share') && !all.some(other => other.id === `${fact.id}_qb`)
+
 /**
  * The findings a story may use: every one the reader chose that has facts, with
  * what stands out first. verifyDraft applies the same choice, so a draft cannot
  * cite a finding the model was never shown.
  */
 export function storyFindings(findings: readonly Finding[]): Finding[] {
-  const usable = findings.filter(finding => finding.state !== 'no_data' && finding.facts.length > 0)
+  const usable = findings
+    .filter(finding => finding.state !== 'no_data')
+    .map(finding => ({ ...finding, facts: finding.facts.filter(fact => tellable(fact, finding.facts)) }))
+    .filter(finding => finding.facts.length > 0)
   return [...usable.filter(finding => finding.state === 'material'), ...usable.filter(finding => finding.state === 'quiet')]
 }
 
@@ -80,8 +89,8 @@ HOW TO WRITE VALUES
 - To use a fact, write its id in double braces: {{fact_id}}. The fact's text is dropped in exactly there, so build the sentence around that text and do not repeat its words. If the text is "4th in the league", write "the defense sits {{fact_id}}", not "ranks {{fact_id}} in the league".
 - Write teams only as {{home}} and {{away}}, in the title too. They become plural nicknames, as in "the {{home}} are" and "the {{home}} offense".
 - Never type a digit, a number word, a fraction or a ranking. This includes "twenty", "half of", "top-five", "double-digit" and "twice as". Ordinary football phrases are fine: third down, second half, fourth quarter, four-man rush, one-score game.
-- Never type the name of a team, city, stadium, player, coach or day. A player appears only if a fact supplies the name.
-- Write everything, including the title, in sentence case. The only capitals are sentence starts, "EPA" and "NFL".
+- Never type the name of a team, city, stadium, player, coach or day. A player appears only as his fact id in braces, even when you can read his name in the fact. Otherwise say his position.
+- Write everything, including the title, in sentence case. The only capitals are sentence starts, "EPA" and "NFL". Open sentences with a plain word such as "the", "a", "with", "when" or "if".
 
 HOW TO STAY TRUE
 - Each fact has a team: "home", "away" or null. Credit it to that team and name that team in the same step.
@@ -159,6 +168,14 @@ function rankMeaning(text: string, id: string): string | null {
   return rank <= 8 ? 'strong' : rank <= 12 ? 'good' : rank <= 20 ? 'average' : rank <= 24 ? 'below average' : 'weak'
 }
 
+// The writer may not type a quarterback's name, so do not show it one outside a fact.
+function withoutQuarterbacks(text: string, game: WeekGame): string {
+  return (['home', 'away'] as const).reduce((result, side) => {
+    const name = game[side].quarterback?.name
+    return name ? result.split(name).join(`the {{${side}}} quarterback`) : result
+  }, text)
+}
+
 export function buildStoryPrompt({ game, findings, outcomeIds }: StoryInput): { system: string; user: string } {
   const used = storyFindings(findings)
   if (used.length === 0) throw new Error('No finding has facts, so there is nothing to write a story from')
@@ -171,9 +188,11 @@ export function buildStoryPrompt({ game, findings, outcomeIds }: StoryInput): { 
     `lens_id: ${finding.lens_id} (${LENS_LABELS[finding.lens_id]}). ${finding.state === 'material' ? 'Stands out: build the story on this.' : 'Context: nothing unusual here, so do not oversell it.'}`,
     ...finding.facts.map(({ id, label, text, team }) => {
       const means = rankMeaning(text, id)
-      return JSON.stringify({ id, label, text, team: side(team), ...(means && { means }) })
+      return JSON.stringify({ id, label: withoutQuarterbacks(label, game), text, team: side(team), ...(means && { means }) })
     }),
-    ...finding.caveats.map(caveat => `Caveat: ${caveat}`),
+    ...finding.caveats
+      .filter(caveat => !caveat.endsWith('is not in this count.')) // explains the page's count, and names a player
+      .map(caveat => `Caveat: ${withoutQuarterbacks(caveat, game)}`),
   ].join('\n'))
 
   const scenario = outcomeIds.length > 0
@@ -185,9 +204,10 @@ export function buildStoryPrompt({ game, findings, outcomeIds }: StoryInput): { 
     user: [
       `Game: {{away}} is the ${getTeamDisplayName(away_team)}${game.game.neutral_site ? '' : ', visiting'}. {{home}} is the ${getTeamDisplayName(home_team)}${game.game.neutral_site ? '. Neutral site.' : ', at home.'}`,
       `Setting: ${setting(game)}`,
+      `The only lens_id values you may use: ${used.map(finding => finding.lens_id).join(', ')}.`,
       'Facts:',
       blocks.join('\n\n'),
-      ...quarterbackNotes(game, { nameReplacement: false }).map(note => `Caveat: ${note}`),
+      ...quarterbackNotes(game, { nameReplacement: false }).map(note => `Caveat: ${withoutQuarterbacks(note, game)}`),
       `Scenario: ${scenario}`,
     ].join('\n\n'),
   }
