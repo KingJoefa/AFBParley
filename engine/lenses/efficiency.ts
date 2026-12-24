@@ -130,7 +130,7 @@ export const efficiency: Lens = ({ game }) => {
       const text = `about ${ordinal(adjusted)}`
       offenseRank.set(one, text)
       facts.push(fact(`${key(one)}_offense_qb`, {
-        subject: `${one.name} offense with ${name} at quarterback`, measure: 'estimated rank in points added per play',
+        subject: `${one.name} offense with ${name}`, measure: 'estimated rank in points added per play',
         text: `${text} in the league`, team: one.team, source: 'pbp',
       }))
     }

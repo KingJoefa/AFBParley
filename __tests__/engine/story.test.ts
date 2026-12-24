@@ -71,8 +71,26 @@ describe('what the writer is told beyond the facts', () => {
     const [first] = fixtureFindings(game, ['pressure'])
     const shown = { ...first, facts: first.facts.map(fact => ({ ...fact, value: '+9.99 per play' })) }
     const { user } = buildStoryPrompt({ game, findings: [shown], outcomeIds: [] })
-    expect(user).toMatch(/Caveat: Joe Milton III.*listed as out/)
+    expect(user).toMatch(/Caveat: the \{\{home\}\} quarterback.*listed as out/)
     expect(user).not.toContain('9.99')
+  })
+
+  it('gets one offense rank and no name when a new quarterback starts', () => {
+    const fact = (id: string, label: string, text: string) => ({ id, label, text, team: 'PHI' as const, source_id: 'pbp' as const })
+    const name = game.home.quarterback!.name
+    const efficiency = {
+      lens_id: 'efficiency' as const, state: 'quiet' as const, headline: 'x', detail: 'x', outcome_id: null,
+      facts: [
+        fact('efficiency_home_offense', 'Eagles offense', '26th in the league'),
+        fact('efficiency_home_offense_qb', `Eagles offense with ${name}`, 'about 29th in the league'),
+        fact('efficiency_home_qb_share', name, '28%'),
+      ],
+      caveats: [`${name} has run only 28% of the pass plays.`],
+    } as unknown as (typeof findings)[number]
+    expect(storyFindings([efficiency])[0].facts.map(item => item.id)).toEqual(['efficiency_home_offense_qb'])
+    const { user } = buildStoryPrompt({ game, findings: [efficiency], outcomeIds: [] })
+    expect(user).not.toContain(name)
+    expect(user).toContain('Eagles offense with the {{home}} quarterback')
   })
 
   it('never learns the name of a likely replacement', () => {

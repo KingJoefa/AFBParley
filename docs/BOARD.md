@@ -70,4 +70,6 @@ Update this section at every step.
 
 **Starters set by hand (2026-12-24):** `pipeline/starters.ts` corrects a starter when nflverse is behind, for one team in one week. The page says it was set by hand. First use: Tanner McKee for the Eagles in Week 16, confirmed by the project owner.
 
+**What the writer is given (2026-12-24):** a new starting quarterback led to rejected drafts and one muddled script. The writer now gets one offense rank per team, no share-of-plays number, no quarterback names outside a fact, and a list of the lenses it may use. The page still shows every fact, and the checker is unchanged.
+
 **Not proven yet:** the alert when a data job fails (needs a real failure) and the shared daily cap on Vercel.
