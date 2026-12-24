@@ -118,6 +118,10 @@ export const efficiency: Lens = ({ game }) => {
     const { name, share, dropbacks, report_status: status } = quarterback
     if (one.ruledOut) {
       caveats.push(`${name} is still named as the ${one.name} starter but is listed as ${status}. We do not know who replaces him.`)
+      facts.push(fact(`${key(one)}_qb_status`, {
+        subject: `${one.name} quarterback`, measure: `listed starter, ${status}; the replacement is not known`,
+        text: name, team: one.team, source: 'injuries',
+      }))
       continue
     }
     const adjusted = adjustedRank(one.offense, one.offenseZ)

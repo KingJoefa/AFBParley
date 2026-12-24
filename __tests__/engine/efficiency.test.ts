@@ -66,6 +66,7 @@ describe('efficiency lens', () => {
     expect(finding).toMatchObject({ state: 'quiet' })
     expect(finding.headline).toContain(`Joe Milton III is listed as ${status}`)
     expect(finding.facts.some(fact => fact.id === 'efficiency_home_pass_offense')).toBe(false)
+    expect(finding.facts.find(fact => fact.id === 'efficiency_home_qb_status')).toMatchObject({ text: 'Joe Milton III' })
     game.home.quarterback!.report_status = 'questionable'
     expect(run(game).state).toBe('material')
     expect(run(game).caveats.join(' ')).toContain('questionable')

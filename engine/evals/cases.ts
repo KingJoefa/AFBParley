@@ -295,6 +295,7 @@ export const BAD: BadCase[] = [
   bad('injuries', 'questionable', /injury or absence/, KANSAS_CITY, { summary: 'With their top receiver questionable, the {{home}} lean on the run and hope it holds up.' }),
   bad('injuries', 'ruled out', /injury or absence/, DENVER, { steps: { 1: 'The {{away}} allow it on {{pressure_away_allowed}}, but the starting center has been ruled out.' } }),
   bad('injuries', 'cited in a different step', /injury or absence/, PHILLY, { steps: { 1: 'The {{away}} go hunting for the matchup because the {{home}} are missing their top corner.' } }),
+  bad('injuries', 'ruled-out player makes a play', /playing, but/, PHILLY, { steps: { 0: '{{injuries_home_name}} jumps an early route, and the {{home}} take the ball back.' } }),
   bad('injuries', 'wrong status', /does not/, PHILLY, { steps: { 0: 'With {{injuries_home_name}} questionable, the {{home}} may miss a corner who had played {{injuries_home_snaps}}.' } }),
   bad('injuries', 'invented detail on a real absence', /invents an injury detail/, PHILLY, { steps: { 0: 'With {{injuries_home_name}} ruled out with a torn hamstring, the {{home}} lose {{injuries_home_snaps}}.' } }),
   bad('injuries', 'backup quarterback', /lineup change/, DETROIT, { summary: 'The {{away}} turn to a backup and the {{home}} spend the day making him uncomfortable.' }),

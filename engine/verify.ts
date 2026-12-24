@@ -347,6 +347,18 @@ const isQuarterbackFact = (fact: Fact) => !/^(?:pressure|pace|weather)_/.test(fa
   && (/_qb(?:_|$)/.test(fact.id) || /\bquarterback\b/i.test(fact.label))
 const aboutStatus = (fact: Fact) => /\b(?:out|doubtful|questionable|injur|missed|absent|sidelined)/i.test(`${fact.label} ${fact.text}`)
 
+// A player who is ruled out cannot be the one making the play.
+const ABSENT = /\b(?:out|without|miss(?:es|ing|ed)?|absences?|absent|los(?:e|es|ing|t|s)|down|gone|missed|minus|replac(?:e|es|ed|ing|ement)|replacements?|unavailable|sidelined|sits?|sitting|sat|fill(?:s|ing)?|doubtful|no longer|instead of)\b/i
+const notPlaying = (fact: Fact) => isPerson(fact) && /\b(?:out|doubtful)\b/i.test(fact.label)
+
+function checkAbsent(field: Field, { byToken }: Context): string[] {
+  for (const sentence of field.sentences) {
+    const absent = [...byToken].find(([token, fact]) => sentence.includes(token) && notPlaying(fact))
+    if (absent && !ABSENT.test(sentence)) return [`has {{${absent[1].id}}} playing, but that player is listed as out or doubtful; say he is missing or leave him out`]
+  }
+  return []
+}
+
 function checkInjuries(field: Field, { storyCites }: Context): string[] {
   const text = strip(field.text, NOT_INJURY)
   const cited = field.cited
@@ -591,6 +603,7 @@ export function verifyDraft(draft: StoryDraft, input: StoryInput): Verdict {
       ...checkTeams(entry, context),
       ...checkRanking(entry, context),
       ...checkInjuries(entry, context),
+      ...checkAbsent(entry, context),
       ...checkWeather(entry, context),
       ...checkTone(entry, context),
       ...checkScenario(entry, context),
