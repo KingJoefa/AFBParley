@@ -54,12 +54,12 @@ export async function POST(request: Request) {
 
   const { weather, note } = await getWeather(game, new Date())
   const findings = runLenses({ game, weather, weatherNote: note }, lensIds)
-  const respond = (story: ScriptResponse['story'], reason?: NoStoryReason, headers?: HeadersInit) => (
+  const respond = (story: ScriptResponse['story'], reason?: NoStoryReason, headers?: HeadersInit, problems?: string[]) => (
     NextResponse.json({
       game_id: game.game.game_id,
       findings,
       story,
-      no_story: reason ? { reason, message: MESSAGES[reason] } : null,
+      no_story: reason ? { reason, message: MESSAGES[reason], ...(problems && { problems }) } : null,
     } satisfies ScriptResponse, { headers })
   )
 
@@ -69,7 +69,7 @@ export async function POST(request: Request) {
   try {
     return respond(await getStory({ game, findings, outcomeIds }))
   } catch (error) {
-    if (error instanceof NoStory) return respond(null, error.reason)
+    if (error instanceof NoStory) return respond(null, error.reason, undefined, error.problems)
     console.error('Script failed:', error instanceof Error ? error.name : 'unknown')
     return respond(null, 'model_unavailable')
   }
