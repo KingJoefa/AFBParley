@@ -18,7 +18,19 @@ A separate agent challenged the handoff before any stream started. These lines o
 | The app-side spending guard is approximate by nature (no database). The Claude Console limit is the hard cap. | Next's shared cache has no atomic claim, so simultaneous requests can slip past. |
 | Week 18 is left out of recent form in the playoffs. | Many teams rest starters. |
 
-## Rules for every stream
+| No lens suggests an outcome. | One of 11 rules passed as written (Efficiency, blowouts), but games with a similar spread do the same. It would have told readers what the line already says. See `backtest/RESULTS.md`. |
+| A story uses every lens the reader ticks. By default that is what stands out, plus Efficiency. | Dropping a ticked lens without saying so was misleading. |
+
+## What was removed and why (2026-12-24)
+
+| Removed | Why it was not the best path |
+| --- | --- |
+| Postgres: `db/`, `lib/data`, the daily cron, migration scripts | It stored team records and one-game odds that no longer feed anything. A file published by a free scheduled job holds everything the app reads, keeps a dated history, and has nothing to configure or pay for. The production database itself was not touched. |
+| Bet Station: `lib/bet-station` | A typed contract with no caller. The app does not price or recommend bets. The guardrails document stays in case that changes. |
+| `lib/terminal`, `/api/terminal/*`, `/api/nfl/*`, `/api/cron/*` and the old screen | Template stories that did not depend on the matchup. Replaced by `engine/` and three routes. |
+| Tests for the above | They tested removed code. The tests for game IDs, kickoffs and request limits were kept or rewritten. |
+
+## Rules used while building
 
 - `engine/contracts.ts`, `pipeline/store.ts`, `pipeline/features.ts` and `pipeline/assemble.ts` are frozen. Ask the owner agent for changes.
 - `engine/` is pure: no network, clock, environment, or Next imports.
@@ -33,3 +45,15 @@ A separate agent challenged the handoff before any stream started. These lines o
 | C. Story and verifier | `engine/{story,verify}.ts`, `engine/evals/` |
 | D. Operations | `.github/workflows/{test,smoke}.yml`, `scripts/smoke.mjs`, `lib/server/{limits,budget}.ts` |
 | Owner agent | `app/`, `components/`, `lib/server/{week,model}.ts`, integration, removal |
+
+## Status
+
+Update this section at every step.
+
+**Done:** contracts, data job, five lenses, backtest, story writer and fact check, spending guard, rate limit, screen, CI and smoke test.
+
+**In progress:** independent gate review, blind story review.
+
+**Next:** fix what the reviews find; open a pull request; merge; confirm the data job publishes the `data` branch with live ESPN data; run the smoke test on production.
+
+**Waiting on the project owner:** `ANTHROPIC_API_KEY` in Vercel. Everything else works without it.
