@@ -19,6 +19,9 @@ import { factsFor, nickname, noData } from '@/engine/lenses/shared'
 import type { TeamCode } from '@/lib/nfl/teams'
 
 const STARTER_SHARE = 0.5
+// Backs split the work, so a lead back can sit under the starter line. Named, but
+// kept out of the count and the threshold above, which were set without them.
+const BACK_SHARE = 0.3
 const HEAVY_LOSS = 2.25
 const CLUSTER = 2
 const LOPSIDED = 1.5
@@ -60,6 +63,7 @@ type Report = {
   filed: boolean
   missing: Injury[] // regular starters, out or doubtful
   questionable: Injury[] // regular starters
+  backs: Injury[] // running backs who share the work, out or doubtful
   quarterback: Injury | undefined
   weight: number
   cluster: { group: Group; count: number } | null
@@ -85,6 +89,10 @@ function read(key: 'home' | 'away', side: Side, team: TeamCode): Report {
     filed: side.injury_report,
     missing,
     questionable: starters.filter(injury => injury.status === 'questionable'),
+    backs: side.injuries
+      .filter(injury => POSITIONS[injury.position]?.group === 'running backs' && injury.status !== 'questionable'
+        && injury.snap_share >= BACK_SHARE && injury.snap_share < STARTER_SHARE)
+      .sort((a, b) => b.snap_share - a.snap_share),
     quarterback: side.injuries.find(injury => injury.position === 'QB' && injury.status !== 'questionable' && injury.snap_share >= STARTER_SHARE),
     weight,
     cluster,
@@ -122,7 +130,7 @@ const starterCount = (count: number): string => `${count} regular ${count === 1 
 
 const STATUS_TEXT: Record<Injury['status'], string> = { out: 'ruled out', doubtful: 'doubtful', questionable: 'questionable' }
 
-function describe({ team, filed, missing, questionable, quarterback }: Report): string {
+function describe({ team, filed, missing, questionable, backs, quarterback }: Report): string {
   const name = nickname(team)
   if (!filed) return `The ${name} have not said who will miss this game yet.`
   const byStatus = (status: Injury['status']) => list(missing.filter(injury => injury.status === status).map(described))
@@ -130,11 +138,15 @@ function describe({ team, filed, missing, questionable, quarterback }: Report): 
   return [
     out ? `Out for the ${name}: ${out}.` : `The ${name} have not ruled out any regular starters${quarterback?.status === 'out' ? ' besides a quarterback' : ''}.`,
     doubtful ? `Doubtful for the ${name}: ${doubtful}.` : '',
+    ...(['out', 'doubtful'] as const).map(status => {
+      const names = backs.filter(injury => injury.status === status).map(described)
+      return names.length ? `Also ${status} for the ${name}: ${list(names)}, part of a shared backfield.` : ''
+    }),
     questionable.length ? `Questionable for the ${name}: ${list(questionable.map(described))}.` : '',
   ].filter(Boolean).join(' ')
 }
 
-function factsOf({ key, team, filed, missing, questionable, cluster }: Report): Fact[] {
+function factsOf({ key, team, filed, missing, questionable, backs, cluster }: Report): Fact[] {
   if (!filed) return []
   const fact = factsFor('injuries')
   const name = nickname(team)
@@ -155,6 +167,7 @@ function factsOf({ key, team, filed, missing, questionable, cluster }: Report): 
       text: `${cluster.count} starting ${cluster.group}`, team, source: 'injuries',
     })] : []),
     ...missing.map((injury, index) => player(injury, `${key}_missing_${index + 1}`)),
+    ...backs.map((injury, index) => player(injury, `${key}_back_${index + 1}`)),
     ...questionable.map((injury, index) => player(injury, `${key}_questionable_${index + 1}`)),
   ]
 }

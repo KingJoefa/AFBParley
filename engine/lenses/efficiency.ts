@@ -120,7 +120,7 @@ export const efficiency: Lens = ({ game }) => {
     const { name, share, dropbacks, report_status: status } = quarterback
     if (one.ruledOut) {
       facts.push(fact(`${key(one)}_qb_status`, {
-        subject: `${one.name} quarterback`, measure: `listed starter, ${status}; the replacement is not known`,
+        subject: `${one.name} quarterback`, measure: `listed starter, ${status}; the replacement is not confirmed`,
         text: name, team: one.team, source: 'injuries',
       }))
       continue

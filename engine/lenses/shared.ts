@@ -68,15 +68,22 @@ export const noData = (lens: LensId, reason: string): Finding => ({
   caveats: [],
 })
 
-/** What a reader must know about either quarterback. Said once per game, not once per lens. */
-export function quarterbackNotes(game: WeekGame): string[] {
+/**
+ * What a reader must know about either quarterback. Said once per game, not once
+ * per lens. The writer gets it without the likely replacement's name, because a
+ * guess must not become the starter in a story.
+ */
+export function quarterbackNotes(game: WeekGame, { nameReplacement = true } = {}): string[] {
   return (['away', 'home'] as const).flatMap(key => {
     const { quarterback } = game[key]
     if (!quarterback) return []
     const team = nickname(game.game[`${key}_team`])
-    const { name, report_status: status, changed } = quarterback
+    const { name, report_status: status, changed, likely_replacement: next } = quarterback
     if (status === 'out' || status === 'doubtful') {
-      return [`${name} is still named as the ${team} starter but is listed as ${status}. The replacement is not known, so read the ${team} offense numbers with care.`]
+      const who = nameReplacement && next
+        ? `The replacement is not confirmed, but ${next} was the last other quarterback to play for them.`
+        : 'The replacement is not confirmed.'
+      return [`${name} is still named as the ${team} starter but is listed as ${status}. ${who} Read the ${team} offense numbers with care.`]
     }
     return [
       ...(changed ? [`${name} did not start the ${team}' last game, so their recent numbers may not fit.`] : []),

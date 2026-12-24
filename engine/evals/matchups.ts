@@ -24,7 +24,7 @@ export function stubDraft(findings: readonly Finding[], game: WeekGame): StoryDr
   const used = storyFindings(findings)
   if (used.length === 0) throw new Error('stubDraft needs at least one finding with facts')
 
-  const sentences = used.flatMap(finding => finding.facts.filter(fact => !/_missing_|_status/.test(fact.id)).slice(0, 2).map(fact => ({ lens_id: finding.lens_id, fact })))
+  const sentences = used.flatMap(finding => finding.facts.filter(fact => !/_missing_|_back_|_status/.test(fact.id)).slice(0, 2).map(fact => ({ lens_id: finding.lens_id, fact })))
   const steps = sentences.slice(0, MAX_STUB_STEPS).map(({ lens_id, fact }) => {
     const side = fact.team === game.game.home_team ? '{{home}}' : fact.team === game.game.away_team ? '{{away}}' : null
     return {

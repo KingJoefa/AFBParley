@@ -187,7 +187,7 @@ export function buildStoryPrompt({ game, findings, outcomeIds }: StoryInput): { 
       `Setting: ${setting(game)}`,
       'Facts:',
       blocks.join('\n\n'),
-      ...quarterbackNotes(game).map(note => `Caveat: ${note}`),
+      ...quarterbackNotes(game, { nameReplacement: false }).map(note => `Caveat: ${note}`),
       `Scenario: ${scenario}`,
     ].join('\n\n'),
   }

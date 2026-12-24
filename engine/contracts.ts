@@ -90,6 +90,8 @@ export const QuarterbackSchema = z.object({
   team_off_epa_z: Num,
   changed: z.boolean(), // differs from the quarterback who started the last game
   report_status: z.enum(['none', 'questionable', 'doubtful', 'out']),
+  // When the starter is out or doubtful: the last other quarterback to play. A guess, not an announcement.
+  likely_replacement: z.string().min(1).nullable().optional(),
 })
 export type Quarterback = z.infer<typeof QuarterbackSchema>
 

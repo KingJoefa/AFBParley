@@ -143,6 +143,11 @@ export async function computeFeatures(store: Store, season: number, week: number
 const OFFENSE = new Set(['QB', 'RB', 'FB', 'HB', 'WR', 'TE', 'T', 'OT', 'G', 'OG', 'C', 'OL'])
 const DEFENSE = new Set(['DE', 'DT', 'NT', 'DL', 'EDGE', 'LB', 'ILB', 'OLB', 'MLB', 'CB', 'S', 'FS', 'SS', 'SAF', 'DB'])
 
+// A quarterback last seen longer ago than this may be hurt or gone.
+const REPLACEMENT_WEEKS = 4
+
+// The same rule as nameKey below, for names already in hand.
+const keyOf = (name: string) => name.toLowerCase().replace(/ (jr|sr|ii+|iv|v)\.?$/, '').replace(/[^a-z]/g, '')
 const nameKey = (column: string) =>
   `regexp_replace(regexp_replace(lower(${column}), ' (jr|sr|ii+|iv|v)\\.?$', ''), '[^a-z]', '', 'g')`
 
@@ -152,6 +157,7 @@ export async function computeInjuries(store: Store, season: number, week: number
   // Teams with at least one game status this week. Before that, "none listed" means nothing.
   reported: Set<TeamCode>
   quarterbackStatus: Map<string, Quarterback['report_status']>
+  likelyReplacement(team: TeamCode, starter: string): string | null
 }> {
   const rows = await store.all<{
     team: TeamCode; gsis_id: string | null; full_name: string; position: string
@@ -181,5 +187,18 @@ export async function computeInjuries(store: Store, season: number, week: number
     }])
   }
   for (const list of byTeam.values()) list.sort((a, b) => b.snap_share - a.snap_share)
-  return { byTeam, reported: new Set(rows.map(row => row.team)), quarterbackStatus }
+
+  const played = await store.all<{ team: TeamCode; player: string }>(`
+    select team, player from snaps where season = ${season} and week < ${week} and week >= ${week - REPLACEMENT_WEEKS}
+      and position = 'QB' and offense_pct > 0
+    order by week desc, offense_pct desc, player`)
+  const missing = new Set(rows.filter(row => row.report_status !== 'Questionable').map(row => `${row.team} ${keyOf(row.full_name)}`))
+  return {
+    byTeam,
+    reported: new Set(rows.map(row => row.team)),
+    quarterbackStatus,
+    likelyReplacement: (team, starter) => played.find(row => (
+      row.team === team && keyOf(row.player) !== keyOf(starter) && !missing.has(`${team} ${keyOf(row.player)}`)
+    ))?.player ?? null,
+  }
 }

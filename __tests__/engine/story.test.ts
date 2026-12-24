@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { GOOD, caseInput } from '@/engine/evals/cases'
 import { fixtureFindings, sampleGame } from '@/engine/evals/fixtures'
+import { quarterbackNotes } from '@/engine/lenses/shared'
 import { buildStoryPrompt, renderStory, renderText, storyFacts, storyFindings, useTeamPlaceholders } from '@/engine/story'
 
 const game = sampleGame('HOU-at-PHI')
@@ -72,6 +73,13 @@ describe('what the writer is told beyond the facts', () => {
     const { user } = buildStoryPrompt({ game, findings: [shown], outcomeIds: [] })
     expect(user).toMatch(/Caveat: Joe Milton III.*listed as out/)
     expect(user).not.toContain('9.99')
+  })
+
+  it('never learns the name of a likely replacement', () => {
+    const home = { ...game.home, quarterback: { ...game.home.quarterback!, report_status: 'out' as const, likely_replacement: 'Tanner McKee' } }
+    const changed = { ...game, home }
+    expect(quarterbackNotes(changed).join(' ')).toContain('not confirmed, but Tanner McKee was the last other quarterback')
+    expect(buildStoryPrompt({ game: changed, findings, outcomeIds: [] }).user).not.toContain('McKee')
   })
 })
 

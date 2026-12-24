@@ -43,6 +43,16 @@ describe('injuries lens', () => {
     expect(JSON.stringify(finding)).not.toContain('Bench')
   })
 
+  it('names backs who share the work without counting them', () => {
+    const lead = hurt('Lead Back', 'RB', 0.41)
+    const finding = run([lead, hurt('Second Back', 'RB', 0.4), hurt('Third Back', 'RB', 0.2)], [])
+    expect(finding.state).toBe('quiet')
+    expect(finding.detail).toContain('Also out for the Eagles: running back Lead Back and running back Second Back, part of a shared backfield.')
+    expect(finding.facts.find(fact => fact.id === 'injuries_home_missing')?.text).toBe('0 regular starters')
+    expect(finding.facts.filter(fact => fact.id.includes('_back_')).map(fact => fact.text)).toEqual(['Lead Back', 'Second Back'])
+    expect(run([{ ...lead, status: 'questionable' }], []).detail).not.toContain('Lead Back')
+  })
+
   it('leaves quarterbacks out of the count, with a note', () => {
     const finding = run([hurt('Joe Thrower', 'QB', 1), wideout], [])
     expect(finding.state).toBe('quiet')
