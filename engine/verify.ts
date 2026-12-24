@@ -63,6 +63,7 @@ const NUMBER_PHRASES = any(
   String.raw`\bfifth (?:defensive back|rusher|defender|blocker|quarter)\b`,
   String.raw`\b(?:first|second|either|each|whole|entire|opening|other|closing|full|one|front|back|same|every)[- ]half\b(?! of (?:their|its|his|all|those|these|the (?:time|snaps|plays|drives|dropbacks|passes))\b)`,
   String.raw`\b(?:by|at|after|before|until|near|out of|into) the half\b(?! of)`,
+  String.raw`\b(?:own|@home(?:'s?)?|@away(?:'s?)?) half\b(?! of)`,
   String.raw`\bin half\b`, String.raw`\bhalf the (?:field|battle)\b`,
   String.raw`\bhalf[- ]?a[- ](?:step|second|beat|count|yard)\b`, String.raw`\bhalf[- ](?:field|step|beat|second|back|slide|speed|roll)s?\b`,
   String.raw`\b(?:for|through|after|over|all|across|the first|play) (?:two|three|four) quarters\b(?! of (?!football))`,
@@ -100,13 +101,15 @@ const NUMBERS = any(
   String.raw`\b(?:first|second)(?:-| )(?:straight|consecutive)\b`,
 )
 
-function checkNumbers({ text, raw }: Field): string[] {
+function checkNumbers({ text: written, raw, cited }: Field): string[] {
   const problems: string[] = []
   const bare = raw.replace(PLACEHOLDER, ' ').normalize('NFKC')
   const digits = bare.match(/\S*\p{N}\S*/u)?.[0]
   if (digits) problems.push(`types a digit (${quote(digits)}); cite a fact instead`)
   const symbol = bare.match(/[%$°+]/)?.[0]
   if (symbol) problems.push(`types the symbol ${symbol}`)
+  // Recent form is measured over four games, so saying so is a fact when that fact is cited here.
+  const text = cited.some(fact => fact.id.endsWith('_recent')) ? written.replace(/\b(?:last|past) four games\b/gi, ' ~ ') : written
   const word = find(strip(text, NUMBER_PHRASES), NUMBERS)
   if (word) problems.push(`states a quantity in words (${quote(word)}); cite a fact or drop it`)
   return problems

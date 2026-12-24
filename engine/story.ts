@@ -181,7 +181,12 @@ export function buildStoryPrompt({ game, findings, outcomeIds }: StoryInput): { 
 
 /** Fills placeholders in one field. Throws on an unknown id: verify first. */
 export function renderText(text: string, values: ReadonlyMap<string, string>): string {
+  const article = (match: string, word: string, id: string) => {
+    const right = /^[aeiou]/i.test(values.get(id) ?? '') ? 'an' : 'a'
+    return match.replace(word, word[0] === 'A' ? right.replace('a', 'A') : right)
+  }
   return text
+    .replace(/\b(an?) \{\{\s*(home|away)\s*\}\}/gi, article)
     // Every nickname ends in s, so "{{home}}'s" becomes "Eagles'".
     .replace(/(\{\{\s*(?:home|away)\s*\}\})['\u2019]s\b/g, "$1'")
     .replace(PLACEHOLDER, (match: string, id: string, offset: number, whole: string) => {

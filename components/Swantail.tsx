@@ -1,15 +1,16 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import GameSheet from '@/components/GameSheet'
-import { ageText, day, kickoffTime, nickname, spreadText } from '@/components/format'
+import { ageText, day, nickname, spreadText, statusText } from '@/components/format'
 import { WeekResponseSchema, type WeekGame, type WeekResponse } from '@/engine/contracts'
 import { TEAM_COLORS } from '@/lib/nfl/colors'
 
 function useHash(): string {
   const [hash, setHash] = useState('')
   useEffect(() => {
-    const read = () => setHash(decodeURIComponent(window.location.hash.slice(1)))
+    // Game ids need no decoding, and a broken escape in a hand-typed link must not crash the page.
+    const read = () => setHash(window.location.hash.slice(1))
     read()
     window.addEventListener('hashchange', read)
     return () => window.removeEventListener('hashchange', read)
@@ -30,7 +31,7 @@ function GameLink({ item, active }: { item: WeekGame; active: boolean }) {
           {nickname(game.away_team)} {game.neutral_site ? 'vs' : 'at'} {nickname(game.home_team)}
         </span>
         <span className="block text-sm text-soft">
-          {game.status === 'final' ? 'Final' : game.status === 'live' ? 'In progress' : kickoffTime(item)}
+          {statusText(item)}
         </span>
       </span>
       {item.line && (
@@ -100,6 +101,15 @@ export default function Swantail() {
   // On a wide screen the sheet is always open, starting with the next game to be played.
   const shown = chosen ?? games.find(item => item.game.status === 'scheduled') ?? games[0] ?? null
 
+  // On a phone the sheet replaces the list, so start at its top. The browser restores the list's place on Back.
+  const sheet = useRef<HTMLElement>(null)
+  const chosenId = chosen?.game.game_id
+  useEffect(() => {
+    if (!chosenId || window.matchMedia('(min-width: 1024px)').matches) return
+    window.scrollTo(0, 0)
+    sheet.current?.focus({ preventScroll: true })
+  }, [chosenId])
+
   return (
     <div className="mx-auto max-w-6xl px-4 pb-12 sm:px-6">
       <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-1 border-b-4 border-ink pb-3 pt-6">
@@ -141,7 +151,7 @@ export default function Swantail() {
               </section>
             ))}
           </nav>
-          <main className={chosen ? '' : 'hidden lg:block'}>
+          <main ref={sheet} tabIndex={-1} className={`outline-none ${chosen ? '' : 'hidden lg:block'}`}>
             <a href="#" className="mb-3 inline-block py-2 font-semibold underline underline-offset-4 lg:hidden">All games</a>
             {shown && <GameSheet key={shown.game.game_id} item={shown} />}
           </main>

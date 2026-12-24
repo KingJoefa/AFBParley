@@ -106,6 +106,10 @@ export const weather: Lens = ({ game, weather: forecast, weatherNote }) => {
   }
 
   const reasons = reasonsFor(forecast, venue.roof)
+  const wet = venue.roof === 'outdoor' && (forecast.precipitation_probability ?? 0) >= LIKELY_PERCENT
+  const ordinary = wet
+    ? `${/thunder/i.test(forecast.summary) ? 'Storms are' : 'Rain is'} likely at ${place}, without strong wind or cold.`
+    : `Nothing in the forecast at ${place} stands out.`
   const headline: Record<Reason, string> = {
     wind: `Wind up to ${wind} is expected at ${place}.`,
     gusts: `Gusts up to ${gust} are expected at ${place}.`,
@@ -119,7 +123,7 @@ export const weather: Lens = ({ game, weather: forecast, weatherNote }) => {
     state: reasons.length ? 'material' : 'quiet',
     headline: reasons.length
       ? reasons.map(reason => headline[reason]).join(' ')
-      : `Nothing in the forecast at ${place} stands out.`,
+      : ordinary,
     detail: [conditions, ...reasons.map(reason => EFFECT[reason])].join(' '),
     facts,
     caveats: [

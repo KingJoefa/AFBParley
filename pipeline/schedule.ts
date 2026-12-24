@@ -309,6 +309,7 @@ export function mergeSchedule(params: {
 }): PlannedGame[] {
   const { saved, nflverse, nflverseFetchedAt, espn } = params
   const placeholders = placeholderWeeks(nflverse)
+  const espnWeeks = new Set(espn.map(game => game.week))
   type Entry = { week: number; espn?: EspnGame; saved?: SavedSchedule['games'][number]; row?: NflverseGame }
   const entries = new Map<string, Entry>()
   // Either order of teams is the same game.
@@ -340,6 +341,11 @@ export function mergeSchedule(params: {
       ? `The kickoff shown, ${kickoffText(kickoff)}, comes from ${SOURCE_NAME[kickoffSource]}. nflverse lists ${kickoffText(second)}.`
       : null
 
+    // ESPN answered for this week but left this game out. Say so rather than pass the time off as ESPN's.
+    const unlisted = !entry.espn && espnWeeks.has(week)
+      ? `ESPN did not list this game, so its kickoff comes from ${SOURCE_NAME[kickoffSource]}.`
+      : null
+
     // Rest is counted to the nflverse date; follow the game if it moved.
     const moved = row ? Math.round((Date.parse(easternParts(kickoff).date) - Date.parse(row.gameday)) / DAY_MS) : 0
     const rest = (days: number | null | undefined) => days === null || days === undefined ? null : Math.max(0, days + moved)
@@ -362,7 +368,7 @@ export function mergeSchedule(params: {
       homeStarter: starter(row?.home_qb_id, row?.home_qb_name),
       awayRest: rest(row?.away_rest),
       homeRest: rest(row?.home_rest),
-      notes: conflict ? [conflict] : [],
+      notes: [unlisted, conflict].filter((note): note is string => note !== null),
     } satisfies PlannedGame
   }).sort((a, b) => a.week - b.week || Date.parse(a.kickoff) - Date.parse(b.kickoff) || a.home.localeCompare(b.home))
 }

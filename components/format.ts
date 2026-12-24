@@ -14,6 +14,15 @@ export const city = (team: TeamCode) => getTeamDisplayName(team).split(' ').slic
 export const day = (iso: string) => DAY.format(new Date(iso))
 export const kickoffTime = (item: WeekGame) =>
   item.kickoff_tbd ? 'Time TBD' : `${TIME.format(new Date(item.game.kickoff))} ET`
+export function statusText(item: WeekGame): string {
+  switch (item.game.status) {
+    case 'final': return 'Final'
+    case 'live': return 'In progress'
+    case 'postponed': return 'Postponed'
+    case 'canceled': return 'Canceled'
+    default: return kickoffTime(item)
+  }
+}
 export const stamp = (iso: string) => `${STAMP.format(new Date(iso))} ET`
 
 export function spreadText({ game, line }: WeekGame): string | null {

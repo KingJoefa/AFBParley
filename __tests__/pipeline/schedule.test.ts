@@ -135,7 +135,9 @@ describe('merging sources', () => {
     expect(placeholderWeeks(rows)).toEqual(new Set([18]))
     const games = merge(rows, [espnGame(18, 'CHI', 'MIN', '2027-01-10T01:15:00.000Z')])
     expect(games.map(game => game.kickoff)).toEqual(['2027-01-10T01:15:00.000Z', '2027-01-10T05:00:00.000Z'])
-    expect(games.every(game => game.notes.length === 0)).toBe(true)
+    expect(games[0].notes).toEqual([])
+    // ESPN answered for the week but left this one out.
+    expect(games[1].notes).toEqual(['ESPN did not list this game, so its kickoff comes from nflverse.'])
   })
 
   it('still sees placeholders once lines are posted but every game has the same time', () => {

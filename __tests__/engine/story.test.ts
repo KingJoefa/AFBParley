@@ -40,6 +40,13 @@ describe('buildStoryPrompt', () => {
   })
 })
 
+describe('renderText', () => {
+  it('picks the article that fits the team', () => {
+    const values = new Map([['home', 'Eagles'], ['away', 'Giants']])
+    expect(renderText('A {{home}} drive against an {{away}} front', values)).toBe('An Eagles drive against a Giants front')
+  })
+})
+
 describe('useTeamPlaceholders', () => {
   it('swaps typed nicknames of this game only', () => {
     const draft = { title: 'Texans lean on the run', summary: "The Eagles' line and the Cowboys", steps: [], breaks_if: [] }

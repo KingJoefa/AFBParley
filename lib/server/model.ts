@@ -15,6 +15,9 @@ import { buildRetryMessage, verifyDraft } from '@/engine/verify'
 import { MAX_OUTPUT_TOKENS, STORY_MODEL, reserveCall } from '@/lib/server/budget'
 
 const TIMEOUT_MS = 25_000
+// Both attempts together. The route may run 60 seconds and also reads the week and the forecast.
+const DEADLINE_MS = 42_000
+const WORTH_TRYING_MS = 5_000
 const ATTEMPTS = 2
 const CACHE_SECONDS = 24 * 3600
 
@@ -30,10 +33,13 @@ type StoryInput = { game: WeekGame; findings: Finding[]; outcomeIds: OutcomeId[]
 async function writeStory(input: StoryInput): Promise<Story> {
   const { system, user } = buildStoryPrompt(input)
   // Retries are ours to count: every call must first reserve budget.
-  const client = new Anthropic({ timeout: TIMEOUT_MS, maxRetries: 0 })
+  const client = new Anthropic({ maxRetries: 0 })
+  const deadline = Date.now() + DEADLINE_MS
   const messages: Anthropic.MessageParam[] = [{ role: 'user', content: user }]
 
   for (let attempt = 1; attempt <= ATTEMPTS; attempt += 1) {
+    const left = deadline - Date.now()
+    if (left < WORTH_TRYING_MS) break
     if (!await reserveCall(Date.now())) throw new NoStory('budget_spent')
     const response = await client.messages.parse({
       model: STORY_MODEL,
@@ -41,7 +47,7 @@ async function writeStory(input: StoryInput): Promise<Story> {
       system,
       messages,
       output_config: { effort: 'low', format: zodOutputFormat(StoryDraftSchema) },
-    }).catch((error: unknown) => {
+    }, { timeout: Math.min(TIMEOUT_MS, left) }).catch((error: unknown) => {
       // Name only: provider messages can echo the request.
       console.error('Story model call failed:', error instanceof Error ? error.name : 'unknown')
       throw new NoStory('model_unavailable')

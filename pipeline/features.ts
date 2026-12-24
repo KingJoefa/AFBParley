@@ -99,7 +99,7 @@ export async function computeFeatures(store: Store, season: number, week: number
   // Replacement level: last season's passers outside the 32 busiest. Known before the season starts.
   const [{ replacement }] = await store.all<{ replacement: number | null }>(`
     select sum(e) / sum(n) replacement from (
-      select sum(qb_epa) e, count(*) n, row_number() over (order by count(*) desc) r
+      select sum(qb_epa) e, count(*) n, row_number() over (order by count(*) desc, player_id) r
       from plays where dropback and player_id is not null and season = ${season - 1} group by player_id) where r > 32`)
   const prior = number(replacement) ?? -0.1
   const rate = new Map(passers.map(row => {

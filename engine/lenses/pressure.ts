@@ -83,7 +83,7 @@ function quarterbackCaveat(side: Side, team: TeamCode): string[] {
   if (quarterback.report_status === 'out' || quarterback.report_status === 'doubtful') {
     return [`${quarterback.name}, the ${name}' listed starter at quarterback, is ${quarterback.report_status}. A different quarterback may handle pressure differently.`]
   }
-  return quarterback.changed || quarterback.share < 0.5
+  return quarterback.share < 0.5
     ? [`The ${name}' numbers mostly come from games with other quarterbacks, not ${quarterback.name}.`]
     : []
 }

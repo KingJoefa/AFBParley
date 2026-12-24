@@ -12,7 +12,7 @@
 //   injuries_under  either team is missing 2+ starting offensive linemen
 //                   -> game_under
 // Neither passed, so nothing is suggested. Wins in 2021-24, 2025-26, 2013-20:
-//   injuries_cover  68 of 118, 30 of 63, 99 of 188
+//   injuries_cover  70 of 122, 31 of 65, 101 of 193
 //   injuries_under  30 of 46, 20 of 33, 45 of 92
 import type { Fact, Injury, Lens, LensInput, OutcomeId, Side } from '@/engine/contracts'
 import { factsFor, nickname, noData } from '@/engine/lenses/shared'

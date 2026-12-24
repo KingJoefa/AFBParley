@@ -26,7 +26,6 @@ concurrency:
 
 env:
   ISSUE_TITLE: Data refresh failing
-  GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
   GH_REPO: ${{ github.repository }}
 
 defaults:
@@ -39,7 +38,10 @@ jobs:
     timeout-minutes: 30
 
     steps:
+      # The write token is given only to the steps that need it, never to npm.
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-node@v4
         with:
@@ -52,13 +54,16 @@ jobs:
 
       - name: Open the data branch
         timeout-minutes: 3
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
+          remote="https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY"
           published="$RUNNER_TEMP/published"
           # ls-remote exits 2 when the branch does not exist; anything else is a real error.
           status=0
-          git ls-remote --exit-code --heads origin refs/heads/data > /dev/null || status=$?
+          git ls-remote --exit-code --heads "$remote" refs/heads/data > /dev/null || status=$?
           if [ "$status" -eq 0 ]; then
-            git fetch --no-tags --depth=1 origin +refs/heads/data:refs/remotes/origin/data
+            git fetch --no-tags --depth=1 "$remote" +refs/heads/data:refs/remotes/origin/data
             git worktree add -B data "$published" refs/remotes/origin/data
           elif [ "$status" -eq 2 ]; then
             git worktree add --orphan -b data "$published"
@@ -72,6 +77,8 @@ jobs:
 
       - name: Publish
         timeout-minutes: 3
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           cd "$RUNNER_TEMP/published"
           # Vercel must not try to build this branch.
@@ -96,11 +103,12 @@ jobs:
           git -c user.name='github-actions[bot]' \
             -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
             commit --quiet -m "Data refresh $(date -u +'%Y-%m-%d %H:%M') UTC"
-          git push origin data
+          git push "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" data
 
       - name: Report a failure
         if: failure()
         env:
+          GH_TOKEN: ${{ github.token }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           {
@@ -122,6 +130,8 @@ jobs:
 
       - name: Close the failure issue
         if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           for number in $(gh issue list --state open --limit 200 --json number,title \
             --jq ".[] | select(.title == \"$ISSUE_TITLE\") | .number"); do

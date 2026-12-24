@@ -1,7 +1,7 @@
 'use client'
 
-import { useCallback, useEffect, useState } from 'react'
-import { city, day, kickoffTime, nickname, outcomeText, spreadText, stamp } from '@/components/format'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { city, day, kickoffTime, nickname, outcomeText, spreadText, stamp, statusText } from '@/components/format'
 import {
   GameResponseSchema,
   LENS_IDS,
@@ -145,33 +145,47 @@ export default function GameSheet({ item }: { item: WeekGame }) {
     return () => controller.abort()
   }, [load])
 
-  const toggleLens = (id: LensId) => {
+  // A script for choices the reader has since changed must never appear.
+  const request = useRef<AbortController | null>(null)
+  useEffect(() => () => request.current?.abort(), [])
+  const discard = () => {
+    request.current?.abort()
+    request.current = null
+    setWriting(false)
+    setError(null)
     setResult(null)
+  }
+
+  const toggleLens = (id: LensId) => {
+    discard()
     setLenses(current => LENS_IDS.filter(lens => (lens === id ? !current.includes(id) : current.includes(lens))))
   }
   const toggleOutcome = (id: OutcomeId) => {
-    setResult(null)
+    discard()
     setOutcomes(current => (current.includes(id)
       ? current.filter(outcome => outcome !== id)
       : [...current.filter(outcome => OUTCOME_GROUP[outcome] !== OUTCOME_GROUP[id]), id]))
   }
 
   const write = async () => {
+    discard()
+    const controller = new AbortController()
+    request.current = controller
     setWriting(true)
-    setError(null)
-    setResult(null)
     try {
       const response = await fetch('/api/script', {
         method: 'POST',
+        signal: controller.signal,
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ game_id: game.game_id, lens_ids: lenses, outcome_ids: outcomes }),
       })
       if (!response.ok) throw new Error('script')
-      setResult(ScriptResponseSchema.parse(await response.json()))
+      const next = ScriptResponseSchema.parse(await response.json())
+      if (!controller.signal.aborted) setResult(next)
     } catch {
-      setError('The script did not load. Check your connection and try again.')
+      if (!controller.signal.aborted) setError('The script did not load. Check your connection and try again.')
     } finally {
-      setWriting(false)
+      if (!controller.signal.aborted) setWriting(false)
     }
   }
 
@@ -185,6 +199,7 @@ export default function GameSheet({ item }: { item: WeekGame }) {
       </div>
       <p className="mt-4 text-soft">
         {day(game.kickoff)}, {kickoffTime(item)}{game.venue && `, ${game.venue}`}{game.neutral_site && ' (neutral site)'}
+        {['postponed', 'canceled'].includes(game.status) && <strong className="text-warn"> {statusText(item)}</strong>}
       </p>
       {line ? (
         <p className="mt-1">

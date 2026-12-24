@@ -43,7 +43,7 @@ For blowout and one-score rules we also show the rate in games with a similar sp
 | Weather | 7.7% (no data 21.1%) | 6.0% (no data 44.6%) | 10.3% (no data 14.0%) | 18.1% (no data 14.2%) |
 | Pressure | 18.2% | 16.8% | 18.4% | 14.2% |
 | Pace | 20.5% | 20.1% | 23.1% | 24.5% |
-| Injuries | 24.2% (no data 3.5%) | 30.2% (no data 2.2%) | 23.4% (no data 2.7%) | 3.2% (no data 24.5%) |
+| Injuries | 24.2% (no data 0.2%) | 30.2% | 23.4% | 3.2% (no data 7.7%) |
 
 Highest single season, regular season only: Efficiency 30.1% (2015), Weather 11.9% (2017), Pressure 23.3% (2017), Pace 27.5% (2018), Injuries 35.8% (2016).
 
@@ -62,7 +62,7 @@ Each cell: hit rate, (hits of games), then the baseline. The interval is 95% on 
 | weather_cold | 66.7% (8 of 12) vs 50.0% | 50.0% (2 of 4) vs 50.0% | 52.4% (11 of 21) vs 50.0% | 32.4% to 71.7% | 46.2% (6 of 13) vs 50.0% | No |
 | pressure_cover | 47.8% (66 of 138) vs 50.0% | 44.8% (26 of 58) vs 50.0% | 52.0% (129 of 248) vs 50.0% | 45.8% to 58.2% | 57.9% (11 of 19) vs 50.0% | No |
 | pressure_under | 50.0% (74 of 148) vs 50.0% | 38.7% (24 of 62) vs 50.0% | 51.8% (145 of 280) vs 50.0% | 45.9% to 57.6% | 45.5% (10 of 22) vs 50.0% | No |
-| injuries_cover | 57.6% (68 of 118) vs 50.0% | 47.6% (30 of 63) vs 50.0% | 52.7% (99 of 188) vs 50.0% | 45.5% to 59.7% | 50.0% (1 of 2) vs 50.0% | No |
+| injuries_cover | 57.4% (70 of 122) vs 50.0% | 47.7% (31 of 65) vs 50.0% | 52.3% (101 of 193) vs 50.0% | 45.3% to 59.3% | 50.0% (1 of 2) vs 50.0% | No |
 | injuries_under | 65.2% (30 of 46) vs 50.0% | 60.6% (20 of 33) vs 50.0% | 48.9% (45 of 92) vs 50.0% | 38.9% to 59.0% | 66.7% (2 of 3) vs 50.0% | No |
 
 efficiency_blowout, against games with a spread within a point: 2021-24 41.3% vs 42.2%, 2025-26 44.2% vs 42.7%, 2013-20 43.5% vs 41.5%.
@@ -83,7 +83,7 @@ Weather, pressure and injury thresholds are explained in each lens file. None wa
 ## How many comparisons
 
 - 11 rules, each against 3 regular-season splits: 33 comparisons, plus 11 postseason rows for information.
-- One results run. With 11 rules and one-sided luck of about 2.5% each on 2013-20, the chance that at least one clears the interval by luck alone is roughly 1 in 4 before the other two splits are required to agree.
+- One results run decided every rule. It was repeated on 2026-12-24 after the injury lens began reading a game once either team files its report; injury counts moved slightly and no verdict changed. With 11 rules and one-sided luck of about 2.5% each on 2013-20, the chance that at least one clears the interval by luck alone is roughly 1 in 4 before the other two splits are required to agree.
 - The blowout rule was also not a fresh idea (see above), which is why 2013-20 carries the weight.
 
 ## What this replay knows that the app will not

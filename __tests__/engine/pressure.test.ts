@@ -43,10 +43,13 @@ describe('pressure lens', () => {
 
   it('warns when the numbers belong to another quarterback', () => {
     const home = side(base.home, 23, 20)
-    const changed = { ...home, quarterback: { ...home.quarterback!, changed: true } }
+    const changed = { ...home, quarterback: { ...home.quarterback!, changed: true, share: 0.2 } }
+    // Back after one missed game: the season numbers are still his.
+    const back = { ...home, quarterback: { ...home.quarterback!, changed: true, share: 0.94 } }
     const out = { ...home, quarterback: { ...home.quarterback!, report_status: 'out' as const } }
     const away = side(base.away, 12, 10)
     expect(run(game(changed, away)).caveats[0]).toContain('other quarterbacks, not Sam Starter')
+    expect(run(game(back, away)).caveats).toEqual([])
     expect(run(game(out, away)).caveats[0]).toContain('is out')
     expect(run(game(home, away)).caveats).toEqual([])
   })
