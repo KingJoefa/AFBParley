@@ -24,8 +24,8 @@ const MESSAGES: Record<NoStoryReason, string> = {
   rate_limited: 'That is a lot of scripts in a short time. Try again in a few minutes.',
   budget_spent: 'Today’s script allowance is used up. The findings still work, and scripts return tomorrow.',
   model_unavailable: 'The writer is not responding. The findings are complete, so try the script again shortly.',
-  failed_checks: 'The draft did not pass our fact check, so we are not showing it. Try different lenses.',
-  nothing_material: 'None of these lenses has data for this game yet, so there is nothing to build a script from.',
+  failed_checks: 'The draft did not pass our fact check, so we are not showing it. Press the button again for a new one.',
+  nothing_material: 'None of these findings has data for this game yet, so there is nothing to build a script from.',
 }
 
 const fail = (error: string, status: number) => NextResponse.json({ error }, { status })
