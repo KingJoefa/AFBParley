@@ -21,14 +21,13 @@ export const PLACEHOLDER = /\{\{\s*([a-z][a-z0-9_]*)\s*\}\}/g
 const RESERVED_IDS = new Set(['home', 'away'])
 
 /**
- * The findings a story may use: the material ones, or the quiet ones when
- * nothing is material. verifyDraft applies the same choice, so a draft cannot
+ * The findings a story may use: every one the reader chose that has facts, with
+ * what stands out first. verifyDraft applies the same choice, so a draft cannot
  * cite a finding the model was never shown.
  */
 export function storyFindings(findings: readonly Finding[]): Finding[] {
   const usable = findings.filter(finding => finding.state !== 'no_data' && finding.facts.length > 0)
-  const material = usable.filter(finding => finding.state === 'material')
-  return material.length > 0 ? material : usable
+  return [...usable.filter(finding => finding.state === 'material'), ...usable.filter(finding => finding.state === 'quiet')]
 }
 
 /** Every fact in the given findings. Throws on a duplicate or reserved id. */
@@ -153,10 +152,9 @@ export function buildStoryPrompt({ game, findings, outcomeIds }: StoryInput): { 
 
   const { home_team, away_team } = game.game
   const side = (team: TeamCode | null) => team === home_team ? 'home' : team === away_team ? 'away' : null
-  const quiet = used[0].state === 'quiet'
 
   const blocks = used.map(finding => [
-    `lens_id: ${finding.lens_id} (${LENS_LABELS[finding.lens_id]})`,
+    `lens_id: ${finding.lens_id} (${LENS_LABELS[finding.lens_id]}). ${finding.state === 'material' ? 'Stands out: build the story on this.' : 'Context: nothing unusual here, so do not oversell it.'}`,
     ...finding.facts.map(({ id, label, text, team }) => JSON.stringify({ id, label, text, team: side(team) })),
     ...finding.caveats.map(caveat => `Caveat: ${caveat}`),
   ].join('\n'))
@@ -170,9 +168,7 @@ export function buildStoryPrompt({ game, findings, outcomeIds }: StoryInput): { 
     user: [
       `Game: {{away}} is the ${getTeamDisplayName(away_team)}${game.game.neutral_site ? '' : ', visiting'}. {{home}} is the ${getTeamDisplayName(home_team)}${game.game.neutral_site ? '. Neutral site.' : ', at home.'}`,
       `Setting: ${setting(game)}`,
-      quiet
-        ? 'Facts (nothing stands out in this game; treat these as context and do not oversell them):'
-        : 'Facts:',
+      'Facts:',
       blocks.join('\n\n'),
       `Scenario: ${scenario}`,
     ].join('\n\n'),

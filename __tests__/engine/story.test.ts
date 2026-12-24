@@ -17,15 +17,10 @@ describe('buildStoryPrompt', () => {
     expect(a).toEqual(buildStoryPrompt({ game, findings, outcomeIds: ['home_win'] }))
   })
 
-  it('sends only material findings when there are any', () => {
-    const { user } = buildStoryPrompt({ game, findings: quiet(1), outcomeIds: [] })
+  it('sends every chosen finding, what stands out first and the rest marked as context', () => {
+    const { user } = buildStoryPrompt({ game, findings: quiet(0), outcomeIds: [] })
+    expect(user).toMatch(/lens_id: pressure .*Stands out[\s\S]*lens_id: weather .*Stands out[\s\S]*lens_id: efficiency .*Context/)
     expect(user).toContain('efficiency_home_off_rank')
-    expect(user).not.toContain('pressure_home_rush')
-  })
-
-  it('sends quiet findings, marked as context, when nothing is material', () => {
-    const allQuiet = findings.map(finding => ({ ...finding, state: 'quiet' as const }))
-    expect(buildStoryPrompt({ game, findings: allQuiet, outcomeIds: [] }).user).toMatch(/nothing stands out/)
   })
 
   it('phrases an outcome as a scenario and knows who is favored', () => {
