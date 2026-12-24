@@ -36,6 +36,9 @@ export async function assembleWeek(store: Store, params: {
 
   return params.games.map(item => {
     const notes = [...item.notes]
+    // Both teams in a game file on the same day, so one filing means a silent
+    // opponent has nobody listed.
+    const filed = reported.has(item.away) || reported.has(item.home)
     const side = (team: TeamCode, starter: Starter, rest: number | null): Side => {
       const name = getTeamDisplayName(team)
       const teamFeatures = features.teams.get(team) ?? null
@@ -44,17 +47,17 @@ export async function assembleWeek(store: Store, params: {
         : null
       if (!teamFeatures) notes.push(`No plays recorded yet this season for the ${name}.`)
       if (!starter) notes.push(`No expected starting quarterback listed for the ${name}.`)
-      if (!reported.has(team)) notes.push(`The ${name} have not filed game statuses for this week yet.`)
       return {
         features: teamFeatures,
         quarterback,
         injuries: byTeam.get(team) ?? [],
-        injury_report: reported.has(team),
+        injury_report: filed,
         rest_days: rest,
       }
     }
     const away = side(item.away, item.awayStarter, item.awayRest)
     const home = side(item.home, item.homeStarter, item.homeRest)
+    if (!filed) notes.push('Neither team has filed injury statuses for this game yet.')
     const kickoffTbd = isKickoffTbd(item.kickoff)
     if (kickoffTbd) notes.push('The league has not set a kickoff time.')
     if (!item.line) notes.push('No spread or total is available yet.')

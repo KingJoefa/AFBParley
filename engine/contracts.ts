@@ -227,6 +227,16 @@ export const ScriptRequestSchema = z.object({
 export const NoStoryReasonSchema = z.enum([
   'not_configured', 'rate_limited', 'budget_spent', 'model_unavailable', 'failed_checks', 'nothing_material',
 ])
+export type NoStoryReason = z.infer<typeof NoStoryReasonSchema>
+
+// Every lens for one game, with no model call.
+export const GameResponseSchema = z.object({
+  game_id: z.string(),
+  findings: z.array(FindingSchema),
+  weather: WeatherSchema.nullable(),
+  weather_note: z.string().nullable(),
+})
+export type GameResponse = z.infer<typeof GameResponseSchema>
 
 export const ScriptResponseSchema = z.object({
   game_id: z.string(),

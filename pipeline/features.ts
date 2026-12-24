@@ -111,7 +111,7 @@ export async function computeFeatures(store: Store, season: number, week: number
     select off as team, player_id, count(*) n from plays
     where dropback and player_id is not null and ${before} group by 1, 2`)
   const lastStarter = new Map((await store.all<{ team: TeamCode; player_id: string }>(`
-    select team, arg_max(player_id, week) player_id from starts where ${before} group by 1`))
+    select team, arg_max(player_id, week) player_id from starts where ${before} ${restingWeek.replace('where', 'and')} group by 1`))
     .map(row => [row.team, row.player_id]))
 
   return {

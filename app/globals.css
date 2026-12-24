@@ -2,34 +2,51 @@
 @tailwind components;
 @tailwind utilities;
 
+/* A sideline call sheet: white panels, heavy condensed heads, and one
+   highlighter that only ever marks sourced values and standout findings. */
 :root {
-  color-scheme: dark;
-}
-
-html {
-  min-height: 100%;
-  background: #090a0a;
+  color-scheme: light;
 }
 
 body {
-  min-height: 100%;
-  margin: 0;
-  background: #090a0a;
-  color: #f3f5f4;
-  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  letter-spacing: 0;
+  background: theme('colors.field');
+  color: theme('colors.ink');
+  font-family: var(--font-body), system-ui, sans-serif;
 }
 
-button,
-select {
-  font: inherit;
-  letter-spacing: 0;
+@layer base {
+  mark {
+    background: theme('colors.marker');
+    color: inherit;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+    padding: 0.05em 0.2em;
+    margin: 0 -0.05em;
+  }
+
+  :focus-visible {
+    outline: 3px solid theme('colors.focus');
+    outline-offset: 2px;
+  }
 }
 
-button:disabled {
-  cursor: not-allowed;
-}
-
-::selection {
-  background: rgba(110, 231, 183, 0.25);
+@layer components {
+  .game-link {
+    @apply flex min-h-[3.5rem] items-center gap-3 px-3 py-2.5 hover:bg-field;
+  }
+  .game-link[aria-current] {
+    @apply lg:outline lg:outline-[3px] lg:-outline-offset-[3px] lg:outline-ink;
+  }
+  .button {
+    @apply min-h-[2.75rem] bg-ink px-6 py-2.5 font-display text-lg font-semibold text-white hover:bg-black disabled:cursor-not-allowed disabled:bg-soft;
+  }
+  .chip {
+    @apply min-h-[2.75rem] border-2 border-rule bg-white px-3.5 py-1.5 font-medium hover:border-ink;
+  }
+  .chip[aria-pressed='true'] {
+    @apply border-ink bg-ink text-white;
+  }
+  .check {
+    @apply h-5 w-5 accent-ink;
+  }
 }

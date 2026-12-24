@@ -1,5 +1,7 @@
 # Swantail Roadmap
 
+> **Superseded 2026-12-24.** Kept for product history. The app now works as described in the README and `docs/BOARD.md`.
+
 ## Current Baseline
 
 **Owner: Codex**

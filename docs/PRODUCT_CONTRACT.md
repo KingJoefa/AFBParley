@@ -1,5 +1,7 @@
 # Swantail Product Contract
 
+> **Superseded 2026-12-24.** Kept for product history. The app now works as described in the README and `docs/BOARD.md`.
+
 ## Definition
 
 Swantail turns a user's game thesis into a causal Game Script. The user's selected Game Agents are the hypothesis; there is no separate hypothesis object or free-text thesis field.

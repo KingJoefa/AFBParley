@@ -6,20 +6,18 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start -p 3000",
-    "db:migrate": "node scripts/migrate.mjs",
-    "schedule:import": "node scripts/import-nfl-schedule.mjs",
     "test": "vitest",
     "test:run": "vitest --run",
-    "type-check": "tsc --noEmit"
+    "type-check": "tsc --noEmit",
+    "data:build": "tsx pipeline/run.ts",
+    "backtest": "tsx backtest/run.ts",
+    "smoke": "node scripts/smoke.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.25.0",
     "@vercel/analytics": "^1.5.0",
     "csv-parse": "^7.0.3",
-    "lucide-react": "^0.453.0",
     "next": "^16.5.3",
-    "openai": "^6.49.0",
-    "postgres": "^3.4.9",
     "react": "18.2.0",
     "react-dom": "18.2.0",
     "zod": "^4.6.7"
