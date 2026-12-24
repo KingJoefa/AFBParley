@@ -14,6 +14,7 @@ import {
   chooseWeek, currentSeason, fetchEspn, mergeSchedule, NFLVERSE_GAME_COLUMNS, placeholderWeeks, readSavedSchedule, roundLabel,
   superBowlWeek, type NflverseGame, type PlannedGame,
 } from '@/pipeline/schedule'
+import { applyConfirmedStarters } from '@/pipeline/starters'
 import { openStore, type Store } from '@/pipeline/store'
 
 // npx tsx pipeline/run.ts --out <dir> [--cache <dir>] [--season Y --week N]
@@ -142,7 +143,7 @@ async function build(work: string): Promise<{ file: WeekFile; report: string[] }
       && game.status !== 'postponed' && gameWindowEnd(game.kickoff) + DAY_MS < now.getTime()).length
     const lined = games.filter(game => game.line).length
 
-    let assembled = await assembleWeek(store, { season, week, round, games })
+    let assembled = await assembleWeek(store, { season, week, round, games: applyConfirmedStarters(games, season, week) })
 
     // Injury reports need snap counts to say how much a player matters.
     const seasonStarted = plays.missing.length > 0 || plays.covers.startsWith('Plays')

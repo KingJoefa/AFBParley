@@ -68,4 +68,6 @@ Update this section at every step.
 
 **Two gaps closed (2026-12-24):** backs who share the work (30-50% of snaps) are named when out or doubtful, without counting toward the Injuries threshold. When the listed quarterback is out or doubtful, the page names the last other quarterback to play in the past four weeks as unconfirmed. In 2025 and 2026 through Week 15 that guess was right 14 of 17 times and gave no name 4 times. The writer is never told the name.
 
+**Starters set by hand (2026-12-24):** `pipeline/starters.ts` corrects a starter when nflverse is behind, for one team in one week. The page says it was set by hand. First use: Tanner McKee for the Eagles in Week 16, confirmed by the project owner.
+
 **Not proven yet:** the alert when a data job fails (needs a real failure) and the shared daily cap on Vercel.
