@@ -64,6 +64,17 @@ describe('verifyDraft with other inputs', () => {
     expect(JSON.stringify(renderStory(value, input))).not.toContain('{{')
   })
 
+  it('checks real efficiency facts against labels and sides', () => {
+    const game = sampleGame('SF-at-KC') // the Chiefs defense ranks 4th
+    const findings = [LENSES.efficiency({ game, weather: null, weatherNote: null })]
+    const input = { game, findings, outcomeIds: [] }
+    const good = stubDraft(findings, game)
+    expect(verifyDraft({ ...good, title: 'A leaky {{home}} defense' }, input)).toMatchObject({ ok: false, problems: [expect.stringContaining('rank is good')] })
+    const step = (text: string) => ({ ...good, steps: [{ lens_id: 'efficiency' as const, text }, ...good.steps.slice(1)] })
+    expect(verifyDraft(step('The {{home}} offense is {{efficiency_home_offense}}, and it goes at a visiting defense that is {{efficiency_away_run_defense}}.'), input)).toEqual({ ok: true })
+    expect(verifyDraft(step('The {{home}} offense is {{efficiency_home_offense}}, with a plan that is {{efficiency_away_run_defense}}.'), input).ok).toBe(false)
+  })
+
   it('refuses when no finding has facts', () => {
     expect(verifyDraft(GOOD[0].draft, { ...caseInput(GOOD[0]), findings: [] }).ok).toBe(false)
   })

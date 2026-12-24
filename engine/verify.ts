@@ -248,7 +248,7 @@ const VERB_LINK = "(?:is|are|ranks?|sits?|sitting|owns?|has|have|gets?|comes?|po
 
 function checkTeams(field: Field, { game, byToken }: Context): string[] {
   const sideOf = (fact: Fact) => fact.team === game.game.home_team ? 'home' : fact.team === game.game.away_team ? 'away' : null
-  const aliases = { home: /@home|\bhome (?:team|side)\b|\bhosts\b/, away: /@away|\b(?:road|visiting) (?:team|side)\b|\bvisitors\b/ }
+  const aliases = { home: /@home|\bhome (?:team|side|offense|defense|attack|ground game|passing game|run|rush|line|front)\b|\bhosts\b/, away: /@away|\b(?:road|visiting) (?:team|side|offense|defense|attack|ground game|passing game|run|rush|line|front)\b|\bvisitors\b/ }
   const mentions = (side: 'home' | 'away') => aliases[side].test(field.text)
     || [...byToken].some(([token, fact]) => field.text.includes(token) && isPerson(fact) && sideOf(fact) === side)
 
@@ -302,6 +302,17 @@ function checkRanking(field: Field, { byToken }: Context): string[] {
     if (ranks.length && (good && ranks.every(rank => rank > 16) || bad && ranks.every(rank => rank <= 16))) return [`says ${quote(claim)}, but the cited rank says otherwise`]
   }
   return checkAdjective(field, byToken)
+}
+
+// "a leaky {{home}} run defense" in a title or summary, where the story's own
+// facts rank that unit well. Checked without a citation in the sentence.
+function checkLabel(field: Field, { game, facts }: Context): string[] {
+  for (const match of field.text.matchAll(/\b(leaky|porous|soft|weak|dreadful|awful|terrible|woeful|poor) @(home|away)(?:'s?)? (?:(run|pass) )?(offense|defense)\b/gi)) {
+    const id = `efficiency_${match[2]}_${match[3] ? `${match[3].toLowerCase()}_` : ''}${match[4].toLowerCase()}`
+    const fact = facts.find(entry => entry.id === id && entry.team === (match[2] === 'home' ? game.game.home_team : game.game.away_team))
+    if (fact && Number.parseInt(fact.text, 10) <= 12) return [`says ${quote(match[1])} about a unit whose rank is good`]
+  }
+  return []
 }
 
 // "a dreadful defense, {{4th in the league}}": the adjective and the rank disagree.
@@ -392,6 +403,7 @@ function checkInjuries(field: Field, { storyCites }: Context): string[] {
 // ---------- Weather and venue ----------
 
 const NOT_WEATHER = any(
+  String.raw`\bnot an? (?:actual |real )?forecast\b`,
   String.raw`\bsecond wind\b`, String.raw`\bwind(?:s|ing)? (?:down|up)\b`, String.raw`\b(?:go|goes|going|went|gone|run|runs|ran|turn|turns|ice|stone)[- ]cold\b`, String.raw`\bcold (?:stretch|spell|streak|start|open|feet|water|drives?|shower|hands)\b`, String.raw`\bout cold\b`, String.raw`\bcold[- ](?:blooded|hearted)\b`,
   String.raw`\bstorm(?:s|ed|ing)? (?:back|out|through|ahead|the)\b`, String.raw`\bby storm\b`, String.raw`(?<!\b(?:the|bad|this|that|cold|winter|any|foul) )\bweather(?:s|ed|ing)?(?= (?:the|a|an|that|this|any|one|it|early|some)\b)`,
   String.raw`\bfreez(?:e|es|ing) (?:the|a|linebackers|safeties|defenders|that|his|their)\b`, String.raw`\bbreeze (?:through|past|by)\b`, String.raw`\bin its element\b`, String.raw`\bin their element\b`,
@@ -606,6 +618,7 @@ export function verifyDraft(draft: StoryDraft, input: StoryInput): Verdict {
       ...checkNames(entry, context),
       ...checkTeams(entry, context),
       ...checkRanking(entry, context),
+      ...checkLabel(entry, context),
       ...checkInjuries(entry, context),
       ...checkAbsent(entry, context),
       ...checkWeather(entry, context),

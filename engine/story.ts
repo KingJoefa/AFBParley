@@ -86,7 +86,10 @@ HOW TO WRITE VALUES
 HOW TO STAY TRUE
 - Each fact has a team: "home", "away" or null. Credit it to that team and name that team in the same step.
 - A fact about an offense is not a fact about the defense.
-- Ranks run from 1st, the best, to 32nd, the worst. Do not call a middling rank a strength or a weakness.
+- Ranks run from 1st, the best, to 32nd, the worst. "means" says in a word what a rank is worth. Never write it out as a quote, and never argue against it: a good offense is not a reason a team struggles.
+- Before you write "so", "which means" or "because", check that the fact really points that way. If it does not, say "even so" or use another fact.
+- An offense faces the other team's defense: a run offense meets a run defense, a pass offense meets a pass defense. A team's offense does not slow the other team's offense, except by keeping the ball.
+- If a fact cuts against your story, admit it in a step or in breaks_if rather than leave it out.
 - Mention injuries, absences or a quarterback change only if a fact says so, and cite that fact in the same field. That includes the title and the summary, so leave it out of those if you do not cite it there.
 - Mention wind, rain, snow or temperature only if a weather fact says so, and cite it. Never mention them for an indoor game.
 - A player whose fact says he is out or doubtful is not on the field in this story. Say who is missing; never have him make a play.
@@ -147,6 +150,14 @@ function setting(game: WeekGame): string {
   }
 }
 
+// Small models misread ranks ("only 12th"), so say in a word what each one means.
+function rankMeaning(text: string, id: string): string | null {
+  const match = text.match(/^(?:about )?(\d+)(?:st|nd|rd|th)( in the league)?$/)
+  if (!match || !match[2] && !id.endsWith('_recent')) return null
+  const rank = Number(match[1])
+  return rank <= 8 ? 'strong' : rank <= 12 ? 'good' : rank <= 20 ? 'average' : rank <= 24 ? 'below average' : 'weak'
+}
+
 export function buildStoryPrompt({ game, findings, outcomeIds }: StoryInput): { system: string; user: string } {
   const used = storyFindings(findings)
   if (used.length === 0) throw new Error('No finding has facts, so there is nothing to write a story from')
@@ -157,7 +168,10 @@ export function buildStoryPrompt({ game, findings, outcomeIds }: StoryInput): { 
 
   const blocks = used.map(finding => [
     `lens_id: ${finding.lens_id} (${LENS_LABELS[finding.lens_id]}). ${finding.state === 'material' ? 'Stands out: build the story on this.' : 'Context: nothing unusual here, so do not oversell it.'}`,
-    ...finding.facts.map(({ id, label, text, team }) => JSON.stringify({ id, label, text, team: side(team) })),
+    ...finding.facts.map(({ id, label, text, team }) => {
+      const means = rankMeaning(text, id)
+      return JSON.stringify({ id, label, text, team: side(team), ...(means && { means }) })
+    }),
     ...finding.caveats.map(caveat => `Caveat: ${caveat}`),
   ].join('\n'))
 
