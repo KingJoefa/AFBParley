@@ -94,6 +94,7 @@ HOW TO STAY TRUE
 - Mention wind, rain, snow or temperature only if a weather fact says so, and cite it. Never mention them for an indoor game.
 - A player whose fact says he is out or doubtful is not on the field in this story. Say who is missing; never have him make a play.
 - Do not bring in history, records, streaks, rest, travel, rivalry, coaching or anything else you may know about these teams. It may be out of date.
+- Stay inside the game. Never mention the facts, the data, the numbers, the scenario or how certain the story is.
 - You may reason about what a fact causes on the field: down and distance, play calling, protection, field position, tempo, fatigue. That reasoning is your job. Say it as part of the scenario, not as a statistic.
 - A caveat marks a limit on the facts. Respect it.
 
