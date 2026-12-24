@@ -56,6 +56,14 @@ Update this section at every step.
 
 **Story drafts from a real model:** 6 of 16 passed the fact check on the first try, then 9 of 16 after the prompt was fixed. Correcting three false rejections those drafts exposed makes it 12 of 16, but that last figure is not an independent measure. The app retries once.
 
-**Next:** merge; confirm the data job publishes the `data` branch with live ESPN data; run the smoke test on production.
+**Released (2026-12-24):** merged in [pull request 18](https://github.com/KingJoefa/AFBParley/pull/18). The first data job ran in Actions, read ESPN live and published the `data` branch. The smoke test passes on production. ESPN confirmed all four Week 17 kickoffs where nflverse differs.
+
+**Blind story review:** all 12 stories matched to the right game with teams and values hidden. The reviewer also found faulty reasoning in most of them (good ranks called weaknesses, a fact pointing the other way). The code check cannot catch that.
+
+**In progress:** prompt now says in a word what each rank means and tells the writer to check each "so". Being measured on a third round of 16 drafts.
+
+**Next, once the key is added:** write a script for several games on production, read them, and check the server log for rejected drafts.
+
+**Not proven yet:** the alert when a data job fails (needs a real failure), the shared daily cap on Vercel, a real script.
 
 **Waiting on the project owner:** `ANTHROPIC_API_KEY` in Vercel. Everything else works without it.
