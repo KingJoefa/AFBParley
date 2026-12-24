@@ -1,0 +1,263 @@
+'use client'
+
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { city, day, kickoffTime, nickname, outcomeText, spreadText, stamp, statusText } from '@/components/format'
+import {
+  GameResponseSchema,
+  LENS_IDS,
+  LENS_LABELS,
+  OUTCOME_GROUP,
+  OUTCOME_IDS,
+  ScriptResponseSchema,
+  type Fact,
+  type Finding,
+  type LensId,
+  type OutcomeId,
+  type ScriptResponse,
+  type Side,
+  type WeekGame,
+} from '@/engine/contracts'
+import { TEAM_COLORS } from '@/lib/nfl/colors'
+import type { TeamCode } from '@/lib/nfl/teams'
+
+function TeamHeading({ team, side }: { team: TeamCode; side: Side }) {
+  const quarterback = side.quarterback
+  const doubt = quarterback && quarterback.report_status !== 'none'
+  return (
+    <div className="border-t-[6px] pt-3" style={{ borderColor: TEAM_COLORS[team] }}>
+      <p className="text-sm text-soft">{city(team)}</p>
+      <h2 className="font-display text-3xl font-bold leading-none sm:text-5xl">{nickname(team)}</h2>
+      <p className="mt-2 text-sm">
+        {quarterback ? quarterback.name : 'Quarterback not listed'}
+        {doubt && <strong className="block text-warn sm:inline sm:before:content-['_']">Listed {quarterback.report_status}</strong>}
+      </p>
+    </div>
+  )
+}
+
+function FindingRow({ finding, used, onToggle }: { finding: Finding; used: boolean; onToggle: () => void }) {
+  const label = LENS_LABELS[finding.lens_id]
+  const empty = finding.state === 'no_data'
+  return (
+    <li className="grid gap-x-5 gap-y-2 px-4 py-4 sm:grid-cols-[7rem_minmax(0,1fr)_auto] sm:px-5">
+      <h4 className="font-display text-lg font-semibold leading-tight">{label}</h4>
+      <div className="min-w-0">
+        <p className={empty ? 'text-soft' : 'font-medium'}>
+          {finding.state === 'material' ? <mark>{finding.headline}</mark> : finding.headline}
+        </p>
+        <p className="mt-1 max-w-prose text-[0.95rem] text-soft">{finding.detail}</p>
+        {finding.caveats.map(caveat => (
+          <p key={caveat} className="mt-1 max-w-prose text-[0.95rem]">{caveat}</p>
+        ))}
+        {finding.facts.length > 0 && (
+          <details className="mt-2 text-sm">
+            <summary className="cursor-pointer py-1 text-soft underline underline-offset-2 hover:text-ink">The numbers</summary>
+            <dl className="mt-1 divide-y divide-rule border-y border-rule">
+              {finding.facts.map(fact => (
+                <div key={fact.id} className="flex justify-between gap-4 py-1.5">
+                  <dt className="text-soft">{fact.label}</dt>
+                  <dd className="text-right font-medium tabular-nums">{fact.text}</dd>
+                </div>
+              ))}
+            </dl>
+          </details>
+        )}
+      </div>
+      {!empty && (
+        <label className="flex min-h-[2.75rem] cursor-pointer items-center gap-2 self-start text-sm sm:min-h-0">
+          <input type="checkbox" className="check" checked={used} onChange={onToggle} />
+          In the script<span className="sr-only">: {label}</span>
+        </label>
+      )}
+    </li>
+  )
+}
+
+// Marks the sourced values inside the finished text.
+function Marked({ text, facts }: { text: string; facts: Fact[] }) {
+  const values = [...new Set(facts.map(fact => fact.text))].sort((a, b) => b.length - a.length)
+  if (!values.length) return <>{text}</>
+  const pattern = new RegExp(`(${values.map(value => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`)
+  return <>{text.split(pattern).map((part, index) => (index % 2 ? <mark key={index}>{part}</mark> : part))}</>
+}
+
+function StoryView({ result }: { result: ScriptResponse }) {
+  if (!result.story) {
+    return <p role="status" className="border-l-4 border-ink bg-white px-4 py-3">{result.no_story?.message}</p>
+  }
+  const { story } = result
+  const cited = result.findings.flatMap(finding => finding.facts).filter(fact => story.fact_ids.includes(fact.id))
+  return (
+    <article className="bg-white px-4 py-6 sm:px-8 sm:py-8">
+      <h3 className="font-display text-3xl font-bold leading-tight">{story.title}</h3>
+      <p className="mt-3 max-w-prose text-lg leading-relaxed"><Marked text={story.summary} facts={cited} /></p>
+      <ol className="mt-6 max-w-prose list-decimal space-y-3 pl-5 marker:font-display marker:font-semibold">
+        {story.steps.map((step, index) => (
+          <li key={index} className="pl-1 leading-relaxed"><Marked text={step.text} facts={cited} /></li>
+        ))}
+      </ol>
+      {story.breaks_if.length > 0 && (
+        <>
+          <h4 className="mt-6 font-display text-lg font-semibold">What would break this script</h4>
+          <ul className="mt-2 max-w-prose list-disc space-y-1 pl-5">
+            {story.breaks_if.map((text, index) => <li key={index} className="pl-1"><Marked text={text} facts={cited} /></li>)}
+          </ul>
+        </>
+      )}
+      <p className="mt-6 text-sm text-soft">
+        Written by AI from the findings above. Highlighted values come from the data. The story around them is one way
+        the game could go, not a prediction.
+      </p>
+    </article>
+  )
+}
+
+const STATE_ORDER: Record<Finding['state'], number> = { material: 0, quiet: 1, no_data: 2 }
+
+export default function GameSheet({ item }: { item: WeekGame }) {
+  const { game, line } = item
+  const [findings, setFindings] = useState<Finding[] | null>(null)
+  const [failed, setFailed] = useState(false)
+  const [lenses, setLenses] = useState<LensId[]>([])
+  const [outcomes, setOutcomes] = useState<OutcomeId[]>([])
+  const [result, setResult] = useState<ScriptResponse | null>(null)
+  const [writing, setWriting] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  const load = useCallback(async (signal?: AbortSignal) => {
+    setFailed(false)
+    try {
+      const response = await fetch(`/api/game?id=${encodeURIComponent(game.game_id)}`, { signal })
+      if (!response.ok) throw new Error('game')
+      const next = GameResponseSchema.parse(await response.json()).findings
+      setFindings([...next].sort((a, b) => STATE_ORDER[a.state] - STATE_ORDER[b.state]))
+      // Start from what stands out, plus how good the teams are, so every script has both teams in it.
+      setLenses(next.filter(finding => finding.state === 'material' || (finding.lens_id === 'efficiency' && finding.state === 'quiet'))
+        .map(finding => finding.lens_id))
+    } catch {
+      if (!signal?.aborted) setFailed(true)
+    }
+  }, [game.game_id])
+
+  useEffect(() => {
+    const controller = new AbortController()
+    void load(controller.signal)
+    return () => controller.abort()
+  }, [load])
+
+  // A script for choices the reader has since changed must never appear.
+  const request = useRef<AbortController | null>(null)
+  useEffect(() => () => request.current?.abort(), [])
+  const discard = () => {
+    request.current?.abort()
+    request.current = null
+    setWriting(false)
+    setError(null)
+    setResult(null)
+  }
+
+  const toggleLens = (id: LensId) => {
+    discard()
+    setLenses(current => LENS_IDS.filter(lens => (lens === id ? !current.includes(id) : current.includes(lens))))
+  }
+  const toggleOutcome = (id: OutcomeId) => {
+    discard()
+    setOutcomes(current => (current.includes(id)
+      ? current.filter(outcome => outcome !== id)
+      : [...current.filter(outcome => OUTCOME_GROUP[outcome] !== OUTCOME_GROUP[id]), id]))
+  }
+
+  const write = async () => {
+    discard()
+    const controller = new AbortController()
+    request.current = controller
+    setWriting(true)
+    try {
+      const response = await fetch('/api/script', {
+        method: 'POST',
+        signal: controller.signal,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ game_id: game.game_id, lens_ids: lenses, outcome_ids: outcomes }),
+      })
+      if (!response.ok) throw new Error('script')
+      const next = ScriptResponseSchema.parse(await response.json())
+      if (!controller.signal.aborted) setResult(next)
+    } catch {
+      if (!controller.signal.aborted) setError('The script did not load. Check your connection and try again.')
+    } finally {
+      if (!controller.signal.aborted) setWriting(false)
+    }
+  }
+
+  const choices = OUTCOME_IDS.filter(id => line || !['spread', 'total'].includes(OUTCOME_GROUP[id]))
+
+  return (
+    <div>
+      <div className="grid grid-cols-2 gap-4">
+        <TeamHeading team={game.away_team} side={item.away} />
+        <TeamHeading team={game.home_team} side={item.home} />
+      </div>
+      <p className="mt-4 text-soft">
+        {day(game.kickoff)}, {kickoffTime(item)}{game.venue && `, ${game.venue}`}{game.neutral_site && ' (neutral site)'}
+        {['postponed', 'canceled'].includes(game.status) && <strong className="text-warn"> {statusText(item)}</strong>}
+      </p>
+      {line ? (
+        <p className="mt-1">
+          <strong className="font-semibold">{spreadText(item)}, total {line.total}</strong>
+          <span className="text-sm text-soft"> from {line.source}, read {stamp(line.as_of)}</span>
+        </p>
+      ) : <p className="mt-1 text-soft">No spread or total yet.</p>}
+      {item.notes.length > 0 && (
+        <ul className="mt-3 max-w-prose space-y-0.5 text-sm text-soft">
+          {item.notes.map(note => <li key={note}>{note}</li>)}
+        </ul>
+      )}
+
+      <section className="mt-7" aria-labelledby="findings">
+        <h3 id="findings" className="font-display text-2xl font-bold">What stands out</h3>
+        <p className="mb-3 mt-1 text-sm text-soft">Highlighted findings are unusual for this season. The rest is context.</p>
+        {failed ? (
+          <div role="alert" className="bg-white px-4 py-5">
+            <p>The findings for this game did not load.</p>
+            <button type="button" className="button mt-3" onClick={() => void load()}>Try again</button>
+          </div>
+        ) : findings ? (
+          <ul className="divide-y divide-rule bg-white">
+            {findings.map(finding => (
+              <FindingRow
+                key={finding.lens_id}
+                finding={finding}
+                used={lenses.includes(finding.lens_id)}
+                onToggle={() => toggleLens(finding.lens_id)}
+              />
+            ))}
+          </ul>
+        ) : <p role="status" className="bg-white px-4 py-10 text-soft">Checking the matchup and the forecast…</p>}
+      </section>
+
+      {findings && (
+        <section className="mt-8" aria-labelledby="script">
+          <h3 id="script" className="font-display text-2xl font-bold">Script the game</h3>
+          <fieldset className="mt-1">
+            <legend className="text-sm text-soft">Pick how it ends, or leave it open.</legend>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {choices.map(id => (
+                <button key={id} type="button" className="chip" aria-pressed={outcomes.includes(id)} onClick={() => toggleOutcome(id)}>
+                  {outcomeText(id, item)}
+                </button>
+              ))}
+            </div>
+          </fieldset>
+          <button type="button" className="button mt-5" disabled={writing || !lenses.length} onClick={() => void write()}>
+            {writing ? 'Writing the script…' : 'Write the script'}
+          </button>
+          {!lenses.length && <p className="mt-2 text-sm text-soft">Keep at least one finding in the script.</p>}
+          <div className="mt-6" aria-live="polite">
+            {error && <p className="border-l-4 border-warn bg-white px-4 py-3">{error}</p>}
+            {result && <StoryView result={result} />}
+          </div>
+        </section>
+      )}
+    </div>
+  )
+}

@@ -1,0 +1,68 @@
+name: Production smoke test
+
+# deployment_status and schedule always run the copy of this file on the default branch.
+on:
+  deployment_status:
+  schedule:
+    - cron: '23 14 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  smoke:
+    if: >-
+      github.event_name != 'deployment_status' ||
+      (github.event.deployment_status.state == 'success' &&
+       startsWith(github.event.deployment.environment, 'Production'))
+    # On the job, so skipped preview events cannot push a waiting run out of the queue.
+    concurrency:
+      group: production-smoke
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      # The public address, not the event's target_url: Vercel can put a login in front of that one.
+      BASE_URL: https://afb-parley.vercel.app
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TITLE: Production smoke test failing
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check production
+        id: smoke
+        shell: bash # turns on pipefail, so tee does not hide a failure
+        run: node scripts/smoke.mjs "$BASE_URL" --require-published 2>&1 | tee smoke.log
+
+      - name: Find the open issue
+        id: issue
+        if: always()
+        run: |
+          number=$(gh issue list --state open --limit 200 --json number,title \
+            --jq '[.[] | select(.title == env.TITLE)][0].number // empty')
+          echo "number=$number" >> "$GITHUB_OUTPUT"
+
+      - name: Report the failure
+        if: failure() && steps.smoke.outcome == 'failure'
+        env:
+          NUMBER: ${{ steps.issue.outputs.number }}
+        run: |
+          { echo "$RUN_URL"; echo; echo '```'; cat smoke.log; echo '```'; } > body.md
+          if [ -n "$NUMBER" ]; then
+            gh issue comment "$NUMBER" --body-file body.md
+          else
+            gh issue create --title "$TITLE" --body-file body.md
+          fi
+
+      - name: Close the issue
+        if: success() && steps.issue.outputs.number != ''
+        env:
+          NUMBER: ${{ steps.issue.outputs.number }}
+        run: gh issue close "$NUMBER" --comment "Passing again. $RUN_URL"

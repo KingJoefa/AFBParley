@@ -1,0 +1,82 @@
+import { describe, expect, it } from 'vitest'
+import { GOOD, caseInput } from '@/engine/evals/cases'
+import { fixtureFindings, sampleGame } from '@/engine/evals/fixtures'
+import { buildStoryPrompt, renderStory, renderText, storyFacts, storyFindings, useTeamPlaceholders } from '@/engine/story'
+
+const game = sampleGame('HOU-at-PHI')
+const findings = fixtureFindings(game, ['efficiency', 'pressure', 'weather'])
+const quiet = (index: number) => findings.map((finding, at) => at === index ? { ...finding, state: 'quiet' as const } : finding)
+
+describe('buildStoryPrompt', () => {
+  it('keeps the system prompt identical across games and outcomes', () => {
+    const other = sampleGame('NYG-at-DET')
+    const a = buildStoryPrompt({ game, findings, outcomeIds: ['home_win'] })
+    const b = buildStoryPrompt({ game: other, findings: fixtureFindings(other, ['pace']), outcomeIds: [] })
+    expect(a.system).toBe(b.system)
+    expect(a.user).not.toBe(b.user)
+    expect(a).toEqual(buildStoryPrompt({ game, findings, outcomeIds: ['home_win'] }))
+  })
+
+  it('sends every chosen finding, what stands out first and the rest marked as context', () => {
+    const { user } = buildStoryPrompt({ game, findings: quiet(0), outcomeIds: [] })
+    expect(user).toMatch(/lens_id: pressure .*Stands out[\s\S]*lens_id: weather .*Stands out[\s\S]*lens_id: efficiency .*Context/)
+    expect(user).toContain('efficiency_home_off_rank')
+  })
+
+  it('phrases an outcome as a scenario and knows who is favored', () => {
+    // Philadelphia is a seven-point home underdog in the sample.
+    const { user } = buildStoryPrompt({ game, findings, outcomeIds: ['home_cover', 'game_under'] })
+    expect(user).toContain('Tell the version of the game where the {{home}}, who are the underdog')
+    expect(user).toContain('not a prediction or advice')
+  })
+
+  it('says the game is indoors when it is', () => {
+    const dome = sampleGame('NYG-at-DET')
+    expect(buildStoryPrompt({ game: dome, findings: fixtureFindings(dome, ['pace']), outcomeIds: [] }).user).toContain('Indoors')
+  })
+
+  it('throws when there is nothing to write from', () => {
+    expect(() => buildStoryPrompt({ game, findings: [], outcomeIds: [] })).toThrow()
+  })
+})
+
+describe('renderText', () => {
+  it('picks the article that fits the team', () => {
+    const values = new Map([['home', 'Eagles'], ['away', 'Giants']])
+    expect(renderText('A {{home}} drive against an {{away}} front', values)).toBe('An Eagles drive against a Giants front')
+  })
+})
+
+describe('useTeamPlaceholders', () => {
+  it('swaps typed nicknames of this game only', () => {
+    const draft = { title: 'Texans lean on the run', summary: "The Eagles' line and the Cowboys", steps: [], breaks_if: [] }
+    expect(useTeamPlaceholders(draft, game)).toMatchObject({ title: '{{away}} lean on the run', summary: "The {{home}}' line and the Cowboys" })
+  })
+})
+
+describe('facts', () => {
+  it('rejects duplicate and reserved ids', () => {
+    expect(() => storyFacts([findings[0], findings[0]])).toThrow(/Duplicate/)
+    const [first] = findings
+    expect(() => storyFacts([{ ...first, facts: [{ ...first.facts[0], id: 'home' }] }])).toThrow(/reserved/)
+  })
+  it('never offers a finding with no data', () => {
+    expect(storyFindings([{ ...findings[0], state: 'no_data', facts: [] }])).toEqual([])
+  })
+})
+
+describe('renderStory', () => {
+  it('fills every placeholder and lists the facts used', () => {
+    for (const entry of GOOD) {
+      const story = renderStory(entry.draft, caseInput(entry))
+      expect(JSON.stringify(story)).not.toContain('{{')
+      expect(story.fact_ids.length).toBeGreaterThan(0)
+      expect(story.fact_ids).not.toContain('home')
+    }
+  })
+  it('handles possessives, sentence starts and replacement characters', () => {
+    const values = new Map([['home', 'Eagles'], ['x', "about $& more"]])
+    expect(renderText("The {{home}}'s line. {{x}} than {{x}}.", values)).toBe("The Eagles' line. About $& more than about $& more.")
+    expect(() => renderText('{{nope}}', values)).toThrow(/Unknown/)
+  })
+})

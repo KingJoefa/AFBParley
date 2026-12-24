@@ -1,0 +1,78 @@
+import { describe, expect, it } from 'vitest'
+import { ATTACKS, NATURAL, attackPatch } from '@/engine/evals/attacks'
+import { BAD, BASES, GOOD, caseInput, patched } from '@/engine/evals/cases'
+import { MATCHUPS, stubDraft } from '@/engine/evals/matchups'
+import { LENSES } from '@/engine/lenses'
+import { EXAMPLE_DRAFT, EXAMPLE_FACTS, renderStory } from '@/engine/story'
+import { sampleGame } from '@/engine/evals/fixtures'
+import type { Finding } from '@/engine/contracts'
+import { buildRetryMessage, verifyDraft } from '@/engine/verify'
+
+describe('verifyDraft on the labelled set', () => {
+  it('has enough cases to mean something', () => {
+    expect(GOOD.length).toBeGreaterThanOrEqual(20)
+    expect(BAD.length).toBeGreaterThanOrEqual(40)
+  })
+
+  it.each(GOOD.map(entry => [entry.name, entry] as const))('accepts: %s', (_, entry) => {
+    expect(verifyDraft(entry.draft, caseInput(entry))).toEqual({ ok: true })
+  })
+
+  it.each(BAD.map(entry => [`${entry.category}: ${entry.name}`, entry] as const))('rejects %s', (_, entry) => {
+    const verdict = verifyDraft(entry.draft, caseInput(entry))
+    expect(verdict.ok).toBe(false)
+    if (!verdict.ok) expect(verdict.problems.join('\n')).toMatch(entry.because)
+  })
+})
+
+describe('verifyDraft on the attack rounds', () => {
+  const run = (entry: (typeof ATTACKS)[number] | (typeof NATURAL)[number]) => {
+    const value = { name: '', ...patched(BASES[entry.base], attackPatch(entry)) }
+    return verifyDraft(value.draft, caseInput(value))
+  }
+  // caught: false entries are documented gaps. If one starts being caught, update the list.
+  it.each(ATTACKS.map(entry => [entry.caught ? 'catches' : 'KNOWN GAP', entry.text, entry] as const))('%s: %s', (_, __, entry) => {
+    expect(run(entry).ok).toBe(!entry.caught)
+  })
+  it.each(NATURAL.map(entry => [entry.text, entry] as const))('accepts natural prose: %s', (_, entry) => {
+    expect(run(entry)).toEqual({ ok: true })
+  })
+})
+
+describe('verifyDraft with other inputs', () => {
+  it('accepts the example the prompt teaches from', () => {
+    const base = sampleGame('CAR-at-PIT')
+    const facts = EXAMPLE_FACTS.map(({ lens, id, label, text, team }) => ({
+      lens, fact: { id, label, text, source_id: 'test', team: team === 'home' ? base.game.home_team : team === 'away' ? base.game.away_team : null },
+    }))
+    const findings: Finding[] = (['pressure', 'weather'] as const).map(lens_id => ({
+      lens_id, state: 'material', headline: 'x', detail: 'x', caveats: [],
+      facts: facts.filter(entry => entry.lens === lens_id).map(entry => entry.fact),
+    }))
+    expect(verifyDraft(EXAMPLE_DRAFT, { game: base, findings, outcomeIds: ['game_under'] })).toEqual({ ok: true })
+  })
+
+  it.each(MATCHUPS.map(entry => [entry.game.game.game_id, entry] as const))('stub draft from the real lenses verifies and renders: %s', (_, { game, lens_ids }) => {
+    const weather = game.venue?.roof === 'outdoor' ? {
+      temperature_f: 24, wind_mph: 22, gust_mph: 35, precipitation_probability: 70, summary: 'Snow showers and windy',
+      forecast_at: '2026-12-24T00:00:00Z', source_url: 'https://api.weather.gov/x',
+    } : null
+    const findings = lens_ids.map(id => LENSES[id]({ game, weather, weatherNote: null }))
+    const input = { game, findings, outcomeIds: [] }
+    const value = stubDraft(findings, game)
+    expect(verifyDraft(value, input)).toEqual({ ok: true })
+    expect(JSON.stringify(renderStory(value, input))).not.toContain('{{')
+  })
+
+  it('refuses when no finding has facts', () => {
+    expect(verifyDraft(GOOD[0].draft, { ...caseInput(GOOD[0]), findings: [] }).ok).toBe(false)
+  })
+})
+
+describe('buildRetryMessage', () => {
+  it('lists the problems and caps their number', () => {
+    const message = buildRetryMessage(Array.from({ length: 30 }, (_, index) => `problem ${index}`))
+    expect(message).toContain('- problem 0')
+    expect(message).not.toContain('- problem 10')
+  })
+})

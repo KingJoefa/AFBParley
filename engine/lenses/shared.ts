@@ -1,0 +1,67 @@
+import type { Fact, Finding, Lens, LensId, Metric } from '@/engine/contracts'
+import { getTeamDisplayName, type TeamCode } from '@/lib/nfl/teams'
+
+export type { Fact, Finding, Lens, LensId, LensInput, Metric } from '@/engine/contracts'
+
+// 1 -> "1st", 22 -> "22nd"
+export function ordinal(value: number): string {
+  const teens = value % 100 >= 11 && value % 100 <= 13
+  const suffix = teens ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' }[value % 10] ?? 'th')
+  return `${value}${suffix}`
+}
+
+// Metric.rank is 1-32 with 1 = best (or "most"), so "4th in the league".
+export const rankText = (metric: Metric): string => `${ordinal(metric.rank)} in the league`
+
+// "+0.12" / "-0.05", without a "-0.00".
+export function signed(value: number, digits = 2): string {
+  const text = Math.abs(value).toFixed(digits)
+  return Number(text) === 0 ? text : `${value < 0 ? '-' : '+'}${text}`
+}
+
+export const percent = (share: number): string => `${Math.round(share * 100)}%`
+
+// "Eagles". Every team name ends in its nickname. "49ers" has digits: a check
+// that looks for stray numbers has to drop team names first.
+export const nickname = (team: TeamCode): string => getTeamDisplayName(team).split(' ').at(-1)!
+
+export type FactInput = {
+  subject: string // who or what it describes: "Eagles offense", "Jalen Hurts", "Forecast wind"
+  measure: string // what is measured: "rank in points added per play"
+  text: string // drops into a sentence: "4th in the league"
+  team: TeamCode | null
+  source: string // "pbp", "games", "injuries", "schedule" or "nws"
+}
+
+// const fact = factsFor('pressure'); fact('home_rush', { ... }) -> id "pressure_home_rush",
+// label "Eagles pass rush, rank in hits and sacks". The label cannot lose its subject.
+export function factsFor(lens: LensId) {
+  return (key: string, input: FactInput): Fact => {
+    if (!input.subject.trim()) throw new Error(`Fact ${lens}_${key} has no subject`)
+    return {
+      id: `${lens}_${key}`,
+      text: input.text,
+      label: `${input.subject}, ${input.measure}`,
+      team: input.team,
+      source_id: input.source,
+    }
+  }
+}
+
+const NO_DATA_HEADLINE: Record<LensId, string> = {
+  efficiency: 'No efficiency read for this game yet.',
+  weather: 'No weather read for this game yet.',
+  pressure: 'No pressure read for this game yet.',
+  pace: 'No pace read for this game yet.',
+  injuries: 'No injury read for this game yet.',
+}
+
+// `reason` is a finished sentence the reader sees.
+export const noData = (lens: LensId, reason: string): Finding => ({
+  lens_id: lens,
+  state: 'no_data',
+  headline: NO_DATA_HEADLINE[lens],
+  detail: reason,
+  facts: [],
+  caveats: [],
+})

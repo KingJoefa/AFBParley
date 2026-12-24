@@ -22,20 +22,8 @@
     "incremental": true,
     "baseUrl": ".",
     "paths": {
-      "@/components/*": [
-        "components/*"
-      ],
-      "@/lib/*": [
-        "lib/*"
-      ],
-      "@/app/*": [
-        "app/*"
-      ],
-      "@/packages/*": [
-        "packages/*"
-      ],
-      "@/types/*": [
-        "types/*"
+      "@/*": [
+        "./*"
       ]
     },
     "plugins": [

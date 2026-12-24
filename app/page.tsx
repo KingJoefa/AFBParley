@@ -1,7 +1,5 @@
-import AssistedBuilder from '@/components/AssistedBuilder'
+import Swantail from '@/components/Swantail'
 
 export default function Page() {
-  return <AssistedBuilder />
+  return <Swantail />
 }
-
-

@@ -1,68 +1,33 @@
 import { describe, expect, it } from 'vitest'
-import { GameSnapshotSchema, OBSERVATION_AGENT_IDS } from '@/lib/data/contracts'
-import { createGameId } from '@/lib/nfl/game'
+import schedule from '@/data/schedules/2026.json'
+import { createGameId, GameSchema, gameWindowEnd, isKickoffTbd } from '@/lib/nfl/game'
 
-describe('canonical NFL game contracts', () => {
-  it('creates stable season and week scoped IDs', () => {
-    const gameId = createGameId({ season: 2025, week: 22, awayTeam: 'NE', homeTeam: 'SEA' })
-    expect(gameId).toBe('2025-wk22-NE-at-SEA')
+describe('game ids', () => {
+  it('are stable and scoped to the season and week, playoffs included', () => {
+    expect(createGameId({ season: 2026, week: 22, awayTeam: 'NE', homeTeam: 'SEA' })).toBe('2026-wk22-NE-at-SEA')
   })
 
-  it('validates a provenance-bearing snapshot', () => {
-    const gameId = '2025-wk22-NE-at-SEA'
-    const snapshot = GameSnapshotSchema.parse({
-      snapshot_id: `${gameId}:notes-v1`,
-      game_id: gameId,
-      captured_at: '2026-02-08T18:00:00Z',
-      contract_version: 'observation-v1',
-      game: {
-        game_id: gameId,
-        season: 2025,
-        week: 22,
-        round: 'Super Bowl LX',
-        away_team: 'NE',
-        home_team: 'SEA',
-        kickoff: '2026-02-08T23:30:00Z',
-        neutral_site: true,
-        status: 'scheduled',
-        display: 'New England Patriots @ Seattle Seahawks',
-      },
-      observations: [],
-      availability: Object.fromEntries(OBSERVATION_AGENT_IDS.map(agent => [agent, {
-        state: 'missing',
-        checked_at: '2026-02-08T18:00:00Z',
-        observation_count: 0,
-      }])),
-      content_hash: 'a'.repeat(64),
-    })
+  it('reject a team playing itself', () => {
+    expect(GameSchema.safeParse({
+      game_id: '2026-wk22-NE-at-NE', season: 2026, week: 22, away_team: 'NE', home_team: 'NE',
+      kickoff: '2027-02-14T23:30:00Z', display: 'x',
+    }).success).toBe(false)
+  })
+})
 
-    expect(snapshot.game.neutral_site).toBe(true)
+describe('kickoff times', () => {
+  it('treats only midnight Eastern as an unset time, on both sides of DST', () => {
+    expect(isKickoffTbd('2027-01-10T05:00:00.000Z')).toBe(true)
+    expect(isKickoffTbd('2026-10-11T04:00:00.000Z')).toBe(true)
+    expect(isKickoffTbd('2027-01-10T18:00:00.000Z')).toBe(false)
   })
 
-  it('rejects snapshots that point at a different game', () => {
-    const result = GameSnapshotSchema.safeParse({
-      snapshot_id: 'snapshot-1',
-      game_id: '2025-wk21-NE-at-DEN',
-      captured_at: '2026-02-08T18:00:00Z',
-      contract_version: 'observation-v1',
-      game: {
-        game_id: '2025-wk22-NE-at-SEA',
-        season: 2025,
-        week: 22,
-        away_team: 'NE',
-        home_team: 'SEA',
-        kickoff: '2026-02-08T23:30:00Z',
-        display: 'New England Patriots @ Seattle Seahawks',
-      },
-      observations: [],
-      availability: Object.fromEntries(OBSERVATION_AGENT_IDS.map(agent => [agent, {
-        state: 'missing',
-        checked_at: '2026-02-08T18:00:00Z',
-        observation_count: 0,
-      }])),
-      content_hash: 'a'.repeat(64),
-    })
+  it('keeps a TBD game current through its game day', () => {
+    expect(gameWindowEnd('2027-01-10T05:00:00.000Z')).toBeGreaterThan(Date.parse('2027-01-10T23:00:00Z'))
+  })
 
-    expect(result.success).toBe(false)
+  // Guards the saved fallback schedule against a re-import from a stale source.
+  it('are set for every saved game through Week 17', () => {
+    expect(schedule.games.filter(game => game.week <= 17 && isKickoffTbd(game.kickoff))).toEqual([])
   })
 })

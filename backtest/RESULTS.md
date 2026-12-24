@@ -1,0 +1,100 @@
+# Backtest results
+
+**One of 11 rules passed.** When Efficiency is material, the game ends 14 or more points apart 43.5% of the time in 2013-20, against 35.8% of all games. It is still less likely than not, and games with a similar spread do almost the same (41.5%), so the lens is describing a mismatch the line already shows. It was therefore held to the same bar as the winner rule, beating the market, and **the app suggests no outcomes at all**.
+
+**No lens beats the spread, the total, or the market favorite.** Efficiency's team wins as often as the favorite does in the same games, because it is the same team in 642 of 657 games (98%). All five lenses ship as description only.
+
+Run it: `npx tsx backtest/run.ts`. It rewrites only the section between the markers.
+
+## Rules written down before any result was computed
+
+Written 2026-12-24, after the material thresholds were fixed and before any score or line was compared with a finding.
+
+| Rule | When it fires | It points to | Baseline it must beat |
+| --- | --- | --- | --- |
+| E1 | Efficiency is material | The team with the edge wins | The market favorite's win rate in the same games |
+| E2 | Efficiency is material | The team with the edge covers | 50% (52.4% to break even at standard odds) |
+| E3 | Efficiency is material | Blowout, 14 or more | Blowout rate in all games of that split |
+| P1 | Pace is material, more plays | Over | 50% |
+| P2 | Pace is material, fewer plays | Under | 50% |
+| weather_wind | Wind of 15+ mph outdoors | Under | 50% |
+| weather_cold | 20°F or colder outdoors | Under | 50% |
+| pressure_cover | Exactly one offense protects badly (ranked 23rd or worse) against a top-ten pass rush | The other team covers | 50% |
+| pressure_under | Either offense is in that spot | Under | 50% |
+| injuries_cover | One team is missing 1.5 or more full-time players' worth of snaps than the other | The healthier team covers | 50% |
+| injuries_under | Either team is missing two or more starting offensive linemen | Under | 50% |
+
+The last six were written by the author of those lenses, in the header of each lens file. In the results, E1 to E3 are `efficiency_winner`, `efficiency_cover` and `efficiency_blowout`; P1 and P2 are `pace_over` and `pace_under`.
+
+**To pass**, a rule must beat its baseline in all three regular-season splits (2021-24, 2025-26 and 2013-20), and the 95% interval for 2013-20 must sit wholly above the baseline. Pushes and tied games are left out. Postseason is reported and never decides anything.
+
+A lens whose rule fails suggests no outcome. No threshold is changed after seeing a result.
+
+For blowout and one-score rules we also show the rate in games with a similar spread. That does not decide the pass, but it shows whether the lens knows anything the line does not.
+
+**Not a blind test everywhere:** the architecture handoff had already seen that an older efficiency rule led to more blowouts in 2021-26, and that windy games in 2021-24 stayed under. A reviewer had also looked at wind in 2011-20 (124 of 228 under), so the wind rule was not blind in any split. For the rest, only 2013-20 is untouched.
+
+<!-- results:start -->
+## How often each lens is material
+
+| Lens | 2021-24 (831) | 2025-26 (368) | 2013-20 (1546) | Postseason (155) |
+| --- | --- | --- | --- | --- |
+| Efficiency | 25.0% | 25.8% | 22.9% | 9.0% |
+| Weather | 7.7% (no data 21.1%) | 6.0% (no data 44.6%) | 10.3% (no data 14.0%) | 18.1% (no data 14.2%) |
+| Pressure | 18.2% | 16.8% | 18.4% | 14.2% |
+| Pace | 20.5% | 20.1% | 23.1% | 24.5% |
+| Injuries | 24.2% (no data 0.2%) | 30.2% | 23.4% | 3.2% (no data 7.7%) |
+
+Highest single season, regular season only: Efficiency 30.1% (2015), Weather 11.9% (2017), Pressure 23.3% (2017), Pace 27.5% (2018), Injuries 35.8% (2016).
+
+## Rules against results
+
+Each cell: hit rate, (hits of games), then the baseline. The interval is 95% on 2013-20.
+
+| Rule | 2021-24 | 2025-26 | 2013-20 | 2013-20 interval | Postseason | Passes |
+| --- | --- | --- | --- | --- | --- | --- |
+| efficiency_winner | 69.1% (143 of 207) vs 69.6% | 77.9% (74 of 95) vs 77.9% | 77.1% (272 of 353) vs 76.5% | 72.4% to 81.1% | 78.6% (11 of 14) vs 78.6% | No |
+| efficiency_cover | 44.1% (89 of 202) vs 50.0% | 51.1% (48 of 94) vs 50.0% | 50.0% (173 of 346) vs 50.0% | 44.8% to 55.2% | 35.7% (5 of 14) vs 50.0% | No |
+| efficiency_blowout | 41.3% (86 of 208) vs 34.2% | 44.2% (42 of 95) vs 36.1% | 43.5% (154 of 354) vs 35.8% | 38.4% to 48.7% | 50.0% (7 of 14) vs 34.8% | Yes |
+| pace_over | 51.2% (44 of 86) vs 50.0% | 62.5% (25 of 40) vs 50.0% | 51.2% (88 of 172) vs 50.0% | 43.7% to 58.5% | 46.2% (12 of 26) vs 50.0% | No |
+| pace_under | 45.8% (38 of 83) vs 50.0% | 52.9% (18 of 34) vs 50.0% | 50.8% (92 of 181) vs 50.0% | 43.6% to 58.0% | 70.0% (7 of 10) vs 50.0% | No |
+| weather_wind | 69.1% (38 of 55) vs 50.0% | 55.6% (10 of 18) vs 50.0% | 53.2% (75 of 141) vs 50.0% | 45.0% to 61.2% | 73.3% (11 of 15) vs 50.0% | No |
+| weather_cold | 66.7% (8 of 12) vs 50.0% | 50.0% (2 of 4) vs 50.0% | 52.4% (11 of 21) vs 50.0% | 32.4% to 71.7% | 46.2% (6 of 13) vs 50.0% | No |
+| pressure_cover | 47.8% (66 of 138) vs 50.0% | 44.8% (26 of 58) vs 50.0% | 52.0% (129 of 248) vs 50.0% | 45.8% to 58.2% | 57.9% (11 of 19) vs 50.0% | No |
+| pressure_under | 50.0% (74 of 148) vs 50.0% | 38.7% (24 of 62) vs 50.0% | 51.8% (145 of 280) vs 50.0% | 45.9% to 57.6% | 45.5% (10 of 22) vs 50.0% | No |
+| injuries_cover | 57.4% (70 of 122) vs 50.0% | 47.7% (31 of 65) vs 50.0% | 52.3% (101 of 193) vs 50.0% | 45.3% to 59.3% | 50.0% (1 of 2) vs 50.0% | No |
+| injuries_under | 65.2% (30 of 46) vs 50.0% | 60.6% (20 of 33) vs 50.0% | 48.9% (45 of 92) vs 50.0% | 38.9% to 59.0% | 66.7% (2 of 3) vs 50.0% | No |
+
+efficiency_blowout, against games with a spread within a point: 2021-24 41.3% vs 42.2%, 2025-26 44.2% vs 42.7%, 2013-20 43.5% vs 41.5%.
+<!-- results:end -->
+
+## Thresholds and how they were set
+
+| Setting | Value | How |
+| --- | --- | --- |
+| Efficiency edge | 2.5 | 75th percentile of 2021-24 games (2.52). First guess 2.2 (written before seeing the distribution) would have fired in about 32%. |
+| Pace weights | 0.31 tempo, 0.61 pass tendency, 0.97 plays per game | Least-squares fit of actual play counts, 2021-24 (`backtest/pace-fit.ts`). Correlation with actual plays: 0.21 in 2021-24, 0.22 in 2025-26, 0.28 in 2013-20. |
+| Pace, extra plays | 2.5 | About the 80th percentile of 2021-24 (2.52). First guess 1.5 would have fired in over 40%. |
+| Recent form mention | 1 standard deviation | Judgment. Wording only; never decides "material". |
+| Quarterback caveat | Under half the team's pass plays, or under 150 | Judgment. Wording only. |
+
+Weather, pressure and injury thresholds are explained in each lens file. None was changed after results were computed.
+
+## How many comparisons
+
+- 11 rules, each against 3 regular-season splits: 33 comparisons, plus 11 postseason rows for information.
+- One results run decided every rule. It was repeated on 2026-12-24 after the injury lens began reading a game once either team files its report; injury counts moved slightly and no verdict changed. With 11 rules and one-sided luck of about 2.5% each on 2013-20, the chance that at least one clears the interval by luck alone is roughly 1 in 4 before the other two splits are required to agree.
+- The blowout rule was also not a fresh idea (see above), which is why 2013-20 carries the weight.
+
+## What this replay knows that the app will not
+
+- The quarterback who actually started. Live, the named starter can be wrong, so live Efficiency will be somewhat worse.
+- The final injury report.
+- Temperature and wind recorded at the stadium, not a forecast. Many outdoor games have none recorded (all of the "no data" beyond roofed stadiums), most of all in 2022 and 2026. Rain, snow and gusts are not in the data, so those weather triggers are untested, and live Weather may be material more often than shown here.
+- Closing spread and total.
+
+Other limits:
+
+- Weeks 1 to 4 are not tested. Lenses need three games per team before they call anything material.
+- Teams that moved (Rams, Chargers, Raiders) are mapped to today's codes in injury and snap files.
+- Postseason has 155 games. Efficiency is material in only 9% of them, because playoff teams are closer together.

@@ -1,0 +1,139 @@
+name: Data refresh
+
+# Builds week.json and publishes it to the `data` branch, which the app reads.
+on:
+  schedule:
+    # All times UTC. Every day, morning and evening in the US.
+    - cron: '23 11,15 * * *'
+    - cron: '37 21 * * 2,3'
+    # Thursday to Monday, US afternoon and evening: statuses, lines and starters move.
+    - cron: '23 16-23 * * 0,1,4,5,6'
+    - cron: '23 0-2 * * 0,1,2,5,6'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'pipeline/**'
+      - '.github/workflows/data.yml'
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: data-refresh
+  cancel-in-progress: false
+
+env:
+  ISSUE_TITLE: Data refresh failing
+  GH_REPO: ${{ github.repository }}
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      # The write token is given only to the steps that need it, never to npm.
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install
+        timeout-minutes: 8
+        run: npm ci
+
+      - name: Open the data branch
+        timeout-minutes: 3
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          remote="https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY"
+          published="$RUNNER_TEMP/published"
+          # ls-remote exits 2 when the branch does not exist; anything else is a real error.
+          status=0
+          git ls-remote --exit-code --heads "$remote" refs/heads/data > /dev/null || status=$?
+          if [ "$status" -eq 0 ]; then
+            git fetch --no-tags --depth=1 "$remote" +refs/heads/data:refs/remotes/origin/data
+            git worktree add -B data "$published" refs/remotes/origin/data
+          elif [ "$status" -eq 2 ]; then
+            git worktree add --orphan -b data "$published"
+          else
+            exit "$status"
+          fi
+
+      - name: Build the week
+        timeout-minutes: 12
+        run: npx tsx pipeline/run.ts --out "$RUNNER_TEMP/published" 2>&1 | tee "$RUNNER_TEMP/run.log"
+
+      - name: Publish
+        timeout-minutes: 3
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd "$RUNNER_TEMP/published"
+          # Vercel must not try to build this branch.
+          printf '{"git":{"deploymentEnabled":false}}\n' > vercel.json
+          cat > README.md <<'EOF'
+          # Swantail data
+
+          Written by the "Data refresh" workflow. Do not edit by hand.
+
+          - `week.json`: the current NFL week, as the app reads it.
+          - `history/`: a dated copy each time something other than a timestamp changed.
+
+          Credits: [nflverse](https://github.com/nflverse) (play-by-play, injuries, snap counts, lines
+          and starters, CC-BY-4.0) and ESPN (schedule). The app adds forecasts from the US National
+          Weather Service. Data belongs to its respective owners.
+          EOF
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Nothing to publish."
+            exit 0
+          fi
+          git -c user.name='github-actions[bot]' \
+            -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit --quiet -m "Data refresh $(date -u +'%Y-%m-%d %H:%M') UTC"
+          git push "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" data
+
+      - name: Report a failure
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          {
+            echo "The data refresh failed, so the last published week stays up. [Open the run]($RUN_URL)."
+            if [ -s "$RUNNER_TEMP/run.log" ]; then
+              echo
+              echo '```'
+              tail -n 25 "$RUNNER_TEMP/run.log"
+              echo '```'
+            fi
+          } > "$RUNNER_TEMP/issue.md"
+          number=$(gh issue list --state open --limit 200 --json number,title \
+            --jq "[.[] | select(.title == \"$ISSUE_TITLE\")][0].number // empty")
+          if [ -n "$number" ]; then
+            gh issue comment "$number" --body-file "$RUNNER_TEMP/issue.md"
+          else
+            gh issue create --title "$ISSUE_TITLE" --body-file "$RUNNER_TEMP/issue.md"
+          fi
+
+      - name: Close the failure issue
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for number in $(gh issue list --state open --limit 200 --json number,title \
+            --jq ".[] | select(.title == \"$ISSUE_TITLE\") | .number"); do
+            gh issue close "$number" --comment "The data refresh works again."
+          done
