@@ -23,7 +23,7 @@ const CACHE_SECONDS = 24 * 3600
 
 // Thrown, not returned, so a failure is never cached as an answer.
 export class NoStory extends Error {
-  constructor(readonly reason: NoStoryReason) {
+  constructor(readonly reason: NoStoryReason, readonly problems?: string[]) {
     super(reason)
   }
 }
@@ -37,6 +37,7 @@ async function writeStory(input: StoryInput): Promise<Story> {
   const deadline = Date.now() + DEADLINE_MS
   const messages: Anthropic.MessageParam[] = [{ role: 'user', content: user }]
 
+  const problems: string[] = []
   for (let attempt = 1; attempt <= ATTEMPTS; attempt += 1) {
     const left = deadline - Date.now()
     if (left < WORTH_TRYING_MS) break
@@ -59,13 +60,14 @@ async function writeStory(input: StoryInput): Promise<Story> {
     const draft = useTeamPlaceholders(response.parsed_output, input.game)
     const verdict = verifyDraft(draft, input)
     if (verdict.ok) return renderStory(draft, input)
+    problems.push(...verdict.problems.map(problem => `Draft ${attempt}: ${problem}`))
     console.warn(`Story draft ${attempt} rejected:`, verdict.problems.join(' | '))
     messages.push(
       { role: 'assistant', content: response.content },
       { role: 'user', content: buildRetryMessage(verdict.problems) },
     )
   }
-  throw new NoStory('failed_checks')
+  throw new NoStory('failed_checks', problems)
 }
 
 const promptKey = (input: StoryInput): string => {

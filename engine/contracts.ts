@@ -241,7 +241,11 @@ export const ScriptResponseSchema = z.object({
   game_id: z.string(),
   findings: z.array(FindingSchema),
   story: StorySchema.nullable(),
-  no_story: z.object({ reason: NoStoryReasonSchema, message: z.string().min(1) }).nullable(),
+  no_story: z.object({
+    reason: NoStoryReasonSchema,
+    message: z.string().min(1),
+    problems: z.array(z.string()).optional(), // why the drafts were rejected; not shown on the page
+  }).nullable(),
 })
 export type ScriptResponse = z.infer<typeof ScriptResponseSchema>
 
