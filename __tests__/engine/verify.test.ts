@@ -6,7 +6,7 @@ import { LENSES } from '@/engine/lenses'
 import { EXAMPLE_DRAFT, EXAMPLE_FACTS, renderStory } from '@/engine/story'
 import { sampleGame } from '@/engine/evals/fixtures'
 import type { Finding } from '@/engine/contracts'
-import { buildRetryMessage, verifyDraft } from '@/engine/verify'
+import { buildRetryMessage, verifyDraft, verifyTrimmed } from '@/engine/verify'
 
 describe('verifyDraft on the labelled set', () => {
   it('has enough cases to mean something', () => {
@@ -77,6 +77,27 @@ describe('verifyDraft with other inputs', () => {
 
   it('refuses when no finding has facts', () => {
     expect(verifyDraft(GOOD[0].draft, { ...caseInput(GOOD[0]), findings: [] }).ok).toBe(false)
+  })
+})
+
+describe('verifyTrimmed', () => {
+  const [entry] = GOOD
+  const input = caseInput(entry)
+  const fine = 'The {{away}} run well enough on early downs to control the clock.'
+  const bad = 'The {{home}} win 27 to 13.'
+
+  it('drops a breaks_if line that fails and keeps the rest', () => {
+    const result = verifyTrimmed({ ...entry.draft, breaks_if: [fine, bad] }, input)
+    expect(result.verdict).toEqual({ ok: true })
+    expect(result.draft.breaks_if).toEqual([fine])
+  })
+
+  it('still rejects a story with no good line left, or a problem anywhere else', () => {
+    expect(verifyTrimmed({ ...entry.draft, breaks_if: [bad, bad] }, input).verdict.ok).toBe(false)
+    const draft = { ...entry.draft, summary: bad, breaks_if: [fine, bad] }
+    const result = verifyTrimmed(draft, input)
+    expect(result.verdict.ok).toBe(false)
+    expect(result.draft).toBe(draft)
   })
 })
 

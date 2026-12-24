@@ -561,7 +561,7 @@ function checkShape(field: Field, values: ReadonlyMap<string, string>): string[]
   return []
 }
 
-export function verifyDraft(draft: StoryDraft, input: StoryInput): Verdict {
+export function verifyDraft(draft: StoryDraft, input: StoryInput, fewestBreaks?: number): Verdict {
   const findings = storyFindings(input.findings)
   const facts = storyFacts(findings)
   if (facts.length === 0) return { ok: false, problems: ['There are no facts to write from.'] }
@@ -601,7 +601,7 @@ export function verifyDraft(draft: StoryDraft, input: StoryInput): Verdict {
   const [minSteps, maxSteps] = LIMITS.steps
   if (draft.steps.length < minSteps || draft.steps.length > maxSteps) problems.push(`steps: write ${minSteps} to ${maxSteps} steps.`)
   const [minBreaks, maxBreaks] = LIMITS.breaks
-  if (draft.breaks_if.length < minBreaks || draft.breaks_if.length > maxBreaks) problems.push('breaks_if: write two or three.')
+  if (draft.breaks_if.length < (fewestBreaks ?? minBreaks) || draft.breaks_if.length > maxBreaks) problems.push('breaks_if: write two or three.')
   if (new Set(fields.map(entry => entry.text.toLowerCase())).size < fields.length) problems.push('Two fields say exactly the same thing.')
 
   const lenses = new Set<string>(findings.map(finding => finding.lens_id))
@@ -631,6 +631,21 @@ export function verifyDraft(draft: StoryDraft, input: StoryInput): Verdict {
   if (cited.length < needed) problems.push(`Cite at least ${needed === 1 ? 'one fact' : 'two different facts'} so the story is specific to this game.`)
 
   return problems.length === 0 ? { ok: true } : { ok: false, problems }
+}
+
+/**
+ * Verifies a draft, leaving out any breaks_if line that fails. Those lines stand
+ * alone, so one bad line need not cost the story. At least one must survive, and
+ * everything returned has passed every check.
+ */
+export function verifyTrimmed(draft: StoryDraft, input: StoryInput): { draft: StoryDraft; verdict: Verdict } {
+  const verdict = verifyDraft(draft, input)
+  if (verdict.ok) return { draft, verdict }
+  const bad = new Set(verdict.problems.map(problem => /^breaks_if\[(\d+)\]/.exec(problem)?.[1]).filter(Boolean).map(Number))
+  const breaks_if = draft.breaks_if.filter((_, index) => !bad.has(index))
+  if (bad.size === 0 || breaks_if.length === 0) return { draft, verdict }
+  const trimmed = { ...draft, breaks_if }
+  return verifyDraft(trimmed, input, 1).ok ? { draft: trimmed, verdict: { ok: true } } : { draft, verdict }
 }
 
 const MAX_RETRY_PROBLEMS = 10
