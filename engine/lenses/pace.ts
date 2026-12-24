@@ -94,7 +94,7 @@ export const pace: Lens = ({ game }) => {
         subject: `${team.name} games`, measure: 'average plays per game, both teams combined', text: count, team: team.code, source: 'pbp',
       }),
     )
-    return `The ${team.name} are ${speed} (${clock} in close games) and ${tendency}; their games average ${count}.`
+    return `The ${team.name} are ${speed} (${clock} between snaps in close games) and ${tendency}; their games average ${count}.`
   }
   const detail = known.map(describe).join(' ')
 

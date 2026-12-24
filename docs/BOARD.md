@@ -52,8 +52,10 @@ Update this section at every step.
 
 **Done:** contracts, data job, five lenses, backtest, story writer and fact check, spending guard, rate limit, screen, CI and smoke test.
 
-**In progress:** independent gate review, blind story review.
+**Independent review (2026-12-24):** 11 defects found, all fixed. The reviewer matched every team's numbers with their own queries and found no leakage in the backtest. Injuries is material in 30.2% of 2025-26 games, right at the limit; the threshold was not moved after seeing it.
 
-**Next:** fix what the reviews find; open a pull request; merge; confirm the data job publishes the `data` branch with live ESPN data; run the smoke test on production.
+**Story drafts from a real model:** 6 of 16 passed the fact check on the first try, then 9 of 16 after the prompt was fixed. Correcting three false rejections those drafts exposed makes it 12 of 16, but that last figure is not an independent measure. The app retries once.
+
+**Next:** merge; confirm the data job publishes the `data` branch with live ESPN data; run the smoke test on production.
 
 **Waiting on the project owner:** `ANTHROPIC_API_KEY` in Vercel. Everything else works without it.

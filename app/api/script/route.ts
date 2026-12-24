@@ -20,10 +20,10 @@ export const maxDuration = 60
 const MAX_BODY_BYTES = 2 * 1024
 
 const MESSAGES: Record<NoStoryReason, string> = {
-  not_configured: 'Written scripts are not switched on yet. The findings below are complete.',
+  not_configured: 'Written scripts are not switched on yet. The findings are complete.',
   rate_limited: 'That is a lot of scripts in a short time. Try again in a few minutes.',
   budget_spent: 'Today’s script allowance is used up. The findings still work, and scripts return tomorrow.',
-  model_unavailable: 'The writer is not responding. The findings below are complete, so try the script again shortly.',
+  model_unavailable: 'The writer is not responding. The findings are complete, so try the script again shortly.',
   failed_checks: 'The draft did not pass our fact check, so we are not showing it. Try different lenses.',
   nothing_material: 'None of these lenses has data for this game yet, so there is nothing to build a script from.',
 }
