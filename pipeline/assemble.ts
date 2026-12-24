@@ -32,7 +32,7 @@ export async function assembleWeek(store: Store, params: {
 }): Promise<WeekGame[]> {
   const { season, week, round } = params
   const features = await computeFeatures(store, season, week)
-  const { byTeam, reported, quarterbackStatus } = await computeInjuries(store, season, week)
+  const { byTeam, reported, quarterbackStatus, likelyReplacement } = await computeInjuries(store, season, week)
 
   return params.games.map(item => {
     const notes = [...item.notes]
@@ -45,6 +45,9 @@ export async function assembleWeek(store: Store, params: {
       const quarterback = starter
         ? features.quarterback(team, starter.id, starter.name, quarterbackStatus.get(starter.id))
         : null
+      if (starter && quarterback && ['out', 'doubtful'].includes(quarterback.report_status)) {
+        quarterback.likely_replacement = likelyReplacement(team, starter.name)
+      }
       if (!teamFeatures) notes.push(`No plays recorded yet this season for the ${name}.`)
       if (!starter) notes.push(`No expected starting quarterback listed for the ${name}.`)
       return {

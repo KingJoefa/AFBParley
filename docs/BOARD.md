@@ -66,4 +66,6 @@ Update this section at every step.
 
 **Scripts are on (2026-12-24):** the key is in Vercel and real scripts are written in production. At first 3 of 9 requests were withheld; in the two with a recorded reason, the last draft failed only on a "what would break this script" line. The app now drops such a line and keeps the story, and the next 8 of 8 came through. The owner agent read them: values match the findings and each fits its game, but some sentences are clumsy or reason loosely, which the code check cannot catch.
 
+**Two gaps closed (2026-12-24):** backs who share the work (30-50% of snaps) are named when out or doubtful, without counting toward the Injuries threshold. When the listed quarterback is out or doubtful, the page names the last other quarterback to play in the past four weeks as unconfirmed. In 2025 and 2026 through Week 15 that guess was right 14 of 17 times and gave no name 4 times. The writer is never told the name.
+
 **Not proven yet:** the alert when a data job fails (needs a real failure) and the shared daily cap on Vercel.
