@@ -1,0 +1,48 @@
+{
+  "season": 2026,
+  "week": 16,
+  "away": "CIN",
+  "home": "IND",
+  "show": "Koalaty Stats (Substack)",
+  "published": "2026-12-23",
+  "angles": [
+    {
+      "claim": "Indianapolis is a home underdog, which could shrink the Colts' rushing volume and with it backup back Seth McGowan's chances of a long run.",
+      "type": "stat",
+      "mechanism": "A team expected to trail tends to run less, which limits carries and explosive-run chances for its backs.",
+      "condition": "Indianapolis falls behind and has to throw",
+      "side": "away",
+      "total": "none",
+      "style": "none",
+      "predicted_score": null,
+      "line_at_recording": {
+        "spread": 7,
+        "total": null
+      },
+      "stats_cited": [
+        "the Colts are 7-point home underdogs, so the run volume could shrink",
+        "Jonathan Taylor is still the lead back",
+        "spread +7 = Indianapolis (home) is a 7-point underdog, as the post states; no total stated"
+      ],
+      "timestamp": null
+    },
+    {
+      "claim": "Cincinnati quarterback Joe Burrow is listed as questionable.",
+      "type": "injury",
+      "mechanism": "Uncertainty about Cincinnati's starting quarterback could change how the Bengals' offense plays.",
+      "condition": "Joe Burrow's status is still questionable or he sits",
+      "side": "none",
+      "total": "none",
+      "style": "none",
+      "predicted_score": null,
+      "line_at_recording": {
+        "spread": null,
+        "total": null
+      },
+      "stats_cited": [
+        "Joe Burrow (questionable) is projected to see the 8th most MOFO (56%), up from the 50% Cincinnati has faced"
+      ],
+      "timestamp": null
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "season": 2026,
+  "week": 16,
+  "away": "CAR",
+  "home": "PIT",
+  "show": "Koalaty Stats (Substack)",
+  "published": "2026-12-23",
+  "angles": [
+    {
+      "claim": "Will Howard is making his first NFL start for Pittsburgh.",
+      "type": "stat",
+      "mechanism": "A first-time starting quarterback adds uncertainty to how Pittsburgh's offense plays, and the team's coverage splits came with other quarterbacks.",
+      "condition": null,
+      "side": "none",
+      "total": "none",
+      "style": "none",
+      "predicted_score": null,
+      "line_at_recording": {
+        "spread": null,
+        "total": null
+      },
+      "stats_cited": [
+        "It's his first NFL start, so these splits came with other quarterbacks",
+        "Will Howard is making his first start"
+      ],
+      "timestamp": null
+    },
+    {
+      "claim": "Bryce Young faces a tough quarterback matchup, since Pittsburgh has allowed fewer top quarterback weeks than expected.",
+      "type": "stat",
+      "mechanism": "A defense that holds quarterbacks down more often than expected makes it harder for Carolina to produce through the air.",
+      "condition": null,
+      "side": "home",
+      "total": "none",
+      "style": "none",
+      "predicted_score": null,
+      "line_at_recording": {
+        "spread": null,
+        "total": null
+      },
+      "stats_cited": [
+        "Bryce Young is in a bad quarterback spot (-1.2 PPR)",
+        "The Steelers have allowed 2 QB1 weeks against 5.8 expected"
+      ],
+      "timestamp": null
+    },
+    {
+      "claim": "Carolina has allowed explosive runs at a high rate over its last six games, which suits Pittsburgh's rushing attack.",
+      "type": "stat",
+      "mechanism": "A defense that gives up long runs lets the opposing rushing game create big plays.",
+      "condition": null,
+      "side": "home",
+      "total": "none",
+      "style": "none",
+      "predicted_score": null,
+      "line_at_recording": {
+        "spread": null,
+        "total": null
+      },
+      "stats_cited": [
+        "Carolina has allowed a 15+ yard run on 7.4% of running back carries over its last six games (2nd most, league 3.6%)",
+        "Jaylen Warren: 72 (Tier A)",
+        "it's tagged unmeasured"
+      ],
+      "timestamp": null
+    }
+  ]
+}

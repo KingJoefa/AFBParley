@@ -1,0 +1,90 @@
+{
+  "season": 2026,
+  "week": 16,
+  "away": "TEN",
+  "home": "LV",
+  "show": "Koalaty Stats (Substack)",
+  "published": "2026-12-23",
+  "angles": [
+    {
+      "claim": "Tennessee's offense should throw more than usual, because it passes above expectation and Las Vegas's defense tends to draw passing.",
+      "type": "stat",
+      "mechanism": "A pass-leaning offense meeting a defense that teams throw against points to more Cam Ward dropbacks; the post calls this the weaker of its two pass-rate flags this week.",
+      "condition": null,
+      "side": "away",
+      "total": "none",
+      "style": "pass_heavy",
+      "predicted_score": null,
+      "line_at_recording": {
+        "spread": null,
+        "total": 51.5
+      },
+      "stats_cited": [
+        "Tennessee passes +2.1 points over expected in neutral situations (6th of 32, league -2.8)",
+        "offenses pass +0.9 over expected on the Raiders (8th of 32, league -2.1)",
+        "This is the weaker of the two this week (Denver is the other)",
+        "more Cam Ward dropbacks in a game with a 51.5 total"
+      ],
+      "timestamp": null
+    },
+    {
+      "claim": "Las Vegas's defense gives up touchdown drives and efficient passing, and Cam Ward is in a favorable quarterback matchup.",
+      "type": "stat",
+      "mechanism": "A defense that often allows drives to end in touchdowns and gives up efficient passing helps Tennessee's offense score.",
+      "condition": null,
+      "side": "away",
+      "total": "none",
+      "style": "none",
+      "predicted_score": null,
+      "line_at_recording": {
+        "spread": null,
+        "total": null
+      },
+      "stats_cited": [
+        "The Raiders' defense is #2 in drives allowed to end in a touchdown and #4 in EPA per dropback allowed",
+        "Cam Ward is in a good quarterback spot (+0.6 PPR)",
+        "the Raiders have allowed 8 QB1 weeks against 5.9 expected"
+      ],
+      "timestamp": null
+    },
+    {
+      "claim": "Tennessee receiver Carnell Tate has a low-ankle sprain, did not practice Wednesday and is considered iffy, which shifted work to Elic Ayomanor and Xavier Restrepo last week.",
+      "type": "injury",
+      "mechanism": "If Tate is limited or out, Tennessee's passing targets move toward Ayomanor and Restrepo.",
+      "condition": "Carnell Tate is limited or sits",
+      "side": "none",
+      "total": "none",
+      "style": "none",
+      "predicted_score": null,
+      "line_at_recording": {
+        "spread": null,
+        "total": null
+      },
+      "stats_cited": [
+        "Carnell Tate has a low-ankle sprain, did not practice Wednesday, and Saleh called him iffy",
+        "Ayomanor went 6 for 6 for 70 yards and a touchdown last week, the game Tate left early",
+        "Restrepo went 8 of 10 for 66 last week, the game Tate left early"
+      ],
+      "timestamp": null
+    },
+    {
+      "claim": "Las Vegas quarterback Fernando Mendoza is projected to see much more two-high coverage than Las Vegas usually faces.",
+      "type": "stat",
+      "mechanism": "A large jump in two-high coverage changes the looks Las Vegas's passing game faces.",
+      "condition": null,
+      "side": "none",
+      "total": "none",
+      "style": "none",
+      "predicted_score": null,
+      "line_at_recording": {
+        "spread": null,
+        "total": null
+      },
+      "stats_cited": [
+        "Fernando Mendoza is projected to see a lot more MOFO than normal: 54%, and Las Vegas has faced 44%",
+        "Cam Ward sees his normal mix: 55% MOFC projected, and Tennessee has faced 50%"
+      ],
+      "timestamp": null
+    }
+  ]
+}

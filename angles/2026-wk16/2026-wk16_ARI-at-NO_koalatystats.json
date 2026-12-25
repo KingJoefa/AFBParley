@@ -1,0 +1,66 @@
+{
+  "season": 2026,
+  "week": 16,
+  "away": "ARI",
+  "home": "NO",
+  "show": "Koalaty Stats (Substack)",
+  "published": "2026-12-23",
+  "angles": [
+    {
+      "claim": "Spencer Rattler is in a favorable quarterback matchup, since Arizona has allowed more top quarterback weeks than expected.",
+      "type": "stat",
+      "mechanism": "A defense that gives up strong quarterback games more often than expected gives New Orleans' passing game a better chance to produce.",
+      "condition": null,
+      "side": "home",
+      "total": "none",
+      "style": "none",
+      "predicted_score": null,
+      "line_at_recording": {
+        "spread": null,
+        "total": null
+      },
+      "stats_cited": [
+        "Spencer Rattler is in a good quarterback spot (+0.8 PPR)",
+        "The Cardinals have allowed 8 QB1 weeks against 5.4 expected"
+      ],
+      "timestamp": null
+    },
+    {
+      "claim": "Arizona's defense ranks at the bottom in EPA per dropback allowed and generates little pressure, while playing zone often.",
+      "type": "stat",
+      "mechanism": "A defense that gives up efficient passing and rarely pressures the quarterback makes it easier for New Orleans to throw.",
+      "condition": null,
+      "side": "home",
+      "total": "none",
+      "style": "none",
+      "predicted_score": null,
+      "line_at_recording": {
+        "spread": null,
+        "total": null
+      },
+      "stats_cited": [
+        "the Cardinals' defense is #1 in EPA per dropback allowed, #2 in zone rate and #2 in least pressure generated"
+      ],
+      "timestamp": null
+    },
+    {
+      "claim": "Spencer Rattler is projected to see somewhat more two-high coverage than New Orleans usually faces, while Carson Beck is projected to see more single-high than Arizona usually faces.",
+      "type": "stat",
+      "mechanism": "Coverage mixes that differ from normal change the looks each passing game faces.",
+      "condition": null,
+      "side": "none",
+      "total": "none",
+      "style": "none",
+      "predicted_score": null,
+      "line_at_recording": {
+        "spread": null,
+        "total": null
+      },
+      "stats_cited": [
+        "Spencer Rattler is projected to see the 5th most MOFO (58%), a touch above the 53% New Orleans has faced",
+        "Carson Beck is projected to see the 8th most MOFC (56%), up from the 50% Arizona has faced"
+      ],
+      "timestamp": null
+    }
+  ]
+}

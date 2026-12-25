@@ -1,0 +1,66 @@
+{
+  "season": 2026,
+  "week": 16,
+  "away": "LAR",
+  "home": "SEA",
+  "show": "Koalaty Stats (Substack)",
+  "published": "2026-12-23",
+  "angles": [
+    {
+      "claim": "Matthew Stafford faces a difficult quarterback matchup, because Seattle has allowed far fewer top quarterback weeks than expected.",
+      "type": "stat",
+      "mechanism": "A defense that rarely gives up big quarterback games makes it harder for the Rams to produce through the air.",
+      "condition": null,
+      "side": "home",
+      "total": "none",
+      "style": "none",
+      "predicted_score": null,
+      "line_at_recording": {
+        "spread": null,
+        "total": null
+      },
+      "stats_cited": [
+        "Matthew Stafford is in a bad quarterback spot (-1.5 PPR)",
+        "The Seahawks have allowed 2 QB1 weeks against 6.9 expected"
+      ],
+      "timestamp": null
+    },
+    {
+      "claim": "The Rams' defense, with Trent McDuffie, limits explosive passes, which works against Seattle's passing game.",
+      "type": "stat",
+      "mechanism": "A defense that gives up few explosive passes caps the big plays Seattle can generate downfield.",
+      "condition": null,
+      "side": "away",
+      "total": "none",
+      "style": "none",
+      "predicted_score": null,
+      "line_at_recording": {
+        "spread": null,
+        "total": null
+      },
+      "stats_cited": [
+        "the Rams have Trent McDuffie, and their defense is #5 in fewest explosive passes allowed"
+      ],
+      "timestamp": null
+    },
+    {
+      "claim": "Sam Darnold is projected to see the most two-high coverage in the league this week, well above Seattle's usual rate.",
+      "type": "stat",
+      "mechanism": "Facing far more two-high than normal changes the coverage Seattle's passing game has to beat.",
+      "condition": null,
+      "side": "none",
+      "total": "none",
+      "style": "none",
+      "predicted_score": null,
+      "line_at_recording": {
+        "spread": null,
+        "total": null
+      },
+      "stats_cited": [
+        "Sam Darnold is projected to see the most MOFO (67%), up from the 57% Seattle has faced",
+        "Matthew Stafford sees his normal mix: 51% MOFO projected, and the Rams have faced 52%"
+      ],
+      "timestamp": null
+    }
+  ]
+}

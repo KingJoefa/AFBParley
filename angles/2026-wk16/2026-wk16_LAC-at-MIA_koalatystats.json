@@ -1,0 +1,30 @@
+{
+  "season": 2026,
+  "week": 16,
+  "away": "LAC",
+  "home": "MIA",
+  "show": "Koalaty Stats (Substack)",
+  "published": "2026-12-23",
+  "angles": [
+    {
+      "claim": "Neither passing game is projected to see a coverage mix much different from normal, and no matchup in this game scores highly in the post's model.",
+      "type": "stat",
+      "mechanism": "With coverage close to normal and no strong model flags, the post offers little that points to a shift in how this game plays.",
+      "condition": null,
+      "side": "none",
+      "total": "none",
+      "style": "none",
+      "predicted_score": null,
+      "line_at_recording": {
+        "spread": null,
+        "total": null
+      },
+      "stats_cited": [
+        "Justin Herbert sees his normal mix: 51% MOFC projected, and the Chargers have faced 47%",
+        "Malik Willis sees his normal mix: 51% MOFO projected, and Miami has faced 51%",
+        "Nothing in this game scores above 40"
+      ],
+      "timestamp": null
+    }
+  ]
+}

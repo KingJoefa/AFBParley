@@ -13,6 +13,7 @@ GitHub Actions, several times a day
 App (Next.js on Vercel)
   GET  /api/week           this week's games, sources and data age
   GET  /api/game?id=       findings for one game, with the current forecast
+  GET  /api/angles?id=     outside opinions about one game, never used by the two around it
   POST /api/script         a story written by Claude and checked against the findings
 
 engine/     pure functions: lenses, story prompt, fact check
@@ -48,4 +49,4 @@ Set `ANTHROPIC_API_KEY` to turn on written scripts. The app limits requests per 
 
 ## Credits
 
-[nflverse](https://github.com/nflverse) for play-by-play, injuries, snap counts, lines and starters (CC BY 4.0), ESPN for the schedule, and the US National Weather Service for forecasts.
+[nflverse](https://github.com/nflverse) for play-by-play, injuries, snap counts, lines and starters (CC BY 4.0), ESPN for the schedule, and the US National Weather Service for forecasts. Opinions under "Outside angles" are short paraphrases credited to the source on each one; Week 16 is from Koalaty Stats (Substack).
