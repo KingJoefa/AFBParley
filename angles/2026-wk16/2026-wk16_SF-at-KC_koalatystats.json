@@ -1,0 +1,51 @@
+{
+  "season": 2026,
+  "week": 16,
+  "away": "SF",
+  "home": "KC",
+  "show": "Koalaty Stats (Substack)",
+  "published": "2026-12-23",
+  "angles": [
+    {
+      "claim": "Brock Purdy should have a clean pocket against Kansas City's low-pressure defense, but the Chiefs' defense still limits touchdown drives and explosive passes.",
+      "type": "stat",
+      "mechanism": "Kansas City wins on defense without needing pressure, so a clean pocket does not necessarily mean easy passing production for San Francisco.",
+      "condition": null,
+      "side": "home",
+      "total": "none",
+      "style": "none",
+      "predicted_score": null,
+      "line_at_recording": {
+        "spread": null,
+        "total": null
+      },
+      "stats_cited": [
+        "Brock Purdy averages 0.575 EPA per clean dropback (1st of 27, league 0.271)",
+        "The Chiefs pressure on 30.2% of dropbacks (6th lowest, league 35.5%)",
+        "The Chiefs have allowed 2 QB1 weeks against 4.5 expected (-0.8 PPR)",
+        "their defense is #1 in fewest touchdown drives allowed and #3 in fewest explosive passes allowed",
+        "The board disagrees with itself here: Purdy is also a Tier B bad spot"
+      ],
+      "timestamp": null
+    },
+    {
+      "claim": "Patrick Mahomes is projected to see more single-high coverage than Kansas City usually faces, while Brock Purdy sees about his normal share of two-high.",
+      "type": "stat",
+      "mechanism": "More single-high than normal changes the looks Kansas City's passing game faces.",
+      "condition": null,
+      "side": "none",
+      "total": "none",
+      "style": "none",
+      "predicted_score": null,
+      "line_at_recording": {
+        "spread": null,
+        "total": null
+      },
+      "stats_cited": [
+        "Patrick Mahomes is projected to see the 6th most MOFC (57%), up from the 49% Kansas City has faced",
+        "Brock Purdy is projected to see the 7th most MOFO (56%), about what San Francisco has faced (56%)"
+      ],
+      "timestamp": null
+    }
+  ]
+}

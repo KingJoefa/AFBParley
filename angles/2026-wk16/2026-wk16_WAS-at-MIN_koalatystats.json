@@ -1,0 +1,86 @@
+{
+  "season": 2026,
+  "week": 16,
+  "away": "WAS",
+  "home": "MIN",
+  "show": "Koalaty Stats (Substack)",
+  "published": "2026-12-23",
+  "angles": [
+    {
+      "claim": "Jayden Daniels faces a tough quarterback matchup, since Minnesota has allowed far fewer top quarterback weeks than expected.",
+      "type": "stat",
+      "mechanism": "A defense that rarely allows big quarterback games makes it harder for Washington to produce through the air.",
+      "condition": null,
+      "side": "home",
+      "total": "none",
+      "style": "none",
+      "predicted_score": null,
+      "line_at_recording": {
+        "spread": null,
+        "total": null
+      },
+      "stats_cited": [
+        "Jayden Daniels is in a bad quarterback spot (-1.7 PPR)",
+        "The Vikings have allowed 2 QB1 weeks against 7.5 expected"
+      ],
+      "timestamp": null
+    },
+    {
+      "claim": "Kirk Cousins is in a favorable quarterback matchup, since Washington has allowed more top quarterback weeks than expected.",
+      "type": "stat",
+      "mechanism": "A defense that gives up strong quarterback games more often than expected gives Minnesota's passing game a better chance to produce.",
+      "condition": null,
+      "side": "home",
+      "total": "none",
+      "style": "none",
+      "predicted_score": null,
+      "line_at_recording": {
+        "spread": null,
+        "total": null
+      },
+      "stats_cited": [
+        "Kirk Cousins is in a good quarterback spot (+1.1 PPR)",
+        "The Commanders have allowed 8 QB1 weeks against 4.3 expected"
+      ],
+      "timestamp": null
+    },
+    {
+      "claim": "Washington receiver Treylon Burks is a long shot to play with a quadriceps injury.",
+      "type": "injury",
+      "mechanism": "If Burks is out, Washington loses a receiver option, though the post notes his target volume is small even when active.",
+      "condition": "Treylon Burks is ruled out or inactive",
+      "side": "home",
+      "total": "none",
+      "style": "none",
+      "predicted_score": null,
+      "line_at_recording": {
+        "spread": null,
+        "total": null
+      },
+      "stats_cited": [
+        "Burks (quadriceps) has not practiced this week and Dan Quinn called him a long shot to play",
+        "he sees 2.9 targets a game"
+      ],
+      "timestamp": null
+    },
+    {
+      "claim": "Both quarterbacks are projected to see more two-high coverage than usual.",
+      "type": "stat",
+      "mechanism": "More two-high coverage than normal changes the looks each passing game faces.",
+      "condition": null,
+      "side": "none",
+      "total": "none",
+      "style": "none",
+      "predicted_score": null,
+      "line_at_recording": {
+        "spread": null,
+        "total": null
+      },
+      "stats_cited": [
+        "Jayden Daniels is projected to see more MOFO than normal: 55%, and Washington has faced 47%",
+        "Kirk Cousins is projected to see the 6th most MOFO (57%), up from the 50% Minnesota has faced"
+      ],
+      "timestamp": null
+    }
+  ]
+}

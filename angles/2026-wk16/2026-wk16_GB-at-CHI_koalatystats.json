@@ -1,0 +1,49 @@
+{
+  "season": 2026,
+  "week": 16,
+  "away": "GB",
+  "home": "CHI",
+  "show": "Koalaty Stats (Substack)",
+  "published": "2026-12-23",
+  "angles": [
+    {
+      "claim": "Caleb Williams faces a tough quarterback matchup, since Green Bay has allowed fewer top quarterback weeks than expected.",
+      "type": "stat",
+      "mechanism": "A defense that has held quarterbacks down more often than expected makes it harder for Chicago to move the ball through the air.",
+      "condition": null,
+      "side": "away",
+      "total": "none",
+      "style": "none",
+      "predicted_score": null,
+      "line_at_recording": {
+        "spread": null,
+        "total": null
+      },
+      "stats_cited": [
+        "Caleb Williams is in a bad quarterback spot (-0.7 PPR)",
+        "The Packers have allowed 4 QB1 weeks against 6.3 expected"
+      ],
+      "timestamp": null
+    },
+    {
+      "claim": "Both quarterbacks are projected to see more two-high coverage than usual, with Caleb Williams seeing a much bigger jump than Jordan Love.",
+      "type": "stat",
+      "mechanism": "A shift toward two-high coverage changes the looks each passing game faces compared with what it normally sees.",
+      "condition": null,
+      "side": "none",
+      "total": "none",
+      "style": "none",
+      "predicted_score": null,
+      "line_at_recording": {
+        "spread": null,
+        "total": null
+      },
+      "stats_cited": [
+        "Jordan Love is projected to see the 3rd most MOFO (59%), a touch above the 54% Green Bay has faced",
+        "Caleb Williams is projected to see the 4th most MOFO (58%), up from the 47% Chicago has faced",
+        "Nothing in this game scores above 40"
+      ],
+      "timestamp": null
+    }
+  ]
+}

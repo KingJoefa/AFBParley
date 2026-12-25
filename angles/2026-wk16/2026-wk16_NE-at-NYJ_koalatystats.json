@@ -1,0 +1,48 @@
+{
+  "season": 2026,
+  "week": 16,
+  "away": "NE",
+  "home": "NYJ",
+  "show": "Koalaty Stats (Substack)",
+  "published": "2026-12-23",
+  "angles": [
+    {
+      "claim": "New England quarterback Tommy DeVito is listed as questionable.",
+      "type": "injury",
+      "mechanism": "Uncertainty about New England's starting quarterback could change how the Patriots' offense plays.",
+      "condition": "Tommy DeVito's status is still questionable or he sits",
+      "side": "none",
+      "total": "none",
+      "style": "none",
+      "predicted_score": null,
+      "line_at_recording": {
+        "spread": null,
+        "total": null
+      },
+      "stats_cited": [
+        "Tommy DeVito (questionable) sees his normal mix: 51% MOFC projected, and New England has faced 52%"
+      ],
+      "timestamp": null
+    },
+    {
+      "claim": "Geno Smith is efficient when kept clean, and New England pressures quarterbacks less often than most defenses, though the post calls the edge small and not confident.",
+      "type": "stat",
+      "mechanism": "A quarterback who plays well from a clean pocket facing a defense that rarely pressures him has a better chance to move the ball.",
+      "condition": null,
+      "side": "home",
+      "total": "none",
+      "style": "none",
+      "predicted_score": null,
+      "line_at_recording": {
+        "spread": null,
+        "total": null
+      },
+      "stats_cited": [
+        "Geno averages 0.358 EPA per clean dropback (5th of 27, league 0.271)",
+        "The Patriots pressure on 30.4% of dropbacks (7th lowest, league 35.5%)",
+        "Tier C at 44: +1.3 PPR in the backtest, the right direction in four of four seasons, but small and not confident"
+      ],
+      "timestamp": null
+    }
+  ]
+}

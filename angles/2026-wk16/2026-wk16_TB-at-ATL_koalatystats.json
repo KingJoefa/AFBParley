@@ -1,0 +1,85 @@
+{
+  "season": 2026,
+  "week": 16,
+  "away": "TB",
+  "home": "ATL",
+  "show": "Koalaty Stats (Substack)",
+  "published": "2026-12-23",
+  "angles": [
+    {
+      "claim": "Baker Mayfield faces a tough quarterback matchup, since Atlanta has allowed fewer top quarterback weeks than expected.",
+      "type": "stat",
+      "mechanism": "A defense that holds quarterbacks down more often than expected makes it harder for Tampa Bay to produce through the air.",
+      "condition": null,
+      "side": "home",
+      "total": "none",
+      "style": "none",
+      "predicted_score": null,
+      "line_at_recording": {
+        "spread": null,
+        "total": null
+      },
+      "stats_cited": [
+        "Baker Mayfield is in a bad quarterback spot (-0.9 PPR)",
+        "The Falcons have allowed 4 QB1 weeks against 7.0 expected"
+      ],
+      "timestamp": null
+    },
+    {
+      "claim": "Daniel Jones is making his first start for Atlanta, and he is projected to see far more single-high coverage than Atlanta usually faces.",
+      "type": "stat",
+      "mechanism": "A quarterback making his first start for the team faces a coverage mix well away from what Atlanta's offense normally sees, and the team's coverage splits came with other quarterbacks.",
+      "condition": null,
+      "side": "none",
+      "total": "none",
+      "style": "none",
+      "predicted_score": null,
+      "line_at_recording": {
+        "spread": null,
+        "total": null
+      },
+      "stats_cited": [
+        "It's his first start for Atlanta, so these splits came with other quarterbacks",
+        "Daniel Jones is projected to see the 2nd most MOFC (65%), up from the 52% Atlanta has faced"
+      ],
+      "timestamp": null
+    },
+    {
+      "claim": "Baker Mayfield is projected to see much more single-high coverage than Tampa Bay normally faces, one of the biggest coverage shifts of the week.",
+      "type": "stat",
+      "mechanism": "A large jump in single-high coverage changes the looks Tampa Bay's passing game has to handle.",
+      "condition": null,
+      "side": "none",
+      "total": "none",
+      "style": "none",
+      "predicted_score": null,
+      "line_at_recording": {
+        "spread": null,
+        "total": null
+      },
+      "stats_cited": [
+        "Mayfield is projected for 63% single-high, far above the 46% Tampa Bay has faced"
+      ],
+      "timestamp": null
+    },
+    {
+      "claim": "Atlanta receiver Drake London is questionable with a concussion, and Bijan Robinson is also questionable.",
+      "type": "injury",
+      "mechanism": "Uncertainty around two of Atlanta's main options could change how the Falcons move the ball.",
+      "condition": "Drake London or Bijan Robinson is limited or sits",
+      "side": "none",
+      "total": "none",
+      "style": "none",
+      "predicted_score": null,
+      "line_at_recording": {
+        "spread": null,
+        "total": null
+      },
+      "stats_cited": [
+        "London (.27 TPRR, concussion, questionable)",
+        "Bijan (.22, questionable)"
+      ],
+      "timestamp": null
+    }
+  ]
+}

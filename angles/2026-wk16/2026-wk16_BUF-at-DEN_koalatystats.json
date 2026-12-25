@@ -1,0 +1,71 @@
+{
+  "season": 2026,
+  "week": 16,
+  "away": "BUF",
+  "home": "DEN",
+  "show": "Koalaty Stats (Substack)",
+  "published": "2026-12-23",
+  "angles": [
+    {
+      "claim": "Denver's offense should throw more than usual, because it passes well above expectation and Buffalo's defense tends to draw passing.",
+      "type": "stat",
+      "mechanism": "A pass-heavy offense meeting a defense that teams throw against points to more Bo Nix dropbacks, meaning more volume rather than better passing.",
+      "condition": null,
+      "side": "home",
+      "total": "none",
+      "style": "pass_heavy",
+      "predicted_score": null,
+      "line_at_recording": {
+        "spread": 3,
+        "total": 52.5
+      },
+      "stats_cited": [
+        "Denver passes +6.1 points over expected in neutral situations (3rd of 32, league -2.8)",
+        "offenses pass +1.9 over expected on Buffalo (7th of 32, league -2.1)",
+        "Denver's pass imposition is +4.4 (3rd) and Buffalo's pass funnel is +4.4 (5th)",
+        "pass-heavy offense against a defense teams pass on is Tier A for volume: +2.5 points of neutral pass rate the next game, four seasons out of four",
+        "The total is 52.5 and Denver is a 3-point home underdog, which points the same way",
+        "spread +3 = Denver (home) is a 3-point underdog, as the post states"
+      ],
+      "timestamp": null
+    },
+    {
+      "claim": "Josh Allen is in a favorable quarterback matchup, since Denver has allowed more top quarterback weeks than expected.",
+      "type": "stat",
+      "mechanism": "A defense that has given up strong quarterback games more often than expected gives Buffalo's passing game a better chance to produce.",
+      "condition": null,
+      "side": "away",
+      "total": "none",
+      "style": "none",
+      "predicted_score": null,
+      "line_at_recording": {
+        "spread": null,
+        "total": null
+      },
+      "stats_cited": [
+        "Josh Allen is in a good quarterback spot (+0.8 PPR)",
+        "The Broncos have allowed 7 QB1 weeks against 4.4 expected"
+      ],
+      "timestamp": null
+    },
+    {
+      "claim": "Josh Allen is projected to see more single-high coverage than Buffalo usually faces.",
+      "type": "stat",
+      "mechanism": "Seeing more single-high than normal changes the coverage Buffalo's passing game has to work against.",
+      "condition": null,
+      "side": "none",
+      "total": "none",
+      "style": "none",
+      "predicted_score": null,
+      "line_at_recording": {
+        "spread": null,
+        "total": null
+      },
+      "stats_cited": [
+        "Josh Allen is projected to see the 5th most MOFC (57%), up from the 48% Buffalo has faced",
+        "Bo Nix sees his normal mix: 52% MOFO projected, and Denver has faced 49%"
+      ],
+      "timestamp": null
+    }
+  ]
+}

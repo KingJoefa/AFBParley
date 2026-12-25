@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import angleFile from '@/angles/2026-wk16/2026-wk16_SF-at-KC_koalatystats.json'
 import sample from '@/engine/sample-week.json'
 import { ScriptResponseSchema, WeekFileSchema, type Finding } from '@/engine/contracts'
 import { runLenses } from '@/engine/lenses'
@@ -52,6 +53,18 @@ describe('POST /api/script', () => {
     expect(result.no_story).toBeNull()
     expect(JSON.stringify(result.story)).not.toContain('{{')
     expect(result.findings.map(finding => finding.lens_id)).toEqual(['efficiency', 'pace'])
+  })
+
+  it('never gives the writer an outside angle for the game', async () => {
+    parse.mockResolvedValue(reply(stubDraft(findings, game)))
+    const { body } = await send({ ...valid, lens_ids: ['efficiency', 'weather', 'pressure', 'pace', 'injuries'] })
+    expect(parse).toHaveBeenCalled()
+    const text = JSON.stringify([parse.mock.calls, body])
+    expect(text).not.toContain('Koalaty')
+    for (const angle of angleFile.angles) {
+      expect(text).not.toContain(angle.claim)
+      expect(text).not.toContain(angle.mechanism)
+    }
   })
 
   it('retries once after a rejected draft, then accepts a good one', async () => {

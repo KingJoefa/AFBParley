@@ -1,0 +1,70 @@
+{
+  "season": 2026,
+  "week": 16,
+  "away": "NYG",
+  "home": "DET",
+  "show": "Koalaty Stats (Substack)",
+  "published": "2026-12-23",
+  "angles": [
+    {
+      "claim": "Detroit is a home favorite, and its running backs produce explosive runs at the highest rate in the league.",
+      "type": "stat",
+      "mechanism": "A favored team with an explosive rushing game can lean on the run and control the game.",
+      "condition": null,
+      "side": "home",
+      "total": "none",
+      "style": "none",
+      "predicted_score": null,
+      "line_at_recording": {
+        "spread": -5.5,
+        "total": null
+      },
+      "stats_cited": [
+        "Detroit is a 5.5-point home favorite",
+        "the Lions have the highest rate of 15+ yard runs by running backs in the league",
+        "The Giants have allowed 15+ on 7.0% of running back carries over their last six (3rd most, league 3.6%)",
+        "spread -5.5 = Detroit (home) favored by 5.5, as the post states; no total stated"
+      ],
+      "timestamp": null
+    },
+    {
+      "claim": "Detroit receiver Amon-Ra St. Brown is uncertain for the game with a rib injury, with reports ranging from game-time decision to out.",
+      "type": "injury",
+      "mechanism": "If St. Brown sits, more of Detroit's offense goes to Jameson Williams and Jahmyr Gibbs.",
+      "condition": "Amon-Ra St. Brown sits or is limited",
+      "side": "none",
+      "total": "none",
+      "style": "none",
+      "predicted_score": null,
+      "line_at_recording": {
+        "spread": null,
+        "total": null
+      },
+      "stats_cited": [
+        "St. Brown left last week with a rib injury and is uncertain for Monday",
+        "reports on Wednesday ranged from game-time decision to out",
+        "If he sits, this goes to Jameson Williams and Gibbs"
+      ],
+      "timestamp": null
+    },
+    {
+      "claim": "J.J. McCarthy is in the best favorable quarterback matchup on the post's board, since Detroit has allowed many more top quarterback weeks than expected and allows a high pass rate over expected.",
+      "type": "stat",
+      "mechanism": "A defense that gives up strong quarterback games and draws passing gives the Giants' passing game a better chance to produce.",
+      "condition": null,
+      "side": "away",
+      "total": "none",
+      "style": "none",
+      "predicted_score": null,
+      "line_at_recording": {
+        "spread": null,
+        "total": null
+      },
+      "stats_cited": [
+        "McCarthy is the best Tier B quarterback spot on the board (Detroit has allowed 10 QB1 weeks against 5.8 expected, +1.3 PPR)",
+        "Detroit is #1 in pass rate over expected allowed"
+      ],
+      "timestamp": null
+    }
+  ]
+}

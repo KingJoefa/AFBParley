@@ -1,0 +1,49 @@
+{
+  "season": 2026,
+  "week": 16,
+  "away": "JAX",
+  "home": "DAL",
+  "show": "Koalaty Stats (Substack)",
+  "published": "2026-12-23",
+  "angles": [
+    {
+      "claim": "This game carries the highest total of the week, and Dallas's defense often allows touchdown drives and efficient passing.",
+      "type": "stat",
+      "mechanism": "A defense that frequently gives up touchdown drives and efficient passing supports a high-scoring game.",
+      "condition": null,
+      "side": "away",
+      "total": "none",
+      "style": "none",
+      "predicted_score": null,
+      "line_at_recording": {
+        "spread": null,
+        "total": 54.5
+      },
+      "stats_cited": [
+        "the total is 54.5, the highest of the week",
+        "Dallas is #1 in drives allowed to end in a touchdown and #2 in EPA per dropback allowed"
+      ],
+      "timestamp": null
+    },
+    {
+      "claim": "Trevor Lawrence is in a favorable quarterback matchup against Dallas, though he is still in the concussion protocol.",
+      "type": "stat",
+      "mechanism": "A defense that allows strong quarterback games more often than expected helps Jacksonville's passing game, provided Lawrence is cleared to play.",
+      "condition": "Trevor Lawrence clears the concussion protocol and plays",
+      "side": "away",
+      "total": "none",
+      "style": "none",
+      "predicted_score": null,
+      "line_at_recording": {
+        "spread": null,
+        "total": null
+      },
+      "stats_cited": [
+        "Lawrence is a Tier B good spot (Dallas has allowed 7 QB1 weeks against 4.5 expected)",
+        "Lawrence is still in the concussion protocol (full practice Wednesday, expected to clear)",
+        "Trevor Lawrence (questionable)"
+      ],
+      "timestamp": null
+    }
+  ]
+}

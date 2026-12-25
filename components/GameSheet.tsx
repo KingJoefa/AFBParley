@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
+import OutsideAngles from '@/components/OutsideAngles'
 import { city, day, kickoffTime, nickname, outcomeText, spreadText, stamp, statusText } from '@/components/format'
 import {
   GameResponseSchema,
@@ -278,6 +279,8 @@ export default function GameSheet({ item, scripts, saved, onChange }: {
           </ul>
         ) : <p role="status" className="bg-white px-4 py-10 text-soft">Checking the matchup and the forecast…</p>}
       </section>
+
+      {findings && <OutsideAngles gameId={game.game_id} kickoff={game.kickoff} />}
 
       {findings && !scripts && (
         <p className="mt-6 border-l-4 border-rule pl-4 text-soft">

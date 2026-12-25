@@ -1,0 +1,66 @@
+{
+  "season": 2026,
+  "week": 16,
+  "away": "CLE",
+  "home": "BAL",
+  "show": "Koalaty Stats (Substack)",
+  "published": "2026-12-23",
+  "angles": [
+    {
+      "claim": "Cleveland quarterback Shedeur Sanders is in a tough spot because Cleveland allows the second-most pressure in the league.",
+      "type": "stat",
+      "mechanism": "Heavy pressure on the quarterback makes it harder for Cleveland's offense to sustain drives.",
+      "condition": null,
+      "side": "home",
+      "total": "none",
+      "style": "none",
+      "predicted_score": null,
+      "line_at_recording": {
+        "spread": null,
+        "total": null
+      },
+      "stats_cited": [
+        "Sanders is in a tough spot (Cleveland allows the 2nd most pressure in the league)"
+      ],
+      "timestamp": null
+    },
+    {
+      "claim": "Baltimore receiver Rashod Bateman is out.",
+      "type": "injury",
+      "mechanism": "Without Bateman, Baltimore's passing targets are concentrated on the receivers who remain.",
+      "condition": null,
+      "side": "home",
+      "total": "none",
+      "style": "none",
+      "predicted_score": null,
+      "line_at_recording": {
+        "spread": null,
+        "total": null
+      },
+      "stats_cited": [
+        "Bateman is out"
+      ],
+      "timestamp": null
+    },
+    {
+      "claim": "Jacoby Brissett is projected to see the most single-high coverage in the league, and Cleveland leads the league in both man coverage and single-high.",
+      "type": "stat",
+      "mechanism": "A defense built on man coverage and single-high shapes the looks Baltimore's passing game faces.",
+      "condition": null,
+      "side": "none",
+      "total": "none",
+      "style": "none",
+      "predicted_score": null,
+      "line_at_recording": {
+        "spread": null,
+        "total": null
+      },
+      "stats_cited": [
+        "Jacoby Brissett is projected to see the most MOFC (66%), up from the 57% Baltimore has faced",
+        "Cleveland is #1 in both man coverage and single-high",
+        "Shedeur Sanders is projected to see more MOFO than normal: 55%, and Cleveland has faced 45%"
+      ],
+      "timestamp": null
+    }
+  ]
+}
