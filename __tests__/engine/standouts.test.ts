@@ -1,7 +1,7 @@
-import { LENS_IDS } from '@/engine/contracts'
+import { LENS_IDS, type Finding, type LensId } from '@/engine/contracts'
 import { SAMPLE_WEEK } from '@/engine/evals/fixtures'
 import { runLenses } from '@/engine/lenses'
-import { standouts } from '@/engine/standouts'
+import { chosenLenses, sheetOrder, standouts, weekFindings } from '@/engine/standouts'
 
 describe('standouts', () => {
   it('names exactly what the game sheet highlights, apart from weather', () => {
@@ -18,5 +18,52 @@ describe('standouts', () => {
     const [game] = SAMPLE_WEEK.games
     const empty = { features: null, quarterback: null, injuries: [], injury_report: false, rest_days: null }
     expect(standouts({ ...game, home: empty, away: empty })).toEqual([])
+  })
+})
+
+const finding = (lens_id: LensId, state: Finding['state']): Finding =>
+  ({ lens_id, state, headline: 'x', detail: 'x', facts: [], caveats: [] })
+
+describe('weekFindings', () => {
+  it('matches what the server sends for every lens but weather, whatever the forecast', () => {
+    const weather = {
+      temperature_f: 12, wind_mph: 35, gust_mph: 50, precipitation_probability: 100, summary: 'Snow',
+      forecast_at: '2026-12-26T00:00:00Z', source_url: 'https://api.weather.gov/x',
+    }
+    for (const game of SAMPLE_WEEK.games) {
+      const server = runLenses({ game, weather, weatherNote: null }, [...LENS_IDS])
+      expect(weekFindings(game)).toEqual(server.filter(one => one.lens_id !== 'weather'))
+    }
+  })
+})
+
+describe('sheetOrder', () => {
+  const others = [finding('efficiency', 'quiet'), finding('pressure', 'material'), finding('pace', 'quiet'), finding('blitz', 'material')]
+  const rows = (findings: Finding[]) => {
+    const { material, quiet } = sheetOrder(findings)
+    return [...material, ...quiet].map(one => one.lens_id)
+  }
+
+  it('puts weather in the same place whether or not it stands out', () => {
+    const expected = ['pressure', 'blitz', 'weather', 'efficiency', 'pace']
+    expect(rows([finding('weather', 'quiet'), ...others])).toEqual(expected)
+    expect(rows([finding('weather', 'material'), ...others])).toEqual(expected)
+  })
+})
+
+describe('chosenLenses', () => {
+  const findings = [finding('efficiency', 'quiet'), finding('weather', 'material'), finding('pace', 'quiet'), finding('injuries', 'no_data')]
+
+  it('starts from what stands out plus efficiency', () => {
+    expect(chosenLenses(findings, {})).toEqual(['efficiency', 'weather'])
+  })
+
+  it('lets the reader override either way, but never uses a lens without data', () => {
+    expect(chosenLenses(findings, { weather: false, pace: true, injuries: true })).toEqual(['efficiency', 'pace'])
+  })
+
+  it('does not add a late forecast once every tick is settled', () => {
+    const settled = Object.fromEntries(LENS_IDS.map(id => [id, id === 'efficiency']))
+    expect(chosenLenses(findings, settled)).toEqual(['efficiency'])
   })
 })

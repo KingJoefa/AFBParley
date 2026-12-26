@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import FitCheck from '@/components/FitCheck'
 import OutsideAngles from '@/components/OutsideAngles'
 import Ripples from '@/components/Ripples'
@@ -22,6 +22,7 @@ import {
 } from '@/engine/contracts'
 import type { Idea } from '@/engine/fit'
 import { quarterbackNotes } from '@/engine/lenses/shared'
+import { chosenLenses, sheetOrder, weekFindings, type LensChoices } from '@/engine/standouts'
 import { TEAM_COLORS } from '@/lib/nfl/colors'
 import type { TeamCode } from '@/lib/nfl/teams'
 
@@ -164,9 +165,7 @@ const ENDING_QUESTIONS: [group: (typeof OUTCOME_GROUP)[OutcomeId], question: str
   ['total', 'Total points'],
 ]
 
-const STATE_ORDER: Record<Finding['state'], number> = { material: 0, quiet: 1, no_data: 2 }
-
-export type Picks = { lenses: LensId[]; outcomes: OutcomeId[]; ideas: Idea[]; result: ScriptResponse | null }
+export type Picks = { lenses: LensChoices; outcomes: OutcomeId[]; ideas: Idea[]; result: ScriptResponse | null }
 
 export default function GameSheet({ item, scripts, saved, onChange }: {
   item: WeekGame
@@ -175,34 +174,30 @@ export default function GameSheet({ item, scripts, saved, onChange }: {
   onChange: (picks: Picks) => void
 }) {
   const { game, line } = item
-  const [findings, setFindings] = useState<Finding[] | null>(null)
+  // Everything but the weather is worked out here at once. The server's answer then
+  // replaces it: the same findings, plus the forecast.
+  const instant = useMemo(() => weekFindings(item), [item])
+  const [loaded, setLoaded] = useState<Finding[] | null>(null)
+  const findings = loaded ?? instant
   const [failed, setFailed] = useState(false)
-  const [lenses, setLenses] = useState<LensId[]>(saved?.lenses ?? [])
+  const [choices, setChoices] = useState<LensChoices>(saved?.lenses ?? {})
+  const lenses = chosenLenses(findings, choices)
   const [outcomes, setOutcomes] = useState<OutcomeId[]>(saved?.outcomes ?? [])
   const [ideas, setIdeas] = useState<Idea[]>(saved?.ideas ?? [])
   const [result, setResult] = useState<ScriptResponse | null>(saved?.result ?? null)
   const [writing, setWriting] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
-  const restored = useRef(saved !== undefined)
   const keep = useRef(onChange)
   useEffect(() => { keep.current = onChange })
-  useEffect(() => {
-    if (findings) keep.current({ lenses, outcomes, ideas, result })
-  }, [findings, lenses, outcomes, ideas, result])
+  useEffect(() => { keep.current({ lenses: choices, outcomes, ideas, result }) }, [choices, outcomes, ideas, result])
 
   const load = useCallback(async (signal?: AbortSignal) => {
     setFailed(false)
     try {
       const response = await fetch(`/api/game?id=${encodeURIComponent(game.game_id)}`, { signal })
       if (!response.ok) throw new Error('game')
-      const next = GameResponseSchema.parse(await response.json()).findings
-      setFindings([...next].sort((a, b) => STATE_ORDER[a.state] - STATE_ORDER[b.state]))
-      // Start from what stands out, plus how good the teams are, so every script has both teams in it.
-      if (!restored.current) {
-        setLenses(next.filter(finding => finding.state === 'material' || (finding.lens_id === 'efficiency' && finding.state === 'quiet'))
-          .map(finding => finding.lens_id))
-      }
+      setLoaded(GameResponseSchema.parse(await response.json()).findings)
     } catch {
       if (!signal?.aborted) setFailed(true)
     }
@@ -227,7 +222,7 @@ export default function GameSheet({ item, scripts, saved, onChange }: {
 
   const toggleLens = (id: LensId) => {
     discard()
-    setLenses(current => LENS_IDS.filter(lens => (lens === id ? !current.includes(id) : current.includes(lens))))
+    setChoices(current => ({ ...current, [id]: !lenses.includes(id) }))
   }
   const toggleOutcome = (id: OutcomeId) => {
     discard()
@@ -241,6 +236,8 @@ export default function GameSheet({ item, scripts, saved, onChange }: {
     const controller = new AbortController()
     request.current = controller
     setWriting(true)
+    // Settle every tick, so a forecast that arrives later cannot change what this script was asked for.
+    setChoices(Object.fromEntries(LENS_IDS.map(id => [id, lenses.includes(id)])))
     try {
       const response = await fetch('/api/script', {
         method: 'POST',
@@ -260,26 +257,27 @@ export default function GameSheet({ item, scripts, saved, onChange }: {
 
   const questions = ENDING_QUESTIONS.filter(([group]) => line || !['spread', 'total'].includes(group))
 
-  const material = findings?.filter(finding => finding.state === 'material') ?? []
-  const quiet = findings?.filter(finding => finding.state === 'quiet') ?? []
-  const missing = findings?.filter(finding => finding.state === 'no_data') ?? []
+  const { material, quiet, missing } = sheetOrder(findings)
   // The Injuries line below says this too, and says when to expect them.
   const notes = [...quarterbackNotes(item), ...item.notes.filter(note => !note.includes('filed injury statuses'))]
   const section = useRef<HTMLElement>(null)
+  const row = (finding: Finding): RowProps => ({
+    finding,
+    used: lenses.includes(finding.lens_id),
+    onToggle: scripts ? () => toggleLens(finding.lens_id) : undefined,
+  })
 
   return (
     <div>
       <div className="sticky top-0 z-10 -mx-4 mb-4 flex items-center justify-between border-b border-rule bg-field px-4 sm:-mx-6 sm:px-6 lg:hidden">
         <a href="#" className="flex min-h-[2.75rem] items-center font-semibold underline underline-offset-4">All games</a>
-        {findings && (
-          <button
-            type="button"
-            className="min-h-[2.75rem] font-semibold underline underline-offset-4"
-            onClick={() => section.current?.scrollIntoView()}
-          >
-            Pick an ending
-          </button>
-        )}
+        <button
+          type="button"
+          className="min-h-[2.75rem] font-semibold underline underline-offset-4"
+          onClick={() => section.current?.scrollIntoView()}
+        >
+          Pick an ending
+        </button>
       </div>
       <div className="grid grid-cols-2 gap-4">
         <TeamHeading team={game.away_team} side={item.away} />
@@ -304,86 +302,83 @@ export default function GameSheet({ item, scripts, saved, onChange }: {
       <section className="mt-7" aria-labelledby="findings">
         <h3 id="findings" className="font-display text-2xl font-bold">What stands out</h3>
         <p className="mb-3 mt-1 text-sm text-soft">Highlighted findings are unusual for this season. Open any other line for the detail.</p>
-        {failed ? (
-          <div role="alert" className="bg-white px-4 py-5">
-            <p>The findings for this game did not load.</p>
-            <button type="button" className="button mt-3" onClick={() => void load()}>Try again</button>
-          </div>
-        ) : findings ? (
-          <ul className="divide-y divide-rule bg-white">
-            {!material.length && <li className="px-4 py-4 font-medium sm:px-5">Nothing we checked stands out in this game.</li>}
-            {[...material, ...quiet].map(finding => {
-              const Row = finding.state === 'material' ? StandoutRow : QuietRow
-              return (
-                <Row
-                  key={finding.lens_id}
-                  finding={finding}
-                  used={lenses.includes(finding.lens_id)}
-                  onToggle={scripts ? () => toggleLens(finding.lens_id) : undefined}
-                />
-              )
-            })}
-            {missing.length > 0 && (
-              <li className="space-y-1 px-4 py-4 text-[0.95rem] text-soft sm:px-5">
-                {missing.map(finding => (
-                  <p key={finding.lens_id}><strong className="font-semibold">{LENS_LABELS[finding.lens_id]}:</strong> {finding.detail}</p>
-                ))}
-              </li>
-            )}
-          </ul>
-        ) : <p role="status" className="bg-white px-4 py-10 text-soft">Checking the matchup and the forecast…</p>}
+        <ul className="divide-y divide-rule bg-white">
+          {!material.length && (
+            <li className="px-4 py-4 font-medium sm:px-5">
+              {loaded || failed ? 'Nothing we checked stands out in this game.' : 'Nothing stands out so far.'}
+            </li>
+          )}
+          {material.map(finding => <StandoutRow key={finding.lens_id} {...row(finding)} />)}
+          {!loaded && (
+            <li className="flex min-h-[3.25rem] flex-wrap items-center gap-x-4 px-4 py-1 text-[0.95rem] text-soft sm:px-5">
+              <p role={failed ? 'alert' : 'status'}>
+                <strong className="font-semibold text-ink">{LENS_LABELS.weather}</strong>{' '}
+                {failed ? 'The forecast did not load.' : 'Checking the forecast…'}
+              </p>
+              {failed && (
+                <button type="button" className="min-h-[2.75rem] font-semibold text-ink underline underline-offset-4" onClick={() => void load()}>
+                  Try again
+                </button>
+              )}
+            </li>
+          )}
+          {quiet.map(finding => <QuietRow key={finding.lens_id} {...row(finding)} />)}
+          {missing.length > 0 && (
+            <li className="space-y-1 px-4 py-4 text-[0.95rem] text-soft sm:px-5">
+              {missing.map(finding => (
+                <p key={finding.lens_id}><strong className="font-semibold">{LENS_LABELS[finding.lens_id]}:</strong> {finding.detail}</p>
+              ))}
+            </li>
+          )}
+        </ul>
       </section>
 
-      {findings && (
-        <section ref={section} className="mt-8 scroll-mt-16" aria-labelledby="script">
-          <h3 id="script" className="font-display text-2xl font-bold">Pick an ending</h3>
-          <fieldset className="mt-1">
-            <legend className="text-sm text-soft">Choose how the game ends to see what usually comes with it, or leave it open.</legend>
-            <div className="mt-3 grid max-w-3xl gap-x-6 gap-y-3 sm:grid-cols-2">
-              {questions.map(([group, question]) => (
-                <div key={group} role="group" aria-labelledby={`ending-${group}`}>
-                  <p id={`ending-${group}`} className="mb-1 text-sm font-semibold">{question}</p>
-                  <div className="grid grid-cols-2 gap-2">
-                    {OUTCOME_IDS.filter(id => OUTCOME_GROUP[id] === group).map(id => (
-                      <button key={id} type="button" className="chip" aria-pressed={outcomes.includes(id)} onClick={() => toggleOutcome(id)}>
-                        {outcomeText(id, item)}
-                      </button>
-                    ))}
-                  </div>
+      <section ref={section} className="mt-8 scroll-mt-16" aria-labelledby="script">
+        <h3 id="script" className="font-display text-2xl font-bold">Pick an ending</h3>
+        <fieldset className="mt-1">
+          <legend className="text-sm text-soft">Choose how the game ends to see what usually comes with it, or leave it open.</legend>
+          <div className="mt-3 grid max-w-3xl gap-x-6 gap-y-3 sm:grid-cols-2">
+            {questions.map(([group, question]) => (
+              <div key={group} role="group" aria-labelledby={`ending-${group}`}>
+                <p id={`ending-${group}`} className="mb-1 text-sm font-semibold">{question}</p>
+                <div className="grid grid-cols-2 gap-2">
+                  {OUTCOME_IDS.filter(id => OUTCOME_GROUP[id] === group).map(id => (
+                    <button key={id} type="button" className="chip" aria-pressed={outcomes.includes(id)} onClick={() => toggleOutcome(id)}>
+                      {outcomeText(id, item)}
+                    </button>
+                  ))}
                 </div>
-              ))}
-            </div>
-          </fieldset>
-          <Ripples item={item} outcomes={outcomes} />
-          {scripts ? (
-            <>
-              <button type="button" className="button mt-5" disabled={writing || !lenses.length} onClick={() => void write()}>
-                {writing ? 'Writing the script…' : 'Write the script'}
-              </button>
-              {!lenses.length && <p className="mt-2 text-sm text-soft">Keep at least one finding in the script.</p>}
-              <div className="mt-6" aria-live="polite">
-                {error && <p className="border-l-4 border-warn bg-white px-4 py-3">{error}</p>}
-                {result && <StoryView result={result} />}
               </div>
-            </>
-          ) : (
-            <p className="mt-6 border-l-4 border-rule pl-4 text-soft">
-              Written scripts are not switched on yet. When they are, you will get a story built from these findings here.
-            </p>
-          )}
-        </section>
-      )}
+            ))}
+          </div>
+        </fieldset>
+        <Ripples item={item} outcomes={outcomes} />
+        {scripts ? (
+          <>
+            <button type="button" className="button mt-5" disabled={writing || !lenses.length} onClick={() => void write()}>
+              {writing ? 'Writing the script…' : 'Write the script'}
+            </button>
+            {!lenses.length && <p className="mt-2 text-sm text-soft">Keep at least one finding in the script.</p>}
+            <div className="mt-6" aria-live="polite">
+              {error && <p className="border-l-4 border-warn bg-white px-4 py-3">{error}</p>}
+              {result && <StoryView result={result} />}
+            </div>
+          </>
+        ) : (
+          <p className="mt-6 border-l-4 border-rule pl-4 text-soft">
+            Written scripts are not switched on yet. When they are, you will get a story built from these findings here.
+          </p>
+        )}
+      </section>
 
-      {findings && (
-        <FitCheck
-          item={item}
-          ideas={ideas}
-          outcomes={outcomes}
-          onToggle={idea => setIdeas(current => (current.includes(idea) ? current.filter(other => other !== idea) : [...current, idea]))}
-        />
-      )}
+      <FitCheck
+        item={item}
+        ideas={ideas}
+        outcomes={outcomes}
+        onToggle={idea => setIdeas(current => (current.includes(idea) ? current.filter(other => other !== idea) : [...current, idea]))}
+      />
 
-      {findings && <OutsideAngles gameId={game.game_id} kickoff={game.kickoff} />}
+      <OutsideAngles gameId={game.game_id} kickoff={game.kickoff} />
     </div>
   )
 }
