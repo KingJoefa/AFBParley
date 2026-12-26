@@ -10,6 +10,7 @@
     "test:run": "vitest --run",
     "type-check": "tsc --noEmit",
     "data:build": "tsx pipeline/run.ts",
+    "ripples": "tsx backtest/ripples.ts",
     "backtest": "tsx backtest/run.ts",
     "smoke": "node scripts/smoke.mjs"
   },
