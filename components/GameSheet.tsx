@@ -54,22 +54,10 @@ function Numbers({ facts }: { facts: Fact[] }) {
   )
 }
 
-function UseInScript({ label, used, onToggle }: { label: string; used: boolean; onToggle: () => void }) {
-  return (
-    <label className="flex min-h-[2.75rem] cursor-pointer items-center gap-2 self-start text-sm">
-      <input type="checkbox" className="check" checked={used} onChange={onToggle} />
-      Use in script<span className="sr-only">: {label}</span>
-    </label>
-  )
-}
-
-// onToggle is missing while written scripts are switched off.
-type RowProps = { finding: Finding; used: boolean; onToggle?: () => void }
-
-function StandoutRow({ finding, used, onToggle }: RowProps) {
+function StandoutRow({ finding }: { finding: Finding }) {
   const label = LENS_LABELS[finding.lens_id]
   return (
-    <li className="grid gap-x-5 gap-y-2 px-4 py-4 sm:grid-cols-[7rem_minmax(0,1fr)_auto] sm:px-5">
+    <li className="grid gap-x-5 gap-y-2 px-4 py-4 sm:grid-cols-[7rem_minmax(0,1fr)] sm:px-5">
       <h4 className="font-display text-lg font-semibold leading-tight">{label}</h4>
       <div className="min-w-0">
         <p className="font-medium"><mark>{finding.headline}</mark></p>
@@ -87,31 +75,27 @@ function StandoutRow({ finding, used, onToggle }: RowProps) {
           </details>
         )}
       </div>
-      {onToggle && <UseInScript label={label} used={used} onToggle={onToggle} />}
     </li>
   )
 }
 
 // One line until opened. A caveat stays in view, because the line above it may be an estimate.
-function QuietRow({ finding, used, onToggle }: RowProps) {
+function QuietRow({ finding }: { finding: Finding }) {
   const label = LENS_LABELS[finding.lens_id]
   return (
-    <li className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 px-4 py-1 sm:px-5">
-      <div className="min-w-0">
-        <details>
-          <summary className="min-h-[2.75rem] cursor-pointer py-2.5 text-[0.95rem] text-soft hover:text-ink">
-            <h4 className="inline font-semibold text-ink">{label}</h4> {finding.headline}
-          </summary>
-          <div className="pb-3 text-sm">
-            <p className="mb-2 max-w-prose text-[0.95rem] text-soft">{finding.detail}</p>
-            {finding.facts.length > 0 && <Numbers facts={finding.facts} />}
-          </div>
-        </details>
-        {finding.caveats.map(caveat => (
-          <p key={caveat} className="mb-2 max-w-prose text-sm">{caveat}</p>
-        ))}
-      </div>
-      {onToggle && <UseInScript label={label} used={used} onToggle={onToggle} />}
+    <li className="px-4 py-1 sm:px-5">
+      <details>
+        <summary className="min-h-[2.75rem] cursor-pointer py-2.5 text-[0.95rem] text-soft hover:text-ink">
+          <h4 className="inline font-semibold text-ink">{label}</h4> {finding.headline}
+        </summary>
+        <div className="pb-3 text-sm">
+          <p className="mb-2 max-w-prose text-[0.95rem] text-soft">{finding.detail}</p>
+          {finding.facts.length > 0 && <Numbers facts={finding.facts} />}
+        </div>
+      </details>
+      {finding.caveats.map(caveat => (
+        <p key={caveat} className="mb-2 max-w-prose text-sm">{caveat}</p>
+      ))}
     </li>
   )
 }
@@ -258,11 +242,12 @@ export default function GameSheet({ item, scripts, saved, onChange }: {
   // The Injuries line below says this too, and says when to expect them.
   const notes = [...quarterbackNotes(item), ...item.notes.filter(note => !note.includes('filed injury statuses'))]
   const section = useRef<HTMLElement>(null)
-  const row = (finding: Finding): RowProps => ({
-    finding,
-    used: lenses.includes(finding.lens_id),
-    onToggle: scripts ? () => toggleLens(finding.lens_id) : undefined,
-  })
+  const tick = ({ lens_id: id, state }: Finding) => (
+    <label key={id} className="flex min-h-[2.75rem] cursor-pointer items-center gap-2">
+      <input type="checkbox" className="check shrink-0" checked={lenses.includes(id)} onChange={() => toggleLens(id)} />
+      {state === 'material' ? <mark>{LENS_LABELS[id]}</mark> : LENS_LABELS[id]}
+    </label>
+  )
 
   return (
     <div>
@@ -305,7 +290,7 @@ export default function GameSheet({ item, scripts, saved, onChange }: {
               {loaded || failed ? 'Nothing we checked stands out in this game.' : 'Nothing stands out so far.'}
             </li>
           )}
-          {material.map(finding => <StandoutRow key={finding.lens_id} {...row(finding)} />)}
+          {material.map(finding => <StandoutRow key={finding.lens_id} finding={finding} />)}
           {!loaded && (
             <li className="flex min-h-[3.25rem] flex-wrap items-center gap-x-4 px-4 py-1 text-[0.95rem] text-soft sm:px-5">
               <p role={failed ? 'alert' : 'status'}>
@@ -319,7 +304,7 @@ export default function GameSheet({ item, scripts, saved, onChange }: {
               )}
             </li>
           )}
-          {quiet.map(finding => <QuietRow key={finding.lens_id} {...row(finding)} />)}
+          {quiet.map(finding => <QuietRow key={finding.lens_id} finding={finding} />)}
           {missing.length > 0 && (
             <li className="space-y-1 px-4 py-4 text-[0.95rem] text-soft sm:px-5">
               {missing.map(finding => (
@@ -352,10 +337,23 @@ export default function GameSheet({ item, scripts, saved, onChange }: {
         <Ripples item={item} outcomes={outcomes} />
         {scripts ? (
           <>
-            <button type="button" className="button mt-5" disabled={writing || !lenses.length} onClick={() => void write()}>
+            <fieldset className="mt-6">
+              <legend className="text-sm font-semibold">Build the script from</legend>
+              <div className="mt-1 grid max-w-3xl grid-cols-2 gap-x-4 sm:grid-cols-3">
+                {material.map(tick)}
+                {!loaded && !failed && (
+                  <label className="flex min-h-[2.75rem] items-center gap-2 text-soft">
+                    <input type="checkbox" className="check" disabled />
+                    {LENS_LABELS.weather}, checking…
+                  </label>
+                )}
+                {quiet.map(tick)}
+              </div>
+            </fieldset>
+            <button type="button" className="button mt-4" disabled={writing || !lenses.length} onClick={() => void write()}>
               {writing ? 'Writing the script…' : 'Write the script'}
             </button>
-            {!lenses.length && <p className="mt-2 text-sm text-soft">Keep at least one finding in the script.</p>}
+            {!lenses.length && <p className="mt-2 text-sm text-soft">Tick at least one finding.</p>}
             <div className="mt-6" aria-live="polite">
               {error && <p className="border-l-4 border-warn bg-white px-4 py-3">{error}</p>}
               {result && <StoryView result={result} />}
