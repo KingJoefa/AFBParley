@@ -1,0 +1,46 @@
+{
+  "season": 2026,
+  "week": 16,
+  "away": "NE",
+  "home": "NYJ",
+  "show": "Establish The Show (Establish The Run)",
+  "published": "2026-12-25",
+  "angles": [
+    {
+      "claim": "The show noted the Jets are 3-point favorites at home against the Patriots, which it said many people would not expect.",
+      "type": "stat",
+      "mechanism": "The betting market favors the home team.",
+      "condition": null,
+      "side": "home",
+      "total": "none",
+      "style": "none",
+      "predicted_score": null,
+      "line_at_recording": {
+        "spread": -3,
+        "total": null
+      },
+      "stats_cited": [
+        "Jets favored by 3 (Jets -3), as stated on the show"
+      ],
+      "timestamp": null
+    },
+    {
+      "claim": "One host worried the Patriots could lay an egg after a big win, on a short week, even though the game is a must-win for them.",
+      "type": "opinion",
+      "mechanism": "A short week after an emotional win can lead to a flat performance.",
+      "condition": null,
+      "side": "home",
+      "total": "none",
+      "style": "none",
+      "predicted_score": null,
+      "line_at_recording": {
+        "spread": null,
+        "total": null
+      },
+      "stats_cited": [
+        "Patriots ruled out running back TreVeyon Henderson"
+      ],
+      "timestamp": null
+    }
+  ]
+}

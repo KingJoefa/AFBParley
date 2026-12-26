@@ -1,0 +1,61 @@
+{
+  "season": 2026,
+  "week": 16,
+  "away": "SF",
+  "home": "KC",
+  "show": "Establish The Show (Establish The Run)",
+  "published": "2026-12-25",
+  "angles": [
+    {
+      "claim": "The show expects 49ers at Chiefs to be a low-scoring game.",
+      "type": "opinion",
+      "mechanism": "San Francisco's defense is strong right now, while the Chiefs offense, Mahomes and the offensive line have struggled badly over the last four weeks; Purdy is also missing key weapons.",
+      "condition": null,
+      "side": "none",
+      "total": "under",
+      "style": "none",
+      "predicted_score": null,
+      "line_at_recording": {
+        "spread": null,
+        "total": null
+      },
+      "stats_cited": [
+        "Mahomes had a career-low passing yardage total last time out",
+        "49ers without Mike Evans and Deebo Samuel"
+      ],
+      "timestamp": null
+    },
+    {
+      "claim": "The Chiefs offense could have another disastrous game, and the 49ers might beat them decisively, though the hosts doubt San Francisco scores a lot.",
+      "type": "opinion",
+      "mechanism": "Kansas City's receivers struggle to get open and its offensive line is a big problem; San Francisco is depleted at receiver but faces a good Chiefs defense.",
+      "condition": null,
+      "side": "away",
+      "total": "none",
+      "style": "none",
+      "predicted_score": null,
+      "line_at_recording": {
+        "spread": null,
+        "total": null
+      },
+      "stats_cited": [],
+      "timestamp": null
+    },
+    {
+      "claim": "Despite talk of a 49ers blowout, the hosts expect the game to stay close for at least three quarters and to be a fairly low-scoring, close game.",
+      "type": "opinion",
+      "mechanism": "Visiting teams rarely blow out the Chiefs at Arrowhead.",
+      "condition": null,
+      "side": "none",
+      "total": "under",
+      "style": "none",
+      "predicted_score": null,
+      "line_at_recording": {
+        "spread": null,
+        "total": null
+      },
+      "stats_cited": [],
+      "timestamp": null
+    }
+  ]
+}

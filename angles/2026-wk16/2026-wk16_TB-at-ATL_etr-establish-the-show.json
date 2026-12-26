@@ -1,0 +1,46 @@
+{
+  "season": 2026,
+  "week": 16,
+  "away": "TB",
+  "home": "ATL",
+  "show": "Establish The Show (Establish The Run)",
+  "published": "2026-12-25",
+  "angles": [
+    {
+      "claim": "Atlanta's offense is badly depleted, with Bijan Robinson and Drake London ruled out and Daniel Jones, who has never thrown a pass for the Falcons, at quarterback.",
+      "type": "injury",
+      "mechanism": "Losing the lead back and top receiver, with an unfamiliar quarterback, lowers Atlanta's offensive ceiling.",
+      "condition": null,
+      "side": "away",
+      "total": "none",
+      "style": "none",
+      "predicted_score": null,
+      "line_at_recording": {
+        "spread": null,
+        "total": null
+      },
+      "stats_cited": [
+        "Falcons ruled out Bijan Robinson and Drake London"
+      ],
+      "timestamp": null
+    },
+    {
+      "claim": "The loss of Tampa Bay defensive lineman Vita Vea matters, but maybe less than it first appears, because the Bucs are built to stop the run.",
+      "type": "injury",
+      "mechanism": "Tampa Bay prioritizes run defense, and Vea's grades have been poor this year, though the Bucs are usually a pass funnel.",
+      "condition": "Vita Vea is out",
+      "side": "none",
+      "total": "none",
+      "style": "none",
+      "predicted_score": null,
+      "line_at_recording": {
+        "spread": null,
+        "total": null
+      },
+      "stats_cited": [
+        "Bucs without Vita Vea"
+      ],
+      "timestamp": null
+    }
+  ]
+}

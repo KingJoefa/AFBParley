@@ -61,25 +61,6 @@
         "Mayfield is projected for 63% single-high, far above the 46% Tampa Bay has faced"
       ],
       "timestamp": null
-    },
-    {
-      "claim": "Atlanta receiver Drake London is questionable with a concussion, and Bijan Robinson is also questionable.",
-      "type": "injury",
-      "mechanism": "Uncertainty around two of Atlanta's main options could change how the Falcons move the ball.",
-      "condition": "Drake London or Bijan Robinson is limited or sits",
-      "side": "none",
-      "total": "none",
-      "style": "none",
-      "predicted_score": null,
-      "line_at_recording": {
-        "spread": null,
-        "total": null
-      },
-      "stats_cited": [
-        "London (.27 TPRR, concussion, questionable)",
-        "Bijan (.22, questionable)"
-      ],
-      "timestamp": null
     }
   ]
 }

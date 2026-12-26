@@ -48,26 +48,6 @@
       "timestamp": null
     },
     {
-      "claim": "Tennessee receiver Carnell Tate has a low-ankle sprain, did not practice Wednesday and is considered iffy, which shifted work to Elic Ayomanor and Xavier Restrepo last week.",
-      "type": "injury",
-      "mechanism": "If Tate is limited or out, Tennessee's passing targets move toward Ayomanor and Restrepo.",
-      "condition": "Carnell Tate is limited or sits",
-      "side": "none",
-      "total": "none",
-      "style": "none",
-      "predicted_score": null,
-      "line_at_recording": {
-        "spread": null,
-        "total": null
-      },
-      "stats_cited": [
-        "Carnell Tate has a low-ankle sprain, did not practice Wednesday, and Saleh called him iffy",
-        "Ayomanor went 6 for 6 for 70 yards and a touchdown last week, the game Tate left early",
-        "Restrepo went 8 of 10 for 66 last week, the game Tate left early"
-      ],
-      "timestamp": null
-    },
-    {
       "claim": "Las Vegas quarterback Fernando Mendoza is projected to see much more two-high coverage than Las Vegas usually faces.",
       "type": "stat",
       "mechanism": "A large jump in two-high coverage changes the looks Las Vegas's passing game faces.",

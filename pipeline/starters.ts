@@ -8,6 +8,8 @@ type ConfirmedStarter = { season: number; week: number; team: TeamCode; id: stri
 
 export const CONFIRMED_STARTERS: ConfirmedStarter[] = [
   { season: 2026, week: 16, team: 'PHI', id: '00-0038400', name: 'Tanner McKee' },
+  { season: 2026, week: 16, team: 'ARI', id: '00-0041561', name: 'Carson Beck' },
+  { season: 2026, week: 16, team: 'MIA', id: '00-0038128', name: 'Malik Willis' },
 ]
 
 export function applyConfirmedStarters<T extends ScheduledGame>(
