@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
+import FitCheck from '@/components/FitCheck'
 import OutsideAngles from '@/components/OutsideAngles'
 import Ripples from '@/components/Ripples'
 import { city, day, kickoffTime, nickname, outcomeText, spreadText, stamp, statusText } from '@/components/format'
@@ -19,6 +20,7 @@ import {
   type Side,
   type WeekGame,
 } from '@/engine/contracts'
+import type { Idea } from '@/engine/fit'
 import { quarterbackNotes } from '@/engine/lenses/shared'
 import { TEAM_COLORS } from '@/lib/nfl/colors'
 import type { TeamCode } from '@/lib/nfl/teams'
@@ -164,7 +166,7 @@ const ENDING_QUESTIONS: [group: (typeof OUTCOME_GROUP)[OutcomeId], question: str
 
 const STATE_ORDER: Record<Finding['state'], number> = { material: 0, quiet: 1, no_data: 2 }
 
-export type Picks = { lenses: LensId[]; outcomes: OutcomeId[]; result: ScriptResponse | null }
+export type Picks = { lenses: LensId[]; outcomes: OutcomeId[]; ideas: Idea[]; result: ScriptResponse | null }
 
 export default function GameSheet({ item, scripts, saved, onChange }: {
   item: WeekGame
@@ -177,6 +179,7 @@ export default function GameSheet({ item, scripts, saved, onChange }: {
   const [failed, setFailed] = useState(false)
   const [lenses, setLenses] = useState<LensId[]>(saved?.lenses ?? [])
   const [outcomes, setOutcomes] = useState<OutcomeId[]>(saved?.outcomes ?? [])
+  const [ideas, setIdeas] = useState<Idea[]>(saved?.ideas ?? [])
   const [result, setResult] = useState<ScriptResponse | null>(saved?.result ?? null)
   const [writing, setWriting] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -185,8 +188,8 @@ export default function GameSheet({ item, scripts, saved, onChange }: {
   const keep = useRef(onChange)
   useEffect(() => { keep.current = onChange })
   useEffect(() => {
-    if (findings) keep.current({ lenses, outcomes, result })
-  }, [findings, lenses, outcomes, result])
+    if (findings) keep.current({ lenses, outcomes, ideas, result })
+  }, [findings, lenses, outcomes, ideas, result])
 
   const load = useCallback(async (signal?: AbortSignal) => {
     setFailed(false)
@@ -369,6 +372,15 @@ export default function GameSheet({ item, scripts, saved, onChange }: {
             </p>
           )}
         </section>
+      )}
+
+      {findings && (
+        <FitCheck
+          item={item}
+          ideas={ideas}
+          outcomes={outcomes}
+          onToggle={idea => setIdeas(current => (current.includes(idea) ? current.filter(other => other !== idea) : [...current, idea]))}
+        />
       )}
 
       {findings && <OutsideAngles gameId={game.game_id} kickoff={game.kickoff} />}
