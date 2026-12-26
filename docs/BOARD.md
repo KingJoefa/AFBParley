@@ -76,4 +76,6 @@ Update this section at every step.
 
 **Sunday refresh for Week 16 (released 2026-12-26):** 23 angles for 8 Sunday games from Establish The Show, collected by Grok Bot through the Drive folder `swantail-angles`; the project owner says the episode is public on YouTube, which was not checked. Two Koalaty Stats injury angles were removed because the players have since been ruled out (London and Robinson, Tate). `pipeline/starters.ts` now also sets Carson Beck (Cardinals) and Malik Willis (Dolphins), both named by their coaches while nflverse listed someone else.
 
+**Next (proposed 2026-12-26, nothing built):** `docs/ANGLE_ENGINE.md` plans new angles from free data only. Angles are graded on whether the football claim happens, not on the betting line. First step: show what usually comes with the ending a reader picks. It also lists popular angles that did not hold up, such as quarterback splits by coverage. `research/angle_signals.py` reproduces the numbers.
+
 **Not proven yet:** the alert when a data job fails (needs a real failure) and the shared daily cap on Vercel.
