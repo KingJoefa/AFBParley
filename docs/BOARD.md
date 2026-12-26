@@ -74,6 +74,8 @@ Update this section at every step.
 
 **Starters set by hand (2026-12-24):** `pipeline/starters.ts` corrects a starter when nflverse is behind, for one team in one week. The page says it was set by hand. First use: Tanner McKee for the Eagles in Week 16, confirmed by the project owner.
 
+**Ending picker (built 2026-12-26, not merged):** it now comes before the outside angles, so our own material is together and opinions come last. The eight endings are grouped into four questions, because only one answer to each can be picked.
+
 **What the writer is given (2026-12-24):** a new starting quarterback led to rejected drafts and one muddled script. The writer now gets one offense rank per team, no share-of-plays number, no quarterback names outside a fact, and a list of the lenses it may use. The page still shows every fact, and the checker is unchanged.
 
 **Outside angles (built and released 2026-12-25):** the game sheet can show other people's opinions below the findings, each labeled with its source and date. Files live in `angles/<season>-wk<week>/`; `lib/server/angles.ts` validates them and `/api/angles` serves them, apart from `/api/game` and `/api/script`, so they cannot reach a finding or the writer. They disappear at kickoff. Once the game's injury report exists, every angle for it says it may be outdated, because the week file does not record when a report was filed. First set: 41 angles for 15 Week 16 games.

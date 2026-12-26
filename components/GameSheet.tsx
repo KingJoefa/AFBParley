@@ -154,6 +154,14 @@ function StoryView({ result }: { result: ScriptResponse }) {
   )
 }
 
+// One question per group, because only one answer in each can be picked.
+const ENDING_QUESTIONS: [group: (typeof OUTCOME_GROUP)[OutcomeId], question: string][] = [
+  ['winner', 'Who wins'],
+  ['margin', 'How close'],
+  ['spread', 'Who covers'],
+  ['total', 'Total points'],
+]
+
 const STATE_ORDER: Record<Finding['state'], number> = { material: 0, quiet: 1, no_data: 2 }
 
 export type Picks = { lenses: LensId[]; outcomes: OutcomeId[]; result: ScriptResponse | null }
@@ -247,7 +255,7 @@ export default function GameSheet({ item, scripts, saved, onChange }: {
     }
   }
 
-  const choices = OUTCOME_IDS.filter(id => line || !['spread', 'total'].includes(OUTCOME_GROUP[id]))
+  const questions = ENDING_QUESTIONS.filter(([group]) => line || !['spread', 'total'].includes(group))
 
   const material = findings?.filter(finding => finding.state === 'material') ?? []
   const quiet = findings?.filter(finding => finding.state === 'quiet') ?? []
@@ -323,18 +331,23 @@ export default function GameSheet({ item, scripts, saved, onChange }: {
         ) : <p role="status" className="bg-white px-4 py-10 text-soft">Checking the matchup and the forecast…</p>}
       </section>
 
-      {findings && <OutsideAngles gameId={game.game_id} kickoff={game.kickoff} />}
-
       {findings && (
         <section ref={section} className="mt-8 scroll-mt-16" aria-labelledby="script">
           <h3 id="script" className="font-display text-2xl font-bold">Pick an ending</h3>
           <fieldset className="mt-1">
             <legend className="text-sm text-soft">Choose how the game ends to see what usually comes with it, or leave it open.</legend>
-            <div className="mt-3 flex flex-wrap gap-2">
-              {choices.map(id => (
-                <button key={id} type="button" className="chip" aria-pressed={outcomes.includes(id)} onClick={() => toggleOutcome(id)}>
-                  {outcomeText(id, item)}
-                </button>
+            <div className="mt-3 grid max-w-3xl gap-x-6 gap-y-3 sm:grid-cols-2">
+              {questions.map(([group, question]) => (
+                <div key={group} role="group" aria-labelledby={`ending-${group}`}>
+                  <p id={`ending-${group}`} className="mb-1 text-sm font-semibold">{question}</p>
+                  <div className="grid grid-cols-2 gap-2">
+                    {OUTCOME_IDS.filter(id => OUTCOME_GROUP[id] === group).map(id => (
+                      <button key={id} type="button" className="chip" aria-pressed={outcomes.includes(id)} onClick={() => toggleOutcome(id)}>
+                        {outcomeText(id, item)}
+                      </button>
+                    ))}
+                  </div>
+                </div>
               ))}
             </div>
           </fieldset>
@@ -357,6 +370,8 @@ export default function GameSheet({ item, scripts, saved, onChange }: {
           )}
         </section>
       )}
+
+      {findings && <OutsideAngles gameId={game.game_id} kickoff={game.kickoff} />}
     </div>
   )
 }
