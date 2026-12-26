@@ -3,7 +3,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import GameSheet, { type Picks } from '@/components/GameSheet'
 import { ageText, day, nickname, spreadText, stamp, statusText } from '@/components/format'
-import { WeekResponseSchema, type WeekGame, type WeekResponse } from '@/engine/contracts'
+import { LENS_LABELS, WeekResponseSchema, type LensId, type WeekGame, type WeekResponse } from '@/engine/contracts'
+import { standouts } from '@/engine/standouts'
 import { TEAM_COLORS } from '@/lib/nfl/colors'
 
 function useHash(): string {
@@ -18,11 +19,11 @@ function useHash(): string {
   return hash
 }
 
-function GameLink({ item, active }: { item: WeekGame; active: boolean }) {
+function GameLink({ item, found, active }: { item: WeekGame; found: LensId[]; active: boolean }) {
   const { game } = item
   return (
     <a href={`#${game.game_id}`} aria-current={active ? 'true' : undefined} className="game-link">
-      <span className="flex h-9 w-1.5 shrink-0 flex-col" aria-hidden>
+      <span className="flex w-1.5 shrink-0 flex-col self-stretch" aria-hidden>
         <span className="flex-1" style={{ background: TEAM_COLORS[game.away_team] }} />
         <span className="flex-1" style={{ background: TEAM_COLORS[game.home_team] }} />
       </span>
@@ -32,14 +33,15 @@ function GameLink({ item, active }: { item: WeekGame; active: boolean }) {
         </span>
         <span className="block text-sm text-soft">
           {statusText(item)}
+          {item.line && <span className="tabular-nums">, {spreadText(item)}, total {item.line.total}</span>}
         </span>
+        {found.length > 0 && (
+          <span className="mt-1 flex flex-wrap gap-x-2.5 gap-y-1 text-sm font-medium">
+            <span className="sr-only">Stands out:</span>
+            {found.map(id => <mark key={id}>{LENS_LABELS[id]}</mark>)}
+          </span>
+        )}
       </span>
-      {item.line && (
-        <span className="shrink-0 text-right text-sm tabular-nums text-soft">
-          <span className="block">{spreadText(item)}</span>
-          <span className="block">Total {item.line.total}</span>
-        </span>
-      )}
     </a>
   )
 }
@@ -89,12 +91,19 @@ export default function Swantail() {
 
   const days = useMemo(() => {
     const groups = new Map<string, WeekGame[]>()
-    for (const item of data?.week.games ?? []) {
+    // Games still to be played come first.
+    const finished = (item: WeekGame) => Number(item.game.status === 'final')
+    for (const item of [...(data?.week.games ?? [])].sort((a, b) => finished(a) - finished(b))) {
       const key = day(item.game.kickoff)
       groups.set(key, [...(groups.get(key) ?? []), item])
     }
     return [...groups]
   }, [data])
+
+  const found = useMemo(
+    () => new Map((data?.week.games ?? []).map(item => [item.game.game_id, standouts(item)])),
+    [data],
+  )
 
   const games = data?.week.games ?? []
   const chosen = games.find(item => item.game.game_id === hash) ?? null
@@ -149,13 +158,16 @@ export default function Swantail() {
       {data && (
         <div className="mt-6 grid gap-8 lg:grid-cols-[19rem_minmax(0,1fr)]">
           <nav aria-label="Games" className={chosen ? 'hidden lg:block' : ''}>
+            <p className="mb-4 text-sm text-soft">
+              <mark className="text-ink">Highlighted</mark> is what stands out in a game. Weather is checked when you open it.
+            </p>
             {days.map(([label, items]) => (
               <section key={label} className="mb-5">
                 <h2 className="mb-1 text-sm font-semibold text-soft">{label}</h2>
                 <ul className="divide-y divide-rule border-y border-rule bg-white">
                   {items.map(item => (
                     <li key={item.game.game_id}>
-                      <GameLink item={item} active={item === shown} />
+                      <GameLink item={item} found={found.get(item.game.game_id) ?? []} active={item === shown} />
                     </li>
                   ))}
                 </ul>
