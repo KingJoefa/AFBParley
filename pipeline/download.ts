@@ -47,11 +47,22 @@ const snaps = (season: number): FileSpec => ({
 const charting = (season: number): FileSpec => ({
   name: `ftn_${season}.parquet`, url: `${RELEASES}/ftn_charting/ftn_charting_${season}.parquet`, columns: CHARTING_COLUMNS, minRows: 1,
 })
+const PLAYER_COLUMNS = ['season', 'week', 'team', 'player_id', 'player_display_name', 'position', 'carries']
+const ROSTER_COLUMNS = ['season', 'week', 'team', 'gsis_id', 'status']
+const players = (season: number): FileSpec => ({
+  name: `player_${season}.parquet`, url: `${RELEASES}/stats_player/stats_player_week_${season}.parquet`, columns: PLAYER_COLUMNS, minRows: 1,
+})
+const rosters = (season: number): FileSpec => ({
+  name: `roster_${season}.parquet`, url: `${RELEASES}/weekly_rosters/roster_weekly_${season}.parquet`, columns: ROSTER_COLUMNS, minRows: 1,
+})
 
 // Stands in when FTN has nothing for us, so every other finding still gets built.
 export const writeEmptyCharting = (file: string) => duck(`copy (
   select ''::varchar as nflverse_game_id, 0 as nflverse_play_id, 0 as week, 0 as n_blitzers limit 0
 ) to ${quote(file)} (format parquet)`)
+// The same for player stats and rosters. Text columns are enough: the store casts them.
+export const writeEmpty = (file: string, columns: string[]) =>
+  duck(`copy (select ${columns.map(column => `null::varchar as "${column}"`).join(', ')} limit 0) to ${quote(file)} (format parquet)`)
 const GAMES: FileSpec = { name: 'games.csv', url: GAMES_URL, columns: GAME_COLUMNS, minRows: 5000 }
 
 const message = (error: unknown): string => {
@@ -144,7 +155,7 @@ export async function downloadGames(dir: string, cache?: string): Promise<FileRe
   return result
 }
 
-export type SeasonFiles = { pbp: FileResult; injuries: FileResult; snaps: FileResult; charting: FileResult }
+export type SeasonFiles = { pbp: FileResult; injuries: FileResult; snaps: FileResult; charting: FileResult; players: FileResult; rosters: FileResult }
 
 // Fetches this season and the one before. openStore needs every file to exist,
 // so one that is allowed to be absent is replaced by an empty file with the
@@ -157,8 +168,8 @@ export async function downloadSeason(params: {
 }): Promise<SeasonFiles> {
   const { dir, season, gamesPlayed, cache } = params
   const specs = [season, season - 1].flatMap(year => [pbp(year), injuries(year), snaps(year)])
-  const [currentPbp, currentInjuries, currentSnaps, priorPbp, priorInjuries, priorSnaps, currentCharting] =
-    await Promise.all([...specs, charting(season)].map(spec => get(spec, dir, cache)))
+  const [currentPbp, currentInjuries, currentSnaps, priorPbp, priorInjuries, priorSnaps, currentCharting, currentPlayers, currentRosters] =
+    await Promise.all([...specs, charting(season), players(season), rosters(season)].map(spec => get(spec, dir, cache)))
 
   if (priorPbp.state !== 'ok') {
     throw new Error(`Cannot build a week without last season's play-by-play: ${priorPbp.error}`)
@@ -175,6 +186,11 @@ export async function downloadSeason(params: {
     console.warn(`Continuing without ${currentCharting.name}: ${currentCharting.error}`)
     await writeEmptyCharting(path.join(dir, currentCharting.name))
   }
+  for (const [file, columns] of [[currentPlayers, PLAYER_COLUMNS], [currentRosters, ROSTER_COLUMNS]] as const) {
+    if (file.state === 'ok') continue
+    console.warn(`Continuing without ${file.name}: ${file.error}`)
+    await writeEmpty(path.join(dir, file.name), columns)
+  }
   const optional: [FileResult, string[]][] = [
     [currentInjuries, INJURY_COLUMNS], [priorInjuries, INJURY_COLUMNS],
     [currentSnaps, SNAP_COLUMNS], [priorSnaps, SNAP_COLUMNS],
@@ -186,5 +202,5 @@ export async function downloadSeason(params: {
     const row = columns.map(column => (column === 'season' || column === 'week' ? '0' : ''))
     await writeFile(path.join(dir, file.name), `${columns.join(',')}\n${row.join(',')}\n`)
   }
-  return { pbp: currentPbp, injuries: currentInjuries, snaps: currentSnaps, charting: currentCharting }
+  return { pbp: currentPbp, injuries: currentInjuries, snaps: currentSnaps, charting: currentCharting, players: currentPlayers, rosters: currentRosters }
 }

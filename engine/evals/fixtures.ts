@@ -76,6 +76,7 @@ export function fixtureFindings(game: WeekGame, lenses: readonly LensId[]): Find
     blitz: () => finding('blitz', perSide(game, (side, team, name) => [
       fact(`blitz_${side}_rate`, team, `${name} defense, how often it blitzes`, share(game[side].features?.def_blitz)),
     ])),
+    roles: () => finding('roles', []),
     weather: () => finding('weather', game.venue?.roof === 'outdoor' ? [
       fact('weather_wind', null, 'Forecast wind at kickoff', '22 mph')!,
       fact('weather_temp', null, 'Forecast temperature at kickoff', '27°F')!,

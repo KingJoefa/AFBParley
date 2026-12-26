@@ -18,5 +18,13 @@
     "hits": 195,
     "games": 250,
     "since": 2022
+  },
+  "next_back": {
+    "hits": 315,
+    "games": 351,
+    "since": 2017,
+    "base": 0.504,
+    "usual": 0.16,
+    "got": 0.485
   }
 }

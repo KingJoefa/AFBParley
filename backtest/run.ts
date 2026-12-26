@@ -1,16 +1,18 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
-import { LENS_IDS, LENS_LABELS, type LensInput, type OutcomeId } from '@/engine/contracts'
+import { LENS_IDS, LENS_LABELS, type LeadBack, type LensInput, type OutcomeId } from '@/engine/contracts'
 import { runLenses } from '@/engine/lenses'
 import { bigplaysClaims } from '@/engine/lenses/bigplays'
 import { blitzClaims } from '@/engine/lenses/blitz'
 import { EFFICIENCY_RULES } from '@/engine/lenses/efficiency'
 import { INJURIES_RULES } from '@/engine/lenses/injuries'
 import { PACE_RULES } from '@/engine/lenses/pace'
+import { absences, LEAD_SHARE, type NextTrack } from '@/engine/lenses/roles'
 import { playcallingClaims } from '@/engine/lenses/playcalling'
 import { PRESSURE_RULES, pressureClaims } from '@/engine/lenses/pressure'
 import { CLAIM_IDS, type Claim, type ClaimId, type Track } from '@/engine/lenses/track'
 import { WEATHER_RULES } from '@/engine/lenses/weather'
+import { FIRST_ROSTER_SEASON } from '@/pipeline/store'
 import { replay, type Replayed, type Split } from '@/backtest/replay'
 
 // npx tsx backtest/run.ts          everything; rewrites the results section of RESULTS.md
@@ -133,6 +135,43 @@ function gradeClaims(games: Replayed[]): { lines: string[]; tracks: Partial<Reco
   return { lines, tracks }
 }
 
+// When the lead back is missing, does the next back get a bigger share of the carries than
+// he had with him? The comparison is the next back in games the lead back plays.
+function gradeNextBack(games: Replayed[]): { lines: string[]; tracks: { next_back?: NextTrack } } {
+  type Case = { usual: number; got: number; first: boolean }
+  const caseOf = (game: Replayed, { missed, next }: LeadBack): Case[] =>
+    (next ? [{ usual: next.usual, got: game.carries.get(next.player_id) ?? 0, first: missed === 0 }] : [])
+  const rate = (cases: Case[]) => (cases.length ? mean(cases.map(({ usual, got }) => Number(got > usual))) : 0)
+  const lines = ['| Seasons | Next back beats his usual share | First missed game only | When the lead back plays | Average share |', '| --- | --- | --- | --- | --- |']
+  const results = SPLITS.map(([split, label]) => {
+    const pool = games.filter(game => game.split === split)
+    const missing = pool.flatMap(game => absences(game.input).flatMap(({ back }) => caseOf(game, back)))
+    const present = pool.flatMap(game => [game.input.game.home, game.input.game.away]
+      .flatMap(({ lead_back: back }) => (back && back.share >= LEAD_SHARE && back.status === 'none' && back.missed === 0 ? caseOf(game, back) : [])))
+    const first = missing.filter(item => item.first)
+    lines.push(`| ${split === 'untouched' ? '2017-20' : label} | ${pct(rate(missing))} of ${missing.length} | ${pct(rate(first))} of ${first.length} | ${pct(rate(present))} of ${present.length} | ${pct(mean(missing.map(item => item.usual)))} to ${pct(mean(missing.map(item => item.got)))} |`)
+    return { missing, present, first }
+  })
+  // One long absence repeats for weeks, so the verdict uses first missed games only.
+  const regular = results.slice(0, 3)
+  const untouched = regular[2]
+  const [low, high] = wilson(untouched.first.filter(({ usual, got }) => got > usual).length, untouched.first.length)
+  const passes = regular.every(({ first, present }) => rate(first) > rate(present)) && low > rate(untouched.present)
+  lines.push('', `95% interval for first missed games in 2017-20: ${pct(low)} to ${pct(high)}. Passes: ${passes ? 'Yes' : 'No'}.`)
+  if (!passes) return { lines, tracks: {} }
+  const all = regular.flatMap(({ missing }) => missing)
+  const round = (value: number) => Number(value.toFixed(3))
+  return {
+    lines,
+    tracks: {
+      next_back: {
+        hits: all.filter(({ usual, got }) => got > usual).length, games: all.length, since: FIRST_ROSTER_SEASON,
+        base: round(rate(regular.flatMap(({ present }) => present))), usual: round(mean(all.map(item => item.usual))), got: round(mean(all.map(item => item.got))),
+      },
+    },
+  }
+}
+
 async function main() {
   const games = await replay()
   const bySplit = new Map(SPLITS.map(([split]) => [split, games.filter(game => game.split === split)]))
@@ -188,7 +227,13 @@ async function main() {
       'Graded on what happened on the field, not on the score or the line. Each cell: how often the offense (or the defense, for blitz) was above the middle team-game of its season, then how often any team was. The interval is on 2013-20.', '',
       ...graded.lines,
     )
-    writeFileSync(path.resolve(process.cwd(), 'engine/track-record.json'), `${JSON.stringify(graded.tracks, null, 2)}\n`)
+    const next = gradeNextBack(games)
+    lines.push(
+      '', '## Next man up', '',
+      'How often the next running back had a bigger share of the carries than he averaged with the lead back in. Usable rosters start in 2017. The verdict uses only the first game a lead back missed, because one long absence repeats for weeks.', '',
+      ...next.lines,
+    )
+    writeFileSync(path.resolve(process.cwd(), 'engine/track-record.json'), `${JSON.stringify({ ...graded.tracks, ...next.tracks }, null, 2)}\n`)
   }
   console.log(lines.join('\n'))
   if (process.argv.includes('--rates')) return
