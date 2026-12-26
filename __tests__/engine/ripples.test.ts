@@ -1,7 +1,7 @@
 import { readFileSync, readdirSync } from 'node:fs'
 import path from 'node:path'
 import { OUTCOME_GROUP, OUTCOME_IDS, type OutcomeId } from '@/engine/contracts'
-import { ENDING_PARTS, MIN_GAMES, RIPPLE_ROLES, ripples, type Cell } from '@/engine/ripples'
+import { ENDING_PARTS, MIN_GAMES, RIPPLE_ROLES, moved, ripples, type Cell } from '@/engine/ripples'
 import table from '@/engine/ripples.json'
 
 const cells = table.cells as unknown as Record<string, Cell>
@@ -86,5 +86,20 @@ describe('ripples', () => {
     const files = ['engine/story.ts', 'engine/verify.ts', 'lib/server/model.ts', 'app/api/script/route.ts', 'app/api/game/route.ts',
       ...readdirSync(path.resolve('engine/lenses')).map(name => `engine/lenses/${name}`)]
     for (const file of files) expect(readFileSync(path.resolve(file), 'utf8')).not.toMatch(/ripples/i)
+  })
+})
+
+describe('moved', () => {
+  it('names every highlighted row once, in the direction it moved', () => {
+    for (const picks of legal) {
+      const found = ripples(picks, -3)
+      if (found.state !== 'ok') continue
+      for (const { rows } of found.sides) {
+        const { more, less } = moved(rows)
+        expect(more.length + less.length).toBe(rows.filter(row => row.stands_out).length)
+        expect(more.every(row => row.rate > row.usual)).toBe(true)
+        expect(less.every(row => row.rate < row.usual)).toBe(true)
+      }
+    }
   })
 })

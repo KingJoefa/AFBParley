@@ -37,6 +37,12 @@ export const MIN_GAMES = 100
 export const STANDS_OUT = 10 // percentage points
 
 export type RippleRow = { role: RippleRole; rate: number; games: number; usual: number; stands_out: boolean }
+/** The highlighted rows, split by direction, for saying the result in words. */
+export const moved = (rows: readonly RippleRow[]) => ({
+  more: rows.filter(row => row.stands_out && row.rate > row.usual),
+  less: rows.filter(row => row.stands_out && row.rate < row.usual),
+})
+
 export type Ripples =
   | { state: 'none' } // nothing picked
   | { state: 'impossible' } // the picks contradict each other at this line
