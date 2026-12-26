@@ -25,6 +25,7 @@ export type Replayed = {
   away: number
   plays: number // rushes and dropbacks by both teams in this game
   offense: Record<'home' | 'away', Happened>
+  carries: Map<string, number> // share of the team's carries, by player
 }
 // What each offense did, in the same terms as the season numbers. Null when it cannot be counted.
 export type Happened = Record<ClaimId, number | null>
@@ -92,6 +93,9 @@ async function replaySeason(store: Store, season: number): Promise<Replayed[]> {
       avg(big_pass::int) filter (dropback) big_pass, avg(blitz::int) blitz
     from plays where season = ${season} group by 1, 2`)).map(row => [`${row.game_id} ${row.off}`, row]))
   const nothing: Happened = { pressure: null, pass_lean: null, big_pass: null, blitz: null }
+  const shares = await store.all<{ week: number; team: string; player_id: string; share: number }>(`
+    select week, team, player_id, carries / greatest(sum(carries) over (partition by week, team), 1) as share
+    from usage where season = ${season}`)
   const replayed: Replayed[] = []
   for (const week of [...new Set(rows.map(row => row.week))]) {
     const slate = rows.filter(row => row.week === week)
@@ -113,6 +117,8 @@ async function replaySeason(store: Store, season: number): Promise<Replayed[]> {
           home: happened.get(`${row.game_id} ${row.home_team}`) ?? nothing,
           away: happened.get(`${row.game_id} ${row.away_team}`) ?? nothing,
         },
+        carries: new Map(shares.filter(item => Number(item.week) === week && [row.home_team, row.away_team].includes(item.team))
+          .map(item => [item.player_id, item.share])),
       })
     })
   }
@@ -124,7 +130,7 @@ export async function replay(seasons = SEASONS): Promise<Replayed[]> {
   const all: Replayed[] = []
   for (const season of seasons) {
     const store = await openStore(CACHE, [season - 1, season])
-    for (const table of ['snaps', 'injuries']) await store.all(`update ${table} set team = ${moved('team')}`)
+    for (const table of ['snaps', 'injuries', 'usage', 'rosters']) await store.all(`update ${table} set team = ${moved('team')}`)
     all.push(...await replaySeason(store, season))
     store.close()
   }

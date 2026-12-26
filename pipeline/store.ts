@@ -2,7 +2,7 @@ import path from 'node:path'
 import { DuckDBInstance, type DuckDBConnection } from '@duckdb/node-api'
 
 // Files downloaded from nflverse, by season: pbp_YYYY.parquet, inj_YYYY.csv,
-// snaps_YYYY.csv, ftn_YYYY.parquet (the last season asked for only), and games.csv for every season.
+// snaps_YYYY.csv, ftn_, player_ and roster_YYYY.parquet (the last season asked for only), and games.csv for every season.
 export type Store = { all<T>(sql: string): Promise<T[]>; close(): void }
 
 const csv = (file: string) =>
@@ -13,6 +13,8 @@ export const team = (column: string) => `case ${column} when 'LA' then 'LAR' els
 const GARBAGE_WP = 0.05
 // FTN's play charting starts here.
 export const FIRST_CHARTED_SEASON = 2022
+// Before 2017, hundreds of players marked as on reserve were in fact playing.
+export const FIRST_ROSTER_SEASON = 2017
 
 // `seasons` must include the season before the first one you ask features for:
 // quarterback estimates lean on it.
@@ -52,6 +54,17 @@ export async function openStore(dir: string, seasons: number[]): Promise<Store> 
     select season, week, off as team, arg_max(player_id, n) as player_id from (
       select season, week, off, player_id, count(*) n from plays
       where dropback and player_id is not null group by all) group by all`)
+  const latest = Math.max(...seasons)
+  const usable = latest >= FIRST_ROSTER_SEASON
+  await connection.run(`create table usage (season int, week int, team varchar, player_id varchar, player varchar, position varchar, carries double)`)
+  await connection.run(`create table rosters (season int, week int, team varchar, player_id varchar, status varchar)`)
+  if (usable) {
+    await connection.run(`insert into usage select season::int, week::int, ${team('team')}, player_id, player_display_name, position,
+        coalesce(carries::double, 0)
+      from read_parquet('${file(`player_${latest}.parquet`)}') where player_id is not null and team is not null`)
+    await connection.run(`insert into rosters select season::int, week::int, ${team('team')}, gsis_id, status
+      from read_parquet('${file(`roster_${latest}.parquet`)}')`)
+  }
   // Injury reports with snap counts to weigh them go back to 2013.
   const reportYears = seasons.filter(year => year >= 2013)
   await connection.run(`create table snaps as

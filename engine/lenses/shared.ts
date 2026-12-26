@@ -65,6 +65,7 @@ const NO_DATA_HEADLINE: Record<LensId, string> = {
   playcalling: 'No play-calling read for this game yet.',
   bigplays: 'No big-play read for this game yet.',
   blitz: 'No blitz read for this game yet.',
+  roles: 'No read on who is next in line yet.',
 }
 
 // `reason` is a finished sentence the reader sees.

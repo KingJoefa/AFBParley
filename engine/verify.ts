@@ -178,7 +178,7 @@ const isCommon = (word: string) => {
 }
 
 function knownSurnames({ game }: Context): RegExp | null {
-  const people = [game.home, game.away].flatMap(side => [side.quarterback?.name, ...side.injuries.map(entry => entry.player)])
+  const people = [game.home, game.away].flatMap(side => [side.quarterback?.name, ...side.injuries.map(entry => entry.player), side.lead_back?.player, side.lead_back?.next?.player])
   const surnames = people
     .flatMap(name => name?.toLowerCase().replace(/\s+(?:jr\.?|sr\.?|i{2,3}|iv|v)$/, '').split(/\s+/).slice(1) ?? [])
     .filter(name => name.length > 3 && !WORD_SURNAMES.has(name) && !COMMON_WORDS.has(name))
@@ -357,13 +357,15 @@ const QB_CHANGE = any(
 )
 const STATUS = /\b(questionable|doubtful)\b|\b(ruled out|sidelined|(?:is|are) out|out for)\b/
 
-const isInjuryFact = (fact: Fact) => fact.id.startsWith('injuries_')
+// The second kind names a lead back who is out. The other facts in that lens are not injury facts.
+const isInjuryFact = (fact: Fact) => fact.id.startsWith('injuries_') || /^roles_(?:home|away)_back_out$/.test(fact.id)
 const isQuarterbackFact = (fact: Fact) => !/^(?:pressure|pace|weather)_/.test(fact.id)
   && (/_qb(?:_|$)/.test(fact.id) || /\bquarterback\b/i.test(fact.label))
 const aboutStatus = (fact: Fact) => /\b(?:out|doubtful|questionable|injur|missed|absent|sidelined)/i.test(`${fact.label} ${fact.text}`)
 
-// A player who is ruled out cannot be the one making the play.
-const ABSENT = /\b(?:out|without|miss(?:es|ing|ed)?|absences?|absent|los(?:e|es|ing|t|s)|down|gone|missed|minus|replac(?:e|es|ed|ing|ement)|replacements?|unavailable|sidelined|sits?|sitting|sat|fill(?:s|ing)?|doubtful|no longer|instead of)\b/i
+// A player who is ruled out cannot be the one making the play. "Down a back" says he is
+// missing; "on first down" and "down the field" do not.
+const ABSENT = /\b(?:out|without|miss(?:es|ing|ed)?|absences?|absent|los(?:e|es|ing|t|s)|(?<!\b(?:first|second|third|fourth|early|late|each|every)[- ])down(?! ?(?:field|hill|s\b|and\b|the\b))|gone|missed|minus|replac(?:e|es|ed|ing|ement)|replacements?|unavailable|sidelined|sits?|sitting|sat|fill(?:s|ing)?|doubtful|no longer|instead of)\b/i
 const notPlaying = (fact: Fact) => isPerson(fact) && /\b(?:out|doubtful)\b/i.test(fact.label)
 
 function checkAbsent(field: Field, { byToken }: Context): string[] {

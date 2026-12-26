@@ -10,6 +10,7 @@ import { assembleWeek } from '@/pipeline/assemble'
 import { compareWithPrevious, findProblems, substance } from '@/pipeline/check'
 import { downloadGames, downloadSeason } from '@/pipeline/download'
 import { finalRegularWeek } from '@/pipeline/features'
+import { addInjuryDates, fetchInjuryNews } from '@/pipeline/injury-news'
 import {
   chooseWeek, currentSeason, fetchEspn, mergeSchedule, NFLVERSE_GAME_COLUMNS, placeholderWeeks, readSavedSchedule, roundLabel,
   superBowlWeek, type NflverseGame, type PlannedGame,
@@ -153,7 +154,7 @@ async function build(work: string): Promise<{ file: WeekFile; report: string[] }
       const reason = reportsOk
         ? 'Snap counts could not be loaded, so injuries cannot be weighed right now.'
         : 'Injury reports could not be loaded.'
-      const strip = (side: WeekGame['home']) => ({ ...side, injuries: [], injury_report: false })
+      const strip = (side: WeekGame['home']) => ({ ...side, injuries: [], injury_report: false, ...(reportsOk ? {} : { lead_back: undefined }) })
       assembled = assembled.map(item => ({
         ...item,
         home: strip(item.home),
@@ -186,6 +187,18 @@ async function build(work: string): Promise<{ file: WeekFile; report: string[] }
       state: !chartingOk ? 'failed' : Number(charted ?? 0) < latestPlayed ? 'stale' : 'ok',
     }
 
+    assembled = addInjuryDates(assembled, await fetchInjuryNews())
+    const [{ used }] = await store.all<{ used: number | null }>(`select max(week) used from usage where season = ${season} and week < ${week}`)
+    const [{ listed }] = await store.all<{ listed: number }>(`select count(distinct team)::int listed from rosters where season = ${season} and week = ${week}`)
+    const carriesFailed = [files.players, files.rosters].some(item => item.state === 'failed' || (item.state === 'missing' && seasonStarted))
+    const carriesSource: Source = {
+      id: 'players', name: 'nflverse player stats and rosters', url: 'https://github.com/nflverse/nflverse-data/releases/tag/stats_player',
+      fetched_at: files.players.fetchedAt,
+      covers: carriesFailed ? 'Could not be loaded'
+        : `${used === null ? 'No games yet this season' : `Games through ${roundLabel(season, Number(used))}`}; ${Number(listed) ? `${round} rosters for ${listed} teams` : `no ${round} rosters yet`}`,
+      state: carriesFailed ? 'failed' : Number(used ?? 0) < latestPlayed || (seasonStarted && !Number(listed)) ? 'stale' : 'ok',
+    }
+
     const file: WeekFile = {
       schema_version: WEEK_FILE_VERSION,
       generated_at: now.toISOString(),
@@ -204,6 +217,7 @@ async function build(work: string): Promise<{ file: WeekFile; report: string[] }
         },
         injurySource,
         chartingSource,
+        carriesSource,
         scheduleSource,
       ],
       games: assembled,

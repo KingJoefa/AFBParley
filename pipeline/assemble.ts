@@ -2,6 +2,7 @@ import type { Side, WeekGame } from '@/engine/contracts'
 import { createGameId, isKickoffTbd } from '@/lib/nfl/game'
 import { getTeamDisplayName, type TeamCode } from '@/lib/nfl/teams'
 import { computeFeatures, computeInjuries } from '@/pipeline/features'
+import { computeLeadBacks } from '@/pipeline/lead-back'
 import type { Store } from '@/pipeline/store'
 
 type Starter = { id: string; name: string } | null
@@ -34,6 +35,8 @@ export async function assembleWeek(store: Store, params: {
   const features = await computeFeatures(store, season, week)
   const { byTeam, reported, quarterbackStatus, likelyReplacement } = await computeInjuries(store, season, week)
 
+  const leadBack = await computeLeadBacks(store, season, week)
+
   return params.games.map(item => {
     const notes = [...item.notes]
     // Both teams in a game file on the same day, so one filing means a silent
@@ -55,6 +58,7 @@ export async function assembleWeek(store: Store, params: {
         quarterback,
         injuries: byTeam.get(team) ?? [],
         injury_report: filed,
+        ...(leadBack && { lead_back: leadBack(team) }),
         rest_days: rest,
       }
     }

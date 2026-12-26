@@ -51,6 +51,15 @@ These are graded on the football they describe: did the offense pass more, hit m
 
 **This was not a blind test.** `research/angle_signals.py` had already looked at top-ten versions of these pairings across the same seasons, which is why they were picked. The clean test is the games from here on. In the playoffs long passes came true only 8 of 20 times: too few to judge, but no support either.
 
+## Next man up (added 2026-12-26)
+
+When the lead back (40% or more of the team's carries) is out, doubtful or on the reserve list, does the next back get a bigger share than he averaged with him in? It must beat how often that happens when the lead back plays, in all three periods, with the 2017-20 interval above it. The results are below.
+
+- **Only first missed games decide it.** One long absence repeats for weeks, so counting every game would overstate the evidence. This was added after a first run looked too good (58 of 58 in 2025-26). That count is real: a separate Python script gives the same 58 of 58, and 27 of 27 first games.
+- **It starts in 2017.** In the 2013-15 roster files, hundreds of players marked as on reserve were playing that week.
+- **Top targets failed and are not in the app.** For a missing top target (25% of targets), the next two receivers beat their usual share in 76.0% of 50 first-game cases in 2021-24 and 61.8% of 34 in 2025-26, but 50.0% of 26 in 2017-20, against 53.2% when he played. The sample is small, so this is "not shown", not "shown false". The cutoff was raised from 20% to 25% before that, because the lens fired in 31% of 2021-24 games.
+- **Not blind.** A rougher version of both had been measured on the same seasons first.
+
 <!-- results:start -->
 ## How often each lens is material
 
@@ -64,8 +73,9 @@ These are graded on the football they describe: did the offense pass more, hit m
 | Play calling | 17.3% | 19.4% | 17.3% | 27.7% |
 | Big plays | 12.2% | 10.8% | 11.4% | 12.3% |
 | Blitz | 18.4% (no data 25.0%) | 24.5% | 0.0% (no data 100.0%) | 9.0% (no data 66.5%) |
+| Next man up | 18.1% (no data 0.1%) | 15.1% | 8.2% (no data 50.1%) | 5.8% (no data 34.8%) |
 
-Highest single season, regular season only: Efficiency 30.1% (2015), Weather 11.9% (2017), Pressure 23.3% (2017), Pace 27.5% (2018), Injuries 35.8% (2016), Play calling 20.7% (2025), Big plays 16.3% (2024), Blitz 25.0% (2024).
+Highest single season, regular season only: Efficiency 30.1% (2015), Weather 11.9% (2017), Pressure 23.3% (2017), Pace 27.5% (2018), Injuries 35.8% (2016), Play calling 20.7% (2025), Big plays 16.3% (2024), Blitz 25.0% (2024), Next man up 25.5% (2021).
 
 ## Rules against results
 
@@ -97,6 +107,19 @@ Graded on what happened on the field, not on the score or the line. Each cell: h
 | Play calling: offense passes more | 73.3% (110 of 150) vs 50.0% | 69.7% (53 of 76) vs 50.0% | 73.6% (203 of 276) vs 50.0% | 68.0% to 78.4% | 64.4% (29 of 45) vs 50.0% | Yes |
 | Big plays: more passes of 20+ yards | 61.8% (63 of 102) vs 49.3% | 63.4% (26 of 41) vs 49.5% | 61.5% (112 of 182) vs 49.7% | 54.3% to 68.3% | 40.0% (8 of 20) vs 49.4% | Yes |
 | Blitz: defense blitzes more | 77.2% (122 of 158) vs 49.9% | 79.3% (73 of 92) vs 48.9% | not charted | 70.1% to 83.1% (2022-24) | 81.3% (13 of 16) vs 50.0% | Yes |
+
+## Next man up
+
+How often the next running back had a bigger share of the carries than he averaged with the lead back in. Usable rosters start in 2017. The verdict uses only the first game a lead back missed, because one long absence repeats for weeks.
+
+| Seasons | Next back beats his usual share | First missed game only | When the lead back plays | Average share |
+| --- | --- | --- | --- | --- |
+| 2021-24 | 88.3% of 162 | 87.5% of 72 | 49.5% of 1108 | 15.5% to 50.1% |
+| 2025-26 | 100.0% of 58 | 100.0% of 27 | 53.2% of 551 | 17.2% to 49.6% |
+| 2017-20 | 87.0% of 131 | 83.9% of 62 | 49.8% of 1064 | 16.1% to 46.0% |
+| Postseason | 77.8% of 9 | 100.0% of 1 | 39.9% of 143 | 19.9% to 36.9% |
+
+95% interval for first missed games in 2017-20: 72.8% to 91.0%. Passes: Yes.
 <!-- results:end -->
 
 ## What comes with an ending

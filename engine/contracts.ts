@@ -11,7 +11,7 @@ const Num = z.number().finite()
 
 // ---------- What a user can pick ----------
 
-export const LENS_IDS = ['efficiency', 'weather', 'pressure', 'pace', 'injuries', 'playcalling', 'bigplays', 'blitz'] as const
+export const LENS_IDS = ['efficiency', 'weather', 'pressure', 'pace', 'injuries', 'playcalling', 'bigplays', 'blitz', 'roles'] as const
 export const LensIdSchema = z.enum(LENS_IDS)
 export type LensId = z.infer<typeof LensIdSchema>
 
@@ -24,6 +24,7 @@ export const LENS_LABELS: Record<LensId, string> = {
   playcalling: 'Play calling',
   bigplays: 'Big plays',
   blitz: 'Blitz',
+  roles: 'Next man up',
 }
 
 // Every outcome can be graded from a final score and the closing line.
@@ -116,12 +117,32 @@ export const InjurySchema = z.object({
 })
 export type Injury = z.infer<typeof InjurySchema>
 
+const Share = z.number().min(0).max(1) // of the team's carries
+export const LeadBackSchema = z.object({
+  player_id: z.string().min(1),
+  player: z.string().min(1),
+  share: Share, // average in the games he played
+  missed: z.number().int().min(0), // team games since he last carried the ball
+  // reserve: on the reserve list, so he cannot play and is not on the game report
+  status: z.enum(['none', 'questionable', 'doubtful', 'out', 'reserve']),
+  updated_at: Iso.optional(), // latest ESPN update on him, when it agrees he is out
+  next: z.object({
+    player_id: z.string().min(1),
+    player: z.string().min(1),
+    usual: Share, // average over the games the lead back played
+    since: Share.nullable(), // average since; null when he has not missed one
+  }).nullable(),
+})
+export type LeadBack = z.infer<typeof LeadBackSchema>
+
 export const SideSchema = z.object({
   features: TeamFeaturesSchema.nullable(),
   quarterback: QuarterbackSchema.nullable(),
   injuries: z.array(InjurySchema),
   // false until the team's report for this week exists; [] then means "none listed"
   injury_report: z.boolean(),
+  // Added 2026-12-26. Absent when player or roster files could not be read; null when nobody leads.
+  lead_back: LeadBackSchema.nullable().optional(),
   rest_days: z.number().int().min(0).nullable(),
 })
 export type Side = z.infer<typeof SideSchema>
