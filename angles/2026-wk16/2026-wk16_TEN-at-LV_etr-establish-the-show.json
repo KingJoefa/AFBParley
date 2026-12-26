@@ -1,0 +1,101 @@
+{
+  "season": 2026,
+  "week": 16,
+  "away": "TEN",
+  "home": "LV",
+  "show": "Establish The Show (Establish The Run)",
+  "published": "2026-12-25",
+  "angles": [
+    {
+      "claim": "The show expects Titans at Raiders to be fast and very high scoring, calling it the DFS game of the week because both offenses face clean matchups against poor defenses.",
+      "type": "opinion",
+      "mechanism": "Both defenses have been bad: Tennessee traded away top defenders before the deadline, and Las Vegas has struggled on defense all season.",
+      "condition": null,
+      "side": "none",
+      "total": "over",
+      "style": "none",
+      "predicted_score": null,
+      "line_at_recording": {
+        "spread": null,
+        "total": 51.5
+      },
+      "stats_cited": [
+        "Game total was about 51.5 the last time the hosts checked",
+        "Titans dealt away Jeffrey Simmons and Amani Hooker before the trade deadline"
+      ],
+      "timestamp": null
+    },
+    {
+      "claim": "One host's final score prediction for the game was 27-23, which they took as a sign of plenty of scoring.",
+      "type": "prediction",
+      "mechanism": "Weak defenses on both sides should let both offenses put up points.",
+      "condition": null,
+      "side": "none",
+      "total": "over",
+      "style": "none",
+      "predicted_score": null,
+      "line_at_recording": {
+        "spread": null,
+        "total": null
+      },
+      "stats_cited": [
+        "Predicted final: 27-23 (the show did not say which team scores which)"
+      ],
+      "timestamp": null
+    },
+    {
+      "claim": "Raiders edge rusher Maxx Crosby is a major question after a shoulder injury, and his status could swing how well the Raiders defense holds up.",
+      "type": "injury",
+      "mechanism": "Crosby is described as a massive needle mover; after he got hurt last week, the Raiders defense fell apart against Denver.",
+      "condition": "Maxx Crosby misses the game or is limited by the shoulder injury",
+      "side": "away",
+      "total": "none",
+      "style": "none",
+      "predicted_score": null,
+      "line_at_recording": {
+        "spread": null,
+        "total": null
+      },
+      "stats_cited": [
+        "Crosby hurt his shoulder last week and did not practice Wednesday or Thursday; no Friday injury report yet"
+      ],
+      "timestamp": null
+    },
+    {
+      "claim": "Without Carnell Tate, and with other receivers also missing, the Titans' passing game looks shakier, and one host said he prefers the Raiders' quarterback straight up partly for that reason.",
+      "type": "injury",
+      "mechanism": "After Tate left last week's game, Tennessee's offense struggled the rest of the way, and the receiver room is thin.",
+      "condition": "Carnell Tate remains out",
+      "side": "home",
+      "total": "none",
+      "style": "none",
+      "predicted_score": null,
+      "line_at_recording": {
+        "spread": null,
+        "total": null
+      },
+      "stats_cited": [
+        "Titans ruled out Carnell Tate; also without Wan'Dale Robinson and another receiver"
+      ],
+      "timestamp": null
+    },
+    {
+      "claim": "The Titans have allowed the most 20-plus-yard pass plays in the league, which suits the Raiders' deep threat Trey Tucker.",
+      "type": "stat",
+      "mechanism": "A defense that gives up many long completions is vulnerable to a receiver who wins downfield.",
+      "condition": null,
+      "side": "home",
+      "total": "none",
+      "style": "none",
+      "predicted_score": null,
+      "line_at_recording": {
+        "spread": null,
+        "total": null
+      },
+      "stats_cited": [
+        "Titans have allowed 57 completions of 20+ yards, the most in the NFL by a wide margin"
+      ],
+      "timestamp": null
+    }
+  ]
+}

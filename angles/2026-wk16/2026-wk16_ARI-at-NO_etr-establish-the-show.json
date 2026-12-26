@@ -1,0 +1,44 @@
+{
+  "season": 2026,
+  "week": 16,
+  "away": "ARI",
+  "home": "NO",
+  "show": "Establish The Show (Establish The Run)",
+  "published": "2026-12-25",
+  "angles": [
+    {
+      "claim": "The show sees a good spot for the Saints' passing offense at home indoors against Arizona.",
+      "type": "opinion",
+      "mechanism": "Arizona is a favorable defensive matchup for New Orleans' passing game.",
+      "condition": null,
+      "side": "home",
+      "total": "none",
+      "style": "none",
+      "predicted_score": null,
+      "line_at_recording": {
+        "spread": null,
+        "total": null
+      },
+      "stats_cited": [],
+      "timestamp": null
+    },
+    {
+      "claim": "The Cardinals' offensive line is badly depleted, and the Saints could have a big day defensively against backup quarterback Carson Beck.",
+      "type": "injury",
+      "mechanism": "A patched-together line facing a strong Saints pass rush leaves Beck under pressure.",
+      "condition": null,
+      "side": "home",
+      "total": "none",
+      "style": "none",
+      "predicted_score": null,
+      "line_at_recording": {
+        "spread": null,
+        "total": null
+      },
+      "stats_cited": [
+        "Cardinals line faces Chase Young, who had a big game last week, and Carl Granderson; Arizona is playing behind what the show called a second-string line"
+      ],
+      "timestamp": null
+    }
+  ]
+}

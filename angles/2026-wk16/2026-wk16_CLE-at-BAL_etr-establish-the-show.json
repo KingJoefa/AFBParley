@@ -1,0 +1,60 @@
+{
+  "season": 2026,
+  "week": 16,
+  "away": "CLE",
+  "home": "BAL",
+  "show": "Establish The Show (Establish The Run)",
+  "published": "2026-12-25",
+  "angles": [
+    {
+      "claim": "The show thinks the Ravens will struggle to score against the Browns and did not like this game.",
+      "type": "opinion",
+      "mechanism": "Cleveland's defense is a tough matchup, and Baltimore is out of playoff contention.",
+      "condition": null,
+      "side": "away",
+      "total": "none",
+      "style": "none",
+      "predicted_score": null,
+      "line_at_recording": {
+        "spread": null,
+        "total": null
+      },
+      "stats_cited": [],
+      "timestamp": null
+    },
+    {
+      "claim": "Baltimore's defense looked likely to be missing several starters, which could change the outlook for the Browns offense.",
+      "type": "injury",
+      "mechanism": "Missing defensive starters would weaken the Ravens' defense.",
+      "condition": "Several Ravens defensive starters sit",
+      "side": "away",
+      "total": "none",
+      "style": "none",
+      "predicted_score": null,
+      "line_at_recording": {
+        "spread": null,
+        "total": null
+      },
+      "stats_cited": [
+        "As of the night before: Mike Green out, Nate Wiggins doubtful, Marlon Humphrey and several other secondary players questionable; Kyle Hamilton's status also noted"
+      ],
+      "timestamp": null
+    },
+    {
+      "claim": "Because Baltimore is out of contention, its coach has talked about getting a backup quarterback into the game, which adds uncertainty to the Ravens offense.",
+      "type": "opinion",
+      "mechanism": "A late quarterback change could reduce Baltimore's offensive production.",
+      "condition": "Baltimore turns to its backup quarterback during the game",
+      "side": "none",
+      "total": "none",
+      "style": "none",
+      "predicted_score": null,
+      "line_at_recording": {
+        "spread": null,
+        "total": null
+      },
+      "stats_cited": [],
+      "timestamp": null
+    }
+  ]
+}

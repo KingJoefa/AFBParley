@@ -1,0 +1,60 @@
+{
+  "season": 2026,
+  "week": 16,
+  "away": "CAR",
+  "home": "PIT",
+  "show": "Establish The Show (Establish The Run)",
+  "published": "2026-12-25",
+  "angles": [
+    {
+      "claim": "The show expects Pittsburgh to come out very run-heavy and lean on its defense, with backup Will Howard starting at quarterback.",
+      "type": "opinion",
+      "mechanism": "Howard is unproven, and the Steelers' passing offense has struggled all season whoever played quarterback.",
+      "condition": null,
+      "side": "home",
+      "total": "none",
+      "style": "run_heavy",
+      "predicted_score": null,
+      "line_at_recording": {
+        "spread": null,
+        "total": null
+      },
+      "stats_cited": [],
+      "timestamp": null
+    },
+    {
+      "claim": "The Steelers offense looks weak with Howard starting, and the show sees a good spot for the Panthers defense.",
+      "type": "opinion",
+      "mechanism": "Pittsburgh's passing game has been poor and its running game has struggled for a long time.",
+      "condition": null,
+      "side": "away",
+      "total": "none",
+      "style": "none",
+      "predicted_score": null,
+      "line_at_recording": {
+        "spread": null,
+        "total": null
+      },
+      "stats_cited": [],
+      "timestamp": null
+    },
+    {
+      "claim": "Although the matchup looks bad for Carolina on paper, one host leans toward the Panthers staying hot offensively, and thinks Pittsburgh could lay down.",
+      "type": "opinion",
+      "mechanism": "Carolina has been the league's best offense over the last five weeks, while the Steelers are starting an unknown backup and players have publicly criticized the coaching.",
+      "condition": null,
+      "side": "away",
+      "total": "none",
+      "style": "none",
+      "predicted_score": null,
+      "line_at_recording": {
+        "spread": null,
+        "total": null
+      },
+      "stats_cited": [
+        "Steelers placed defensive lineman Keanu Benton on injured reserve, which helps Carolina's matchup a little"
+      ],
+      "timestamp": null
+    }
+  ]
+}

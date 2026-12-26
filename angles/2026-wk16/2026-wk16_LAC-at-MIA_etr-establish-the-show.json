@@ -1,0 +1,62 @@
+{
+  "season": 2026,
+  "week": 16,
+  "away": "LAC",
+  "home": "MIA",
+  "show": "Establish The Show (Establish The Run)",
+  "published": "2026-12-25",
+  "angles": [
+    {
+      "claim": "The show is wary of Chargers at Dolphins because both teams look highly incentivized to lose, since the winner would be favored for the No. 1 draft pick, so strange outcomes are possible.",
+      "type": "opinion",
+      "mechanism": "Late-season draft positioning can lead to unusual decisions and effort levels.",
+      "condition": null,
+      "side": "none",
+      "total": "none",
+      "style": "none",
+      "predicted_score": null,
+      "line_at_recording": {
+        "spread": null,
+        "total": null
+      },
+      "stats_cited": [],
+      "timestamp": null
+    },
+    {
+      "claim": "The game is expected to be slow and ugly, a slog.",
+      "type": "opinion",
+      "mechanism": "Miami plays slowly and its defense keeps everything in front, which limits the number of plays.",
+      "condition": null,
+      "side": "none",
+      "total": "under",
+      "style": "none",
+      "predicted_score": null,
+      "line_at_recording": {
+        "spread": null,
+        "total": null
+      },
+      "stats_cited": [
+        "Playing quarterbacks and receivers against Miami has rarely paid off this year because of the slow pace"
+      ],
+      "timestamp": null
+    },
+    {
+      "claim": "The Chargers are expected to lean toward the pass, and one host thinks they can run efficiently against Miami.",
+      "type": "opinion",
+      "mechanism": "Los Angeles has thrown more than expected in recent games, and running backs have done better against Miami than quarterbacks and receivers.",
+      "condition": null,
+      "side": "away",
+      "total": "none",
+      "style": "none",
+      "predicted_score": null,
+      "line_at_recording": {
+        "spread": null,
+        "total": null
+      },
+      "stats_cited": [
+        "The Chargers' only two games with positive pass rate over expectation are their last two, both strongly positive"
+      ],
+      "timestamp": null
+    }
+  ]
+}
