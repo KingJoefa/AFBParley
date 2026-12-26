@@ -66,6 +66,8 @@ Update this section at every step.
 
 **Scripts are on (2026-12-24):** the key is in Vercel and real scripts are written in production. At first 3 of 9 requests were withheld; in the two with a recorded reason, the last draft failed only on a "what would break this script" line. The app now drops such a line and keeps the story, and the next 8 of 8 came through. The owner agent read them: values match the findings and each fits its game, but some sentences are clumsy or reason loosely, which the code check cannot catch.
 
+**Quiet findings are one line (built 2026-12-26, not merged):** a finding that does not stand out shows its headline and opens for the detail and numbers. Its caveats and script checkbox stay in view. When nothing stands out, the page says so.
+
 **Two gaps closed (2026-12-24):** backs who share the work (30-50% of snaps) are named when out or doubtful, without counting toward the Injuries threshold. When the listed quarterback is out or doubtful, the page names the last other quarterback to play in the past four weeks as unconfirmed. In 2025 and 2026 through Week 15 that guess was right 14 of 17 times and gave no name 4 times. The writer is never told the name.
 
 **Starters set by hand (2026-12-24):** `pipeline/starters.ts` corrects a starter when nflverse is behind, for one team in one week. The page says it was set by hand. First use: Tanner McKee for the Eagles in Week 16, confirmed by the project owner.

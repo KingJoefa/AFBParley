@@ -38,16 +38,40 @@ function TeamHeading({ team, side }: { team: TeamCode; side: Side }) {
   )
 }
 
+function Numbers({ facts }: { facts: Fact[] }) {
+  return (
+    <dl className="mt-1 divide-y divide-rule border-y border-rule">
+      {facts.map(fact => (
+        <div key={fact.id} className="flex justify-between gap-4 py-1.5">
+          <dt className="text-soft">{fact.label}</dt>
+          <dd className="text-right font-medium tabular-nums">
+            {fact.text}{fact.value && <span className="font-normal text-soft">, {fact.value}</span>}
+          </dd>
+        </div>
+      ))}
+    </dl>
+  )
+}
+
+function UseInScript({ label, used, onToggle }: { label: string; used: boolean; onToggle: () => void }) {
+  return (
+    <label className="flex min-h-[2.75rem] cursor-pointer items-center gap-2 self-start text-sm">
+      <input type="checkbox" className="check" checked={used} onChange={onToggle} />
+      Use in script<span className="sr-only">: {label}</span>
+    </label>
+  )
+}
+
 // onToggle is missing while written scripts are switched off.
-function FindingRow({ finding, used, onToggle }: { finding: Finding; used: boolean; onToggle?: () => void }) {
+type RowProps = { finding: Finding; used: boolean; onToggle?: () => void }
+
+function StandoutRow({ finding, used, onToggle }: RowProps) {
   const label = LENS_LABELS[finding.lens_id]
   return (
     <li className="grid gap-x-5 gap-y-2 px-4 py-4 sm:grid-cols-[7rem_minmax(0,1fr)_auto] sm:px-5">
       <h4 className="font-display text-lg font-semibold leading-tight">{label}</h4>
       <div className="min-w-0">
-        <p className="font-medium">
-          {finding.state === 'material' ? <mark>{finding.headline}</mark> : finding.headline}
-        </p>
+        <p className="font-medium"><mark>{finding.headline}</mark></p>
         <p className="mt-1 max-w-prose text-[0.95rem] text-soft">{finding.detail}</p>
         {finding.caveats.map(caveat => (
           <p key={caveat} className="mt-1 max-w-prose text-[0.95rem]">{caveat}</p>
@@ -58,25 +82,35 @@ function FindingRow({ finding, used, onToggle }: { finding: Finding; used: boole
         {finding.facts.length > 0 && (
           <details className="mt-2 text-sm">
             <summary className="cursor-pointer py-1 text-soft underline underline-offset-2 hover:text-ink">The numbers</summary>
-            <dl className="mt-1 divide-y divide-rule border-y border-rule">
-              {finding.facts.map(fact => (
-                <div key={fact.id} className="flex justify-between gap-4 py-1.5">
-                  <dt className="text-soft">{fact.label}</dt>
-                  <dd className="text-right font-medium tabular-nums">
-                    {fact.text}{fact.value && <span className="font-normal text-soft">, {fact.value}</span>}
-                  </dd>
-                </div>
-              ))}
-            </dl>
+            <Numbers facts={finding.facts} />
           </details>
         )}
       </div>
-      {onToggle && (
-        <label className="flex min-h-[2.75rem] cursor-pointer items-center gap-2 self-start text-sm">
-          <input type="checkbox" className="check" checked={used} onChange={onToggle} />
-          Use in script<span className="sr-only">: {label}</span>
-        </label>
-      )}
+      {onToggle && <UseInScript label={label} used={used} onToggle={onToggle} />}
+    </li>
+  )
+}
+
+// One line until opened. A caveat stays in view, because the line above it may be an estimate.
+function QuietRow({ finding, used, onToggle }: RowProps) {
+  const label = LENS_LABELS[finding.lens_id]
+  return (
+    <li className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 px-4 py-1 sm:px-5">
+      <div className="min-w-0">
+        <details>
+          <summary className="min-h-[2.75rem] cursor-pointer py-2.5 text-[0.95rem] text-soft hover:text-ink">
+            <h4 className="inline font-semibold text-ink">{label}</h4> {finding.headline}
+          </summary>
+          <div className="pb-3 text-sm">
+            <p className="mb-2 max-w-prose text-[0.95rem] text-soft">{finding.detail}</p>
+            {finding.facts.length > 0 && <Numbers facts={finding.facts} />}
+          </div>
+        </details>
+        {finding.caveats.map(caveat => (
+          <p key={caveat} className="mb-2 max-w-prose text-sm">{caveat}</p>
+        ))}
+      </div>
+      {onToggle && <UseInScript label={label} used={used} onToggle={onToggle} />}
     </li>
   )
 }
@@ -215,7 +249,8 @@ export default function GameSheet({ item, scripts, saved, onChange }: {
 
   const choices = OUTCOME_IDS.filter(id => line || !['spread', 'total'].includes(OUTCOME_GROUP[id]))
 
-  const shownFindings = findings?.filter(finding => finding.state !== 'no_data') ?? []
+  const material = findings?.filter(finding => finding.state === 'material') ?? []
+  const quiet = findings?.filter(finding => finding.state === 'quiet') ?? []
   const missing = findings?.filter(finding => finding.state === 'no_data') ?? []
   // The Injuries line below says this too, and says when to expect them.
   const notes = [...quarterbackNotes(item), ...item.notes.filter(note => !note.includes('filed injury statuses'))]
@@ -257,7 +292,7 @@ export default function GameSheet({ item, scripts, saved, onChange }: {
 
       <section className="mt-7" aria-labelledby="findings">
         <h3 id="findings" className="font-display text-2xl font-bold">What stands out</h3>
-        <p className="mb-3 mt-1 text-sm text-soft">Highlighted findings are unusual for this season. The rest is context.</p>
+        <p className="mb-3 mt-1 text-sm text-soft">Highlighted findings are unusual for this season. Open any other line for the detail.</p>
         {failed ? (
           <div role="alert" className="bg-white px-4 py-5">
             <p>The findings for this game did not load.</p>
@@ -265,14 +300,18 @@ export default function GameSheet({ item, scripts, saved, onChange }: {
           </div>
         ) : findings ? (
           <ul className="divide-y divide-rule bg-white">
-            {shownFindings.map(finding => (
-              <FindingRow
-                key={finding.lens_id}
-                finding={finding}
-                used={lenses.includes(finding.lens_id)}
-                onToggle={scripts ? () => toggleLens(finding.lens_id) : undefined}
-              />
-            ))}
+            {!material.length && <li className="px-4 py-4 font-medium sm:px-5">Nothing we checked stands out in this game.</li>}
+            {[...material, ...quiet].map(finding => {
+              const Row = finding.state === 'material' ? StandoutRow : QuietRow
+              return (
+                <Row
+                  key={finding.lens_id}
+                  finding={finding}
+                  used={lenses.includes(finding.lens_id)}
+                  onToggle={scripts ? () => toggleLens(finding.lens_id) : undefined}
+                />
+              )
+            })}
             {missing.length > 0 && (
               <li className="space-y-1 px-4 py-4 text-[0.95rem] text-soft sm:px-5">
                 {missing.map(finding => (
