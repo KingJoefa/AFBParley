@@ -2,7 +2,7 @@
 
 What stands out in every NFL matchup this week, and a story of how the game could go. A free, non-commercial project for friends and family: https://afb-parley.vercel.app
 
-Pick a game, see the findings, choose how it ends to see what usually came with that ending in past games, and get a short script built only from the findings.
+Pick a game, see the findings, choose how it ends to see what usually came with that ending in past games, check whether your own ideas fit together, and get a short script built only from the findings.
 
 ## How it works
 

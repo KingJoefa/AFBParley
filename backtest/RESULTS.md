@@ -142,6 +142,37 @@ Built by `npx tsx backtest/ripples.ts`, which also writes `engine/ripples.json` 
 
 Players count only if they took part and had at least four earlier games. A row stands out on the page at 10 points from usual, and an ending is hidden under 100 games. Both were fixed before looking at which rows they mark. The page uses both periods together.
 
+## Which ideas fit together
+
+The fit check compares two things in the same game: a player beating his own season average, with an ending, a teammate or an opponent. A pair counts as linked when the first moves the second by at least 10 points and both periods (2015-24 and 2025-26) point the same way. The 10 points were already the limit for the endings table. This is not a blind test: the endings half repeats counts already seen there, and `docs/ANGLE_ENGINE.md` had listed several of the player pairs. There is no untouched period, because all seasons since 2015 are in the counts.
+
+`same` means teammates and `opponent` means the other team. No link between opponents reaches the limit, so pairing both quarterbacks for a shootout has little behind it.
+
+<!-- fit:start -->
+18 of 105 pairs are linked:
+
+| Pair | With the first | Usually | Cases |
+| --- | --- | --- | --- |
+| same.rb_carries.rb_yards | 76% | 48% | 2356 |
+| same.qb_attempts.qb_yards | 73% | 49% | 1977 |
+| same.qb_yards.wr1_yards | 55% | 41% | 1975 |
+| win.rb_carries | 64% | 52% | 2287 |
+| cover.rb_carries | 64% | 52% | 2225 |
+| over.qb_yards | 61% | 49% | 1962 |
+| same.qb_yards.wr2_yards | 57% | 45% | 1926 |
+| win.rb_yards | 59% | 48% | 2287 |
+| cover.rb_yards | 59% | 48% | 2225 |
+| loss.qb_attempts | 60% | 50% | 1891 |
+| win.qb_attempts | 40% | 50% | 2092 |
+| cover.qb_attempts | 40% | 50% | 1967 |
+| miss.rb_yards | 38% | 48% | 2210 |
+| blowout.qb_attempts | 40% | 50% | 1368 |
+| loss.rb_yards | 37% | 48% | 2254 |
+| under.qb_yards | 38% | 49% | 1994 |
+| miss.rb_carries | 40% | 52% | 2210 |
+| loss.rb_carries | 39% | 52% | 2254 |
+<!-- fit:end -->
+
 ## Thresholds and how they were set
 
 | Setting | Value | How |

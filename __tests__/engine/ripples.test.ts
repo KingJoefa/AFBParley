@@ -85,7 +85,7 @@ describe('ripples', () => {
   it('stays out of the findings and the writer', () => {
     const files = ['engine/story.ts', 'engine/verify.ts', 'lib/server/model.ts', 'app/api/script/route.ts', 'app/api/game/route.ts',
       ...readdirSync(path.resolve('engine/lenses')).map(name => `engine/lenses/${name}`)]
-    for (const file of files) expect(readFileSync(path.resolve(file), 'utf8')).not.toMatch(/ripples/i)
+    for (const file of files) expect(readFileSync(path.resolve(file), 'utf8')).not.toMatch(/ripples|engine\/fit/i)
   })
 })
 

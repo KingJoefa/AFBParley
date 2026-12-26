@@ -175,7 +175,7 @@ Each step ships alone. Regular season ends January 10; the Wild Card round follo
 | **1. Ripples** | Ending to player shapes, on the existing picker | Table rebuilt in `backtest/`; every row shows its count; cells under 100 games are hidden | **Built**, Week 16 |
 | **2. Matchup angles** | Play calling, big plays, blitz | Each passes the four gates; blitz never claims a quarterback is bad against it | **Built**, Week 16. Long runs failed the longer test and were dropped |
 | **3. Next man up** | Who gets the carries when the lead back sits | Uses dated injury news; says "usually", with the count | **Built**, Week 16, for running backs. The version for targets failed the test |
-| **4. Fit check** | Pairs: together, unrelated, fights | Reader-chosen only; the "not an edge" line is on screen | Conference round |
+| **4. Fit check** | Pairs: together, unrelated, fights | Reader-chosen only; the "not an edge" line is on screen | **Built**, Week 16 |
 | **5. Season review** | Every angle shown in 2026, graded | Published hit or miss for each lens; weak ones removed | Offseason |
 
 **Start with step 1.** It needs no new feed, uses a choice the reader already makes, and none of the Week 16 previews we collected offers it.
