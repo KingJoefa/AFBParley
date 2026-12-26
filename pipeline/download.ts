@@ -21,7 +21,9 @@ type FileSpec = { name: string; url: string; columns: string[]; minRows: number 
 const PBP_COLUMNS = [
   'season', 'week', 'game_id', 'play_id', 'posteam', 'defteam', 'epa', 'success', 'pass', 'rush', 'wp', 'qb_epa',
   'pass_oe', 'id', 'qb_dropback', 'sack', 'qb_hit', 'drive', 'qtr', 'game_seconds_remaining',
+  'complete_pass', 'yards_gained',
 ]
+export const CHARTING_COLUMNS = ['nflverse_game_id', 'nflverse_play_id', 'week', 'n_blitzers']
 const INJURY_COLUMNS = [
   'season', 'week', 'team', 'gsis_id', 'full_name', 'position', 'report_status',
   'report_primary_injury', 'practice_primary_injury',
@@ -42,6 +44,14 @@ const injuries = (season: number): FileSpec => ({
 const snaps = (season: number): FileSpec => ({
   name: `snaps_${season}.csv`, url: `${RELEASES}/snap_counts/snap_counts_${season}.csv`, columns: SNAP_COLUMNS, minRows: 1,
 })
+const charting = (season: number): FileSpec => ({
+  name: `ftn_${season}.parquet`, url: `${RELEASES}/ftn_charting/ftn_charting_${season}.parquet`, columns: CHARTING_COLUMNS, minRows: 1,
+})
+
+// Stands in when FTN has nothing for us, so every other finding still gets built.
+export const writeEmptyCharting = (file: string) => duck(`copy (
+  select ''::varchar as nflverse_game_id, 0 as nflverse_play_id, 0 as week, 0 as n_blitzers limit 0
+) to ${quote(file)} (format parquet)`)
 const GAMES: FileSpec = { name: 'games.csv', url: GAMES_URL, columns: GAME_COLUMNS, minRows: 5000 }
 
 const message = (error: unknown): string => {
@@ -134,7 +144,7 @@ export async function downloadGames(dir: string, cache?: string): Promise<FileRe
   return result
 }
 
-export type SeasonFiles = { pbp: FileResult; injuries: FileResult; snaps: FileResult }
+export type SeasonFiles = { pbp: FileResult; injuries: FileResult; snaps: FileResult; charting: FileResult }
 
 // Fetches this season and the one before. openStore needs every file to exist,
 // so one that is allowed to be absent is replaced by an empty file with the
@@ -147,8 +157,8 @@ export async function downloadSeason(params: {
 }): Promise<SeasonFiles> {
   const { dir, season, gamesPlayed, cache } = params
   const specs = [season, season - 1].flatMap(year => [pbp(year), injuries(year), snaps(year)])
-  const [currentPbp, currentInjuries, currentSnaps, priorPbp, priorInjuries, priorSnaps] =
-    await Promise.all(specs.map(spec => get(spec, dir, cache)))
+  const [currentPbp, currentInjuries, currentSnaps, priorPbp, priorInjuries, priorSnaps, currentCharting] =
+    await Promise.all([...specs, charting(season)].map(spec => get(spec, dir, cache)))
 
   if (priorPbp.state !== 'ok') {
     throw new Error(`Cannot build a week without last season's play-by-play: ${priorPbp.error}`)
@@ -161,6 +171,10 @@ export async function downloadSeason(params: {
     await duck(`copy (select * from read_parquet(${quote(path.join(dir, priorPbp.name))}) limit 0)
       to ${quote(path.join(dir, currentPbp.name))} (format parquet)`)
   }
+  if (currentCharting.state !== 'ok') {
+    console.warn(`Continuing without ${currentCharting.name}: ${currentCharting.error}`)
+    await writeEmptyCharting(path.join(dir, currentCharting.name))
+  }
   const optional: [FileResult, string[]][] = [
     [currentInjuries, INJURY_COLUMNS], [priorInjuries, INJURY_COLUMNS],
     [currentSnaps, SNAP_COLUMNS], [priorSnaps, SNAP_COLUMNS],
@@ -172,5 +186,5 @@ export async function downloadSeason(params: {
     const row = columns.map(column => (column === 'season' || column === 'week' ? '0' : ''))
     await writeFile(path.join(dir, file.name), `${columns.join(',')}\n${row.join(',')}\n`)
   }
-  return { pbp: currentPbp, injuries: currentInjuries, snaps: currentSnaps }
+  return { pbp: currentPbp, injuries: currentInjuries, snaps: currentSnaps, charting: currentCharting }
 }

@@ -173,7 +173,7 @@ Each step ships alone. Regular season ends January 10; the Wild Card round follo
 | Step | Ships | Done when | Target |
 | --- | --- | --- | --- |
 | **1. Ripples** | Ending to player shapes, on the existing picker | Table rebuilt in `backtest/`; every row shows its count; cells under 100 games are hidden | **Built**, Week 16 |
-| **2. Matchup angles** | Play calling, big plays, blitz | Each passes the four gates; blitz never claims a quarterback is bad against it | Wild Card |
+| **2. Matchup angles** | Play calling, big plays, blitz | Each passes the four gates; blitz never claims a quarterback is bad against it | **Built**, Week 16. Long runs failed the longer test and were dropped |
 | **3. Next man up** | Who absorbs targets when the leader sits | Uses dated injury news; says "usually", with the count | Divisional |
 | **4. Fit check** | Pairs: together, unrelated, fights | Reader-chosen only; the "not an edge" line is on screen | Conference round |
 | **5. Season review** | Every angle shown in 2026, graded | Published hit or miss for each lens; weak ones removed | Offseason |
@@ -182,7 +182,9 @@ Each step ships alone. Regular season ends January 10; the Wild Card round follo
 
 **Step 3 has a modest effect.** When a team's target leader (25% of targets on average) is absent, the next receiver gains 3.7 points, the second 3.0, the tight end 2.8 and the back nothing. The honest angle is "spreads out", not "the WR2 inherits it all".
 
-**Step 2 changes the pressure lens's grading, not its rule.** It failed as a bet, but the quarterback does get hit more (71% against 49%). Its card can say so.
+**Step 2 changes the pressure lens's grading, not its rule.** It failed as a bet, but the quarterback does get hit more (71% against 49%). Its card now says so.
+
+**Step 2 as built** uses tighter cutoffs than the top ten where needed to stay rare: eight for long passes, four for blitzing. Track records come from `backtest/run.ts`, not from the table in section 3.
 
 ## Limits of these numbers
 

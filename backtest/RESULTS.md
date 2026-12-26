@@ -2,7 +2,9 @@
 
 **One of 11 rules passed.** When Efficiency is material, the game ends 14 or more points apart 43.5% of the time in 2013-20, against 35.8% of all games. It is still less likely than not, and games with a similar spread do almost the same (41.5%), so the lens is describing a mismatch the line already shows. It was therefore held to the same bar as the winner rule, beating the market, and **the app suggests no outcomes at all**.
 
-**No lens beats the spread, the total, or the market favorite.** Efficiency's team wins as often as the favorite does in the same games, because it is the same team in 642 of 657 games (98%). All five lenses ship as description only.
+**No lens beats the spread, the total, or the market favorite.** Efficiency's team wins as often as the favorite does in the same games, because it is the same team in 642 of 657 games (98%). Every lens ships as description only.
+
+**Four matchup findings do come true on the field** more often than chance: pressure, play calling, long passes and blitz. Long runs did not and were dropped. That says what tends to happen in the game, not who wins or covers.
 
 Run it: `npx tsx backtest/run.ts`. It rewrites only the section between the markers.
 
@@ -34,18 +36,36 @@ For blowout and one-score rules we also show the rate in games with a similar sp
 
 **Not a blind test everywhere:** the architecture handoff had already seen that an older efficiency rule led to more blowouts in 2021-26, and that windy games in 2021-24 stayed under. A reviewer had also looked at wind in 2011-20 (124 of 228 under), so the wind rule was not blind in any split. For the rest, only 2013-20 is untouched.
 
+## Matchup findings (added 2026-12-26)
+
+These are graded on the football they describe: did the offense pass more, hit more long passes, get its quarterback hit more, or did the defense blitz more, than the middle team-game that season? The same pass rule applies, with the interval taken on 2013-20. Blitzes are charted only from 2022, so that one is judged on 2022-24 and checked on 2025-26.
+
+| Finding | Cutoff | How it was set |
+| --- | --- | --- |
+| Pressure | Unchanged: worst ten protecting against best ten rushing | Before this test |
+| Play calling | Top ten in passing more than the situation calls for, against the ten defenses teams pass on most | Fires in 17% of 2021-24 games |
+| Big plays | Best eight at 20+ yard passes against the worst eight at preventing them | Set at eight so that long passes and long runs together stayed under 30% of games |
+| Blitz | Four heaviest blitzing defenses | 25% of the 2022-24 games with counts; top five was 30% |
+
+**Long runs failed and are not in the app.** Runs of 15+ yards, best eight against worst eight: 61.9% (65 of 105) in 2021-24 and 62.8% (27 of 43) in 2025-26, but 52.4% (100 of 191) in 2013-20 against 48.5% for all teams, with an interval of 45.3% to 59.3%. The long-pass cutoff was not chosen again after runs were removed.
+
+**This was not a blind test.** `research/angle_signals.py` had already looked at top-ten versions of these pairings across the same seasons, which is why they were picked. The clean test is the games from here on. In the playoffs long passes came true only 8 of 20 times: too few to judge, but no support either.
+
 <!-- results:start -->
 ## How often each lens is material
 
-| Lens | 2021-24 (831) | 2025-26 (368) | 2013-20 (1546) | Postseason (155) |
+| Lens | 2021-24 (831) | 2025-26 (372) | 2013-20 (1546) | Postseason (155) |
 | --- | --- | --- | --- | --- |
-| Efficiency | 25.0% | 25.8% | 22.9% | 9.0% |
-| Weather | 7.7% (no data 21.1%) | 6.0% (no data 44.6%) | 10.3% (no data 14.0%) | 18.1% (no data 14.2%) |
-| Pressure | 18.2% | 16.8% | 18.4% | 14.2% |
-| Pace | 20.5% | 20.1% | 23.1% | 24.5% |
-| Injuries | 24.2% (no data 0.2%) | 30.2% | 23.4% | 3.2% (no data 7.7%) |
+| Efficiency | 25.0% | 25.5% | 22.9% | 9.0% |
+| Weather | 7.7% (no data 21.1%) | 5.9% (no data 45.2%) | 10.3% (no data 14.0%) | 18.1% (no data 14.2%) |
+| Pressure | 18.2% | 16.7% | 18.4% | 14.2% |
+| Pace | 20.5% | 19.9% | 23.1% | 24.5% |
+| Injuries | 24.2% (no data 0.2%) | 30.4% | 23.4% | 3.2% (no data 7.7%) |
+| Play calling | 17.3% | 19.4% | 17.3% | 27.7% |
+| Big plays | 12.2% | 10.8% | 11.4% | 12.3% |
+| Blitz | 18.4% (no data 25.0%) | 24.5% | 0.0% (no data 100.0%) | 9.0% (no data 66.5%) |
 
-Highest single season, regular season only: Efficiency 30.1% (2015), Weather 11.9% (2017), Pressure 23.3% (2017), Pace 27.5% (2018), Injuries 35.8% (2016).
+Highest single season, regular season only: Efficiency 30.1% (2015), Weather 11.9% (2017), Pressure 23.3% (2017), Pace 27.5% (2018), Injuries 35.8% (2016), Play calling 20.7% (2025), Big plays 16.3% (2024), Blitz 25.0% (2024).
 
 ## Rules against results
 
@@ -55,7 +75,7 @@ Each cell: hit rate, (hits of games), then the baseline. The interval is 95% on 
 | --- | --- | --- | --- | --- | --- | --- |
 | efficiency_winner | 69.1% (143 of 207) vs 69.6% | 77.9% (74 of 95) vs 77.9% | 77.1% (272 of 353) vs 76.5% | 72.4% to 81.1% | 78.6% (11 of 14) vs 78.6% | No |
 | efficiency_cover | 44.1% (89 of 202) vs 50.0% | 51.1% (48 of 94) vs 50.0% | 50.0% (173 of 346) vs 50.0% | 44.8% to 55.2% | 35.7% (5 of 14) vs 50.0% | No |
-| efficiency_blowout | 41.3% (86 of 208) vs 34.2% | 44.2% (42 of 95) vs 36.1% | 43.5% (154 of 354) vs 35.8% | 38.4% to 48.7% | 50.0% (7 of 14) vs 34.8% | Yes |
+| efficiency_blowout | 41.3% (86 of 208) vs 34.2% | 44.2% (42 of 95) vs 35.8% | 43.5% (154 of 354) vs 35.8% | 38.4% to 48.7% | 50.0% (7 of 14) vs 34.8% | Yes |
 | pace_over | 51.2% (44 of 86) vs 50.0% | 62.5% (25 of 40) vs 50.0% | 51.2% (88 of 172) vs 50.0% | 43.7% to 58.5% | 46.2% (12 of 26) vs 50.0% | No |
 | pace_under | 45.8% (38 of 83) vs 50.0% | 52.9% (18 of 34) vs 50.0% | 50.8% (92 of 181) vs 50.0% | 43.6% to 58.0% | 70.0% (7 of 10) vs 50.0% | No |
 | weather_wind | 69.1% (38 of 55) vs 50.0% | 55.6% (10 of 18) vs 50.0% | 53.2% (75 of 141) vs 50.0% | 45.0% to 61.2% | 73.3% (11 of 15) vs 50.0% | No |
@@ -65,7 +85,18 @@ Each cell: hit rate, (hits of games), then the baseline. The interval is 95% on 
 | injuries_cover | 57.4% (70 of 122) vs 50.0% | 47.7% (31 of 65) vs 50.0% | 52.3% (101 of 193) vs 50.0% | 45.3% to 59.3% | 50.0% (1 of 2) vs 50.0% | No |
 | injuries_under | 65.2% (30 of 46) vs 50.0% | 60.6% (20 of 33) vs 50.0% | 48.9% (45 of 92) vs 50.0% | 38.9% to 59.0% | 66.7% (2 of 3) vs 50.0% | No |
 
-efficiency_blowout, against games with a spread within a point: 2021-24 41.3% vs 42.2%, 2025-26 44.2% vs 42.7%, 2013-20 43.5% vs 41.5%.
+efficiency_blowout, against games with a spread within a point: 2021-24 41.3% vs 42.2%, 2025-26 44.2% vs 42.5%, 2013-20 43.5% vs 41.5%.
+
+## Do matchup findings come true
+
+Graded on what happened on the field, not on the score or the line. Each cell: how often the offense (or the defense, for blitz) was above the middle team-game of its season, then how often any team was. The interval is on 2013-20.
+
+| Finding | 2021-24 | 2025-26 | 2013-20 | 95% interval | Postseason | Passes |
+| --- | --- | --- | --- | --- | --- | --- |
+| Pressure: quarterback hit or sacked more | 69.6% (112 of 161) vs 49.3% | 71.2% (47 of 66) vs 48.6% | 71.9% (223 of 310) vs 49.5% | 66.7% to 76.6% | 76.0% (19 of 25) vs 49.7% | Yes |
+| Play calling: offense passes more | 73.3% (110 of 150) vs 50.0% | 69.7% (53 of 76) vs 50.0% | 73.6% (203 of 276) vs 50.0% | 68.0% to 78.4% | 64.4% (29 of 45) vs 50.0% | Yes |
+| Big plays: more passes of 20+ yards | 61.8% (63 of 102) vs 49.3% | 63.4% (26 of 41) vs 49.5% | 61.5% (112 of 182) vs 49.7% | 54.3% to 68.3% | 40.0% (8 of 20) vs 49.4% | Yes |
+| Blitz: defense blitzes more | 77.2% (122 of 158) vs 49.9% | 79.3% (73 of 92) vs 48.9% | not charted | 70.1% to 83.1% (2022-24) | 81.3% (13 of 16) vs 50.0% | Yes |
 <!-- results:end -->
 
 ## What comes with an ending

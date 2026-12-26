@@ -11,7 +11,7 @@ const Num = z.number().finite()
 
 // ---------- What a user can pick ----------
 
-export const LENS_IDS = ['efficiency', 'weather', 'pressure', 'pace', 'injuries'] as const
+export const LENS_IDS = ['efficiency', 'weather', 'pressure', 'pace', 'injuries', 'playcalling', 'bigplays', 'blitz'] as const
 export const LensIdSchema = z.enum(LENS_IDS)
 export type LensId = z.infer<typeof LensIdSchema>
 
@@ -21,6 +21,9 @@ export const LENS_LABELS: Record<LensId, string> = {
   pressure: 'Pressure',
   pace: 'Pace',
   injuries: 'Injuries',
+  playcalling: 'Play calling',
+  bigplays: 'Big plays',
+  blitz: 'Blitz',
 }
 
 // Every outcome can be graded from a final score and the closing line.
@@ -75,6 +78,14 @@ export const TeamFeaturesSchema = z.object({
   neutral_seconds_per_play: M,
   pass_rate_over_expected: M,
   plays_per_game: M, // both teams combined
+  // Added 2026-12-26. Optional, so a file published before then still loads.
+  // Pass rate over expected by this team's opponents. Higher z = opponents throw more.
+  def_pass_lean: M.optional(),
+  // Share of dropbacks with a completion of 20+ yards
+  off_big_pass: M.optional(),
+  def_big_pass: M.optional(), // allowed; z and rank flipped, like def_epa
+  // Share of charted dropbacks with a blitz (FTN, 2022 on). Higher z = blitzes more.
+  def_blitz: M.optional(),
 })
 export type TeamFeatures = z.infer<typeof TeamFeaturesSchema>
 
@@ -194,6 +205,8 @@ export const FindingSchema = z.object({
   detail: z.string().min(1),
   facts: z.array(FactSchema), // empty when state is no_data
   caveats: z.array(z.string()), // e.g. an untested quarterback
+  // How often this kind of finding came true in past games. For the screen; the writer never sees it.
+  track_record: z.string().min(1).optional(),
 })
 export type Finding = z.infer<typeof FindingSchema>
 

@@ -174,6 +174,18 @@ async function build(work: string): Promise<{ file: WeekFile; report: string[] }
       state: !reportsOk || !snapsOk ? 'failed' : latest !== null && Number(latest) < week - 1 ? 'stale' : 'ok',
     }
 
+    // Blitz counts are extra: without them the blitz finding is missing and nothing else is.
+    const [{ charted }] = await store.all<{ charted: number | null }>(
+      `select max(week) charted from plays where season = ${season} and blitz is not null`)
+    const chartingOk = files.charting.state === 'ok' || (files.charting.state === 'missing' && !seasonStarted)
+    const latestPlayed = Math.max(0, ...planned.filter(game => game.week < week && game.status === 'final').map(game => game.week))
+    const chartingSource: Source = {
+      id: 'ftn', name: 'FTN Data blitz counts, via nflverse', url: 'https://github.com/nflverse/nflverse-data/releases/tag/ftn_charting',
+      fetched_at: files.charting.fetchedAt,
+      covers: !chartingOk ? 'Could not be loaded' : charted === null ? 'No games charted yet this season' : `Games through ${roundLabel(season, Number(charted))}`,
+      state: !chartingOk ? 'failed' : Number(charted ?? 0) < latestPlayed ? 'stale' : 'ok',
+    }
+
     const file: WeekFile = {
       schema_version: WEEK_FILE_VERSION,
       generated_at: now.toISOString(),
@@ -191,6 +203,7 @@ async function build(work: string): Promise<{ file: WeekFile; report: string[] }
           state: unscored ? 'stale' : 'ok',
         },
         injurySource,
+        chartingSource,
         scheduleSource,
       ],
       games: assembled,

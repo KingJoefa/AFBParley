@@ -1,7 +1,7 @@
 import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
-import { checkFile } from '@/pipeline/download'
+import { CHARTING_COLUMNS, checkFile, writeEmptyCharting } from '@/pipeline/download'
 
 describe('download checks', () => {
   let dir: string
@@ -17,5 +17,10 @@ describe('download checks', () => {
     await expect(check('columns.csv', 'season,x\n1,2\n')).rejects.toThrow('missing columns: week')
     await expect(check('rows.csv', 'season,week\n')).rejects.toThrow('only 0 rows')
     await expect(check('page.parquet', '<html>')).rejects.toThrow('not a parquet file')
+  })
+  it('writes a readable stand-in when there are no blitz counts', async () => {
+    const file = path.join(dir, 'ftn_2026.parquet')
+    await writeEmptyCharting(file)
+    await expect(checkFile(file, CHARTING_COLUMNS, 0)).resolves.toBeUndefined()
   })
 })

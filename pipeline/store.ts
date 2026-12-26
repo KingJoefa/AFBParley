@@ -2,7 +2,7 @@ import path from 'node:path'
 import { DuckDBInstance, type DuckDBConnection } from '@duckdb/node-api'
 
 // Files downloaded from nflverse, by season: pbp_YYYY.parquet, inj_YYYY.csv,
-// snaps_YYYY.csv, and games.csv for every season.
+// snaps_YYYY.csv, ftn_YYYY.parquet (the last season asked for only), and games.csv for every season.
 export type Store = { all<T>(sql: string): Promise<T[]>; close(): void }
 
 const csv = (file: string) =>
@@ -11,6 +11,8 @@ const csv = (file: string) =>
 export const team = (column: string) => `case ${column} when 'LA' then 'LAR' else ${column} end`
 
 const GARBAGE_WP = 0.05
+// FTN's play charting starts here.
+export const FIRST_CHARTED_SEASON = 2022
 
 // `seasons` must include the season before the first one you ask features for:
 // quarterback estimates lean on it.
@@ -21,6 +23,12 @@ export async function openStore(dir: string, seasons: number[]): Promise<Store> 
   const list = (prefix: string, ext: string, years = seasons) =>
     `[${years.map(year => `'${file(`${prefix}_${year}.${ext}`)}'`).join(',')}]`
 
+  // Blitz: at least one extra rusher, as charted by FTN. Null when a play is not charted.
+  const charted = Math.max(...seasons)
+  await connection.run(charted >= FIRST_CHARTED_SEASON
+    ? `create table charting as select nflverse_game_id as game_id, nflverse_play_id::double as play_id, n_blitzers > 0 as blitz
+        from read_parquet('${file(`ftn_${charted}.parquet`)}') where n_blitzers is not null`
+    : 'create table charting (game_id varchar, play_id double, blitz boolean)')
   // One row per real play. `g` is the seconds since the same offense's previous snap.
   await connection.run(`create table plays as
     select season, week, game_id, ${team('posteam')} as off, ${team('defteam')} as def,
@@ -28,6 +36,8 @@ export async function openStore(dir: string, seasons: number[]): Promise<Store> 
       (coalesce(qb_dropback, 0) = 1) as dropback,
       (coalesce(sack, 0) = 1 or coalesce(qb_hit, 0) = 1) as hit,
       wp between ${GARBAGE_WP} and ${1 - GARBAGE_WP} as live,
+      (coalesce(qb_dropback, 0) = 1 and coalesce(complete_pass, 0) = 1 and yards_gained >= 20) as big_pass,
+      case when coalesce(qb_dropback, 0) = 1 then blitz end as blitz,
       case when prev_off = posteam and prev_drive = drive and wp between 0.2 and 0.8 and qtr <= 3
         and gap between 5 and 45 then gap end as neutral_gap
     from (
@@ -36,7 +46,7 @@ export async function openStore(dir: string, seasons: number[]): Promise<Store> 
       from read_parquet(${list('pbp', 'parquet')}, union_by_name=true)
       where (pass = 1 or rush = 1) and epa is not null and posteam is not null
       window w as (partition by game_id order by play_id)
-    )`)
+    ) left join charting using (game_id, play_id)`)
   // Starter = most dropbacks for the team in that game.
   await connection.run(`create table starts as
     select season, week, off as team, arg_max(player_id, n) as player_id from (

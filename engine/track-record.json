@@ -1,0 +1,22 @@
+{
+  "pressure": {
+    "hits": 382,
+    "games": 537,
+    "since": 2013
+  },
+  "pass_lean": {
+    "hits": 366,
+    "games": 502,
+    "since": 2013
+  },
+  "big_pass": {
+    "hits": 201,
+    "games": 325,
+    "since": 2013
+  },
+  "blitz": {
+    "hits": 195,
+    "games": 250,
+    "since": 2022
+  }
+}

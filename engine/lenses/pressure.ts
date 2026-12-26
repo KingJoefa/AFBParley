@@ -11,7 +11,8 @@
 //   pressure_cover  66 of 138, 26 of 58, 129 of 248
 //   pressure_under  74 of 148, 24 of 62, 145 of 280
 import type { Fact, Lens, LensInput, Metric, OutcomeId, Side } from '@/engine/contracts'
-import { factsFor, nickname, noData, percent, rankText } from '@/engine/lenses/shared'
+import { factsFor, nickname, noData, percent, rankText, quarterbackCaveat } from '@/engine/lenses/shared'
+import { trackRecord, type Claims } from '@/engine/lenses/track'
 import type { TeamCode } from '@/lib/nfl/teams'
 
 const TOP_TEN = 10
@@ -48,6 +49,10 @@ function matchups({ game }: LensInput): [home: Matchup, away: Matchup] | null {
   return enough && home && away ? [home, away] : null
 }
 
+// On the field the claim does hold up: see "Do matchup findings come true" in backtest/RESULTS.md.
+export const pressureClaims: Claims = input =>
+  (matchups(input) ?? []).filter(item => item.mismatch).map(item => ({ id: 'pressure', offense: item.key }))
+
 // Candidates for the backtest. None passed, so the lens suggests nothing.
 export const PRESSURE_RULES: Record<string, (input: LensInput) => OutcomeId | null> = {
   pressure_cover: input => {
@@ -76,17 +81,6 @@ function factsOf({ key, offense, defense, allowed, rush }: Matchup): Fact[] {
   ]
 }
 
-function quarterbackCaveat(side: Side, team: TeamCode): string[] {
-  const { quarterback } = side
-  if (!quarterback) return []
-  const name = nickname(team)
-  // quarterbackNotes already covers a starter who is out.
-  if (quarterback.report_status === 'out' || quarterback.report_status === 'doubtful') return []
-  return quarterback.share < 0.5
-    ? [`The ${name}' numbers mostly come from games with other quarterbacks, not ${quarterback.name}.`]
-    : []
-}
-
 export const pressure: Lens = input => {
   const pair = matchups(input)
   if (!pair) return noData('pressure', 'There are not enough games this season to compare pass rush and protection.')
@@ -107,5 +101,6 @@ export const pressure: Lens = input => {
     detail: (mismatches.length ? mismatches : ordered).map(describe).join(' '),
     facts: ordered.flatMap(factsOf),
     caveats: [...quarterbackCaveat(home, input.game.game.home_team), ...quarterbackCaveat(away, input.game.game.away_team)],
+    track_record: trackRecord(pressureClaims(input)),
   }
 }

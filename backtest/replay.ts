@@ -1,5 +1,6 @@
 import path from 'node:path'
 import type { LensInput, Weather, WeekGame } from '@/engine/contracts'
+import type { ClaimId } from '@/engine/lenses/track'
 import type { TeamCode } from '@/lib/nfl/teams'
 import { assembleWeek, type ScheduledGame } from '@/pipeline/assemble'
 import { openStore, type Store } from '@/pipeline/store'
@@ -23,7 +24,10 @@ export type Replayed = {
   home: number
   away: number
   plays: number // rushes and dropbacks by both teams in this game
+  offense: Record<'home' | 'away', Happened>
 }
+// What each offense did, in the same terms as the season numbers. Null when it cannot be counted.
+export type Happened = Record<ClaimId, number | null>
 
 type GameRow = {
   game_id: string; season: number; week: number; game_type: string; gameday: string; gametime: string | null
@@ -83,6 +87,11 @@ async function replaySeason(store: Store, season: number): Promise<Replayed[]> {
     from games g left join (select game_id, count(*) plays from plays group by 1) p using (game_id)
     where g.season = ${season} and g.week >= ${FIRST_WEEK} and g.home_score is not null
     order by g.week, g.game_id`)
+  const happened = new Map((await store.all<{ game_id: string; off: string } & Happened>(`
+    select game_id, off, avg(hit::int) filter (dropback) pressure, avg(pass_oe) filter (live) pass_lean,
+      avg(big_pass::int) filter (dropback) big_pass, avg(blitz::int) blitz
+    from plays where season = ${season} group by 1, 2`)).map(row => [`${row.game_id} ${row.off}`, row]))
+  const nothing: Happened = { pressure: null, pass_lean: null, big_pass: null, blitz: null }
   const replayed: Replayed[] = []
   for (const week of [...new Set(rows.map(row => row.week))]) {
     const slate = rows.filter(row => row.week === week)
@@ -100,6 +109,10 @@ async function replaySeason(store: Store, season: number): Promise<Replayed[]> {
         home: row.home_score,
         away: row.away_score,
         plays: Number(row.plays),
+        offense: {
+          home: happened.get(`${row.game_id} ${row.home_team}`) ?? nothing,
+          away: happened.get(`${row.game_id} ${row.away_team}`) ?? nothing,
+        },
       })
     })
   }
