@@ -1,6 +1,6 @@
 # Angle engine: free data to useful angles
 
-**Status:** proposal, 2026-12-26. Nothing here is built. Measurements come from `research/angle_signals.py` (regular seasons 2015-26, through Week 15 or 16 of 2026).
+**Status:** step 1 (Ripples) built 2026-12-26; the rest is a proposal. Measurements come from `research/angle_signals.py` (regular seasons 2015-26, through Week 15 or 16 of 2026).
 
 ## The decision
 
@@ -160,7 +160,7 @@ This stays inside the rule that the app suggests no outcomes or bets: the reader
 | New team stats; lead players and shares | `pipeline/features.ts` |
 | Optional fields first, so older published files still load | `engine/contracts.ts` |
 | New lenses: `playcalling`, `bigplays`, `blitz`, `roles` | `engine/lenses/` |
-| Ripples and fit check, reading one committed table of counts | `engine/ripples.ts` (new, pure) |
+| Ripples and fit check, reading one committed table of counts | `engine/ripples.ts` (pure; ripples built) |
 | Produce that table and the track records | `backtest/` |
 | Cards, ripples, fit check | `components/` |
 
@@ -172,7 +172,7 @@ Each step ships alone. Regular season ends January 10; the Wild Card round follo
 
 | Step | Ships | Done when | Target |
 | --- | --- | --- | --- |
-| **1. Ripples** | Ending to player shapes, on the existing picker | Table rebuilt in `backtest/`; every row shows its count; cells under 100 games are hidden | Week 18 |
+| **1. Ripples** | Ending to player shapes, on the existing picker | Table rebuilt in `backtest/`; every row shows its count; cells under 100 games are hidden | **Built**, Week 16 |
 | **2. Matchup angles** | Play calling, big plays, blitz | Each passes the four gates; blitz never claims a quarterback is bad against it | Wild Card |
 | **3. Next man up** | Who absorbs targets when the leader sits | Uses dated injury news; says "usually", with the count | Divisional |
 | **4. Fit check** | Pairs: together, unrelated, fights | Reader-chosen only; the "not an edge" line is on screen | Conference round |

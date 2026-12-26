@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import OutsideAngles from '@/components/OutsideAngles'
+import Ripples from '@/components/Ripples'
 import { city, day, kickoffTime, nickname, outcomeText, spreadText, stamp, statusText } from '@/components/format'
 import {
   GameResponseSchema,
@@ -221,7 +222,7 @@ export default function GameSheet({ item, scripts, saved, onChange }: {
     <div>
       <div className="sticky top-0 z-10 -mx-4 mb-4 flex items-center justify-between border-b border-rule bg-field px-4 sm:-mx-6 sm:px-6 lg:hidden">
         <a href="#" className="flex min-h-[2.75rem] items-center font-semibold underline underline-offset-4">All games</a>
-        {scripts && findings && (
+        {findings && (
           <button
             type="button"
             className="min-h-[2.75rem] font-semibold underline underline-offset-4"
@@ -282,16 +283,11 @@ export default function GameSheet({ item, scripts, saved, onChange }: {
 
       {findings && <OutsideAngles gameId={game.game_id} kickoff={game.kickoff} />}
 
-      {findings && !scripts && (
-        <p className="mt-6 border-l-4 border-rule pl-4 text-soft">
-          Written scripts are not switched on yet. When they are, you will pick an ending here and get a story built from these findings.
-        </p>
-      )}
-      {findings && scripts && (
+      {findings && (
         <section ref={section} className="mt-8 scroll-mt-16" aria-labelledby="script">
           <h3 id="script" className="font-display text-2xl font-bold">Pick an ending</h3>
           <fieldset className="mt-1">
-            <legend className="text-sm text-soft">Choose how the game ends, or leave it open.</legend>
+            <legend className="text-sm text-soft">Choose how the game ends to see what usually comes with it, or leave it open.</legend>
             <div className="mt-3 flex flex-wrap gap-2">
               {choices.map(id => (
                 <button key={id} type="button" className="chip" aria-pressed={outcomes.includes(id)} onClick={() => toggleOutcome(id)}>
@@ -300,14 +296,23 @@ export default function GameSheet({ item, scripts, saved, onChange }: {
               ))}
             </div>
           </fieldset>
-          <button type="button" className="button mt-5" disabled={writing || !lenses.length} onClick={() => void write()}>
-            {writing ? 'Writing the script…' : 'Write the script'}
-          </button>
-          {!lenses.length && <p className="mt-2 text-sm text-soft">Keep at least one finding in the script.</p>}
-          <div className="mt-6" aria-live="polite">
-            {error && <p className="border-l-4 border-warn bg-white px-4 py-3">{error}</p>}
-            {result && <StoryView result={result} />}
-          </div>
+          <div aria-live="polite"><Ripples item={item} outcomes={outcomes} /></div>
+          {scripts ? (
+            <>
+              <button type="button" className="button mt-5" disabled={writing || !lenses.length} onClick={() => void write()}>
+                {writing ? 'Writing the script…' : 'Write the script'}
+              </button>
+              {!lenses.length && <p className="mt-2 text-sm text-soft">Keep at least one finding in the script.</p>}
+              <div className="mt-6" aria-live="polite">
+                {error && <p className="border-l-4 border-warn bg-white px-4 py-3">{error}</p>}
+                {result && <StoryView result={result} />}
+              </div>
+            </>
+          ) : (
+            <p className="mt-6 border-l-4 border-rule pl-4 text-soft">
+              Written scripts are not switched on yet. When they are, you will get a story built from these findings here.
+            </p>
+          )}
         </section>
       )}
     </div>

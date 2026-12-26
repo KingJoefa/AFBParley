@@ -2,7 +2,7 @@
 
 What stands out in every NFL matchup this week, and a story of how the game could go. A free, non-commercial project for friends and family: https://afb-parley.vercel.app
 
-Pick a game, see the findings, choose how it ends, and get a short script built only from those findings.
+Pick a game, see the findings, choose how it ends to see what usually came with that ending in past games, and get a short script built only from the findings.
 
 ## How it works
 
@@ -16,7 +16,7 @@ App (Next.js on Vercel)
   GET  /api/angles?id=     outside opinions about one game, never used by the two around it
   POST /api/script         a story written by Claude and checked against the findings
 
-engine/     pure functions: lenses, story prompt, fact check
+engine/     pure functions: lenses, story prompt, fact check, and what usually comes with an ending
 backtest/   replays the same lenses over 2013-2026; results in backtest/RESULTS.md
 ```
 
@@ -41,6 +41,7 @@ It works without any settings. `.env.example` lists the optional ones.
 | `npm run type-check` | Types |
 | `npm run data:build -- --out <dir>` | Build this week's file from live sources |
 | `npm run backtest` | Replay past seasons (needs the files in `.cache/nflverse`) |
+| `npm run ripples` | Rebuild the counts behind "What usually comes with that ending" |
 | `npm run smoke -- <url>` | Check a running copy of the app |
 
 ## Scripts and cost

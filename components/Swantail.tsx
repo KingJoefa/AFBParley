@@ -120,7 +120,9 @@ export default function Swantail() {
           <h1 className="font-display text-4xl font-bold leading-none tracking-tight">Swantail</h1>
           <p className="mt-2">
             See what stands out in every NFL game this week.
-            {data?.scripts && ' Then pick an ending and get a written script of how it could happen.'}
+            {data && (data.scripts
+              ? ' Then pick an ending to see what usually comes with it, and get a written script of how it could happen.'
+              : ' Then pick an ending to see what usually comes with it.')}
           </p>
         </div>
         {data && (

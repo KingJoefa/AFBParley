@@ -68,6 +68,26 @@ Each cell: hit rate, (hits of games), then the baseline. The interval is 95% on 
 efficiency_blowout, against games with a spread within a point: 2021-24 41.3% vs 42.2%, 2025-26 44.2% vs 42.7%, 2013-20 43.5% vs 41.5%.
 <!-- results:end -->
 
+## What comes with an ending
+
+Built by `npx tsx backtest/ripples.ts`, which also writes `engine/ripples.json` for the game page. Each cell is the share of players who beat their own season average so far, with the number of team-games: 2015-24 first, then 2025-26 through Week 15. It describes past games and is not a rule, so nothing here passes or fails.
+
+<!-- ripples:start -->
+| Ending | Quarterback, pass attempts | Quarterback, passing yards | Lead back, carries | Lead back, rushing yards | Top receiver, yards | Second receiver, yards | Top tight end, yards |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Every game | 50% (3377), 49% (615) | 49% (3377), 54% (615) | 52% (3822), 50% (731) | 49% (3822), 47% (731) | 41% (3866), 41% (735) | 44% (3781), 47% (709) | 45% (3693), 45% (713) |
+| Win | 40% (1765), 38% (327) | 50% (1765), 55% (327) | 64% (1923), 63% (364) | 59% (1923), 61% (364) | 42% (1939), 45% (365) | 44% (1894), 45% (357) | 45% (1854), 43% (358) |
+| Loss | 60% (1605), 61% (286) | 48% (1605), 52% (286) | 40% (1891), 38% (363) | 38% (1891), 34% (363) | 39% (1919), 38% (366) | 44% (1879), 49% (348) | 45% (1831), 46% (352) |
+| Win by 14+ | 29% (634), 26% (120) | 47% (634), 56% (120) | 64% (676), 62% (132) | 65% (676), 62% (132) | 42% (681), 41% (133) | 40% (666), 47% (131) | 43% (651), 43% (129) |
+| Loss by 14+ | 55% (522), 59% (92) | 36% (522), 43% (92) | 31% (659), 28% (133) | 32% (659), 23% (133) | 30% (663), 35% (133) | 38% (649), 48% (126) | 40% (629), 40% (130) |
+| Win, over | 43% (850), 42% (182) | 61% (850), 66% (182) | 63% (921), 60% (199) | 60% (921), 63% (199) | 48% (927), 50% (198) | 48% (905), 48% (195) | 50% (883), 48% (195) |
+| Win, under | 37% (896), 33% (145) | 39% (896), 42% (145) | 65% (982), 67% (165) | 57% (982), 58% (165) | 38% (991), 39% (167) | 40% (968), 41% (162) | 39% (951), 37% (163) |
+| Loss, over | 65% (775), 65% (153) | 60% (775), 63% (153) | 41% (917), 42% (197) | 41% (917), 42% (197) | 46% (930), 43% (199) | 50% (914), 55% (185) | 48% (891), 51% (191) |
+| Loss, under | 56% (815), 57% (133) | 36% (815), 40% (133) | 38% (955), 34% (166) | 35% (955), 25% (166) | 32% (970), 32% (167) | 39% (947), 41% (163) | 42% (921), 40% (161) |
+<!-- ripples:end -->
+
+Players count only if they took part and had at least four earlier games. A row stands out on the page at 10 points from usual, and an ending is hidden under 100 games. Both were fixed before looking at which rows they mark. The page uses both periods together.
+
 ## Thresholds and how they were set
 
 | Setting | Value | How |
