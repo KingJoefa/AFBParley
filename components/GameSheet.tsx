@@ -52,6 +52,9 @@ function FindingRow({ finding, used, onToggle }: { finding: Finding; used: boole
         {finding.caveats.map(caveat => (
           <p key={caveat} className="mt-1 max-w-prose text-[0.95rem]">{caveat}</p>
         ))}
+        {finding.track_record && (
+          <p className="mt-1 max-w-prose text-[0.95rem] text-soft"><strong className="font-semibold">Track record:</strong> {finding.track_record}</p>
+        )}
         {finding.facts.length > 0 && (
           <details className="mt-2 text-sm">
             <summary className="cursor-pointer py-1 text-soft underline underline-offset-2 hover:text-ink">The numbers</summary>

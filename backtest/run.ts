@@ -2,10 +2,14 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { LENS_IDS, LENS_LABELS, type LensInput, type OutcomeId } from '@/engine/contracts'
 import { runLenses } from '@/engine/lenses'
+import { bigplaysClaims } from '@/engine/lenses/bigplays'
+import { blitzClaims } from '@/engine/lenses/blitz'
 import { EFFICIENCY_RULES } from '@/engine/lenses/efficiency'
 import { INJURIES_RULES } from '@/engine/lenses/injuries'
 import { PACE_RULES } from '@/engine/lenses/pace'
-import { PRESSURE_RULES } from '@/engine/lenses/pressure'
+import { playcallingClaims } from '@/engine/lenses/playcalling'
+import { PRESSURE_RULES, pressureClaims } from '@/engine/lenses/pressure'
+import { CLAIM_IDS, type Claim, type ClaimId, type Track } from '@/engine/lenses/track'
 import { WEATHER_RULES } from '@/engine/lenses/weather'
 import { replay, type Replayed, type Split } from '@/backtest/replay'
 
@@ -75,6 +79,60 @@ function test(rule: (input: LensInput) => OutcomeId | null, games: Replayed[]): 
   return { n: fired.length, hits, rate: hits / fired.length, baseline, low, high, similarSpread }
 }
 
+// Did the football a finding describes happen? "Typical" is the middle team-game of that
+// season, regular season or playoffs, so chance is about half (less where many games have none).
+const CLAIM_LABELS: Record<ClaimId, string> = {
+  pressure: 'Pressure: quarterback hit or sacked more', pass_lean: 'Play calling: offense passes more',
+  big_pass: 'Big plays: more passes of 20+ yards', blitz: 'Blitz: defense blitzes more',
+}
+const claimsOf = (input: LensInput): Claim[] => [pressureClaims, playcallingClaims, bigplaysClaims, blitzClaims].flatMap(claims => claims(input))
+
+function gradeClaims(games: Replayed[]): { lines: string[]; tracks: Partial<Record<ClaimId, Track>> } {
+  const group = (game: Replayed) => `${game.input.game.game.season} ${game.split === 'postseason'}`
+  const middles = new Map<string, number>()
+  const middle = (game: Replayed, id: ClaimId) => {
+    const key = `${group(game)} ${id}`
+    if (!middles.has(key)) {
+      const values = games.filter(other => group(other) === group(game))
+        .flatMap(other => [other.offense.home[id], other.offense.away[id]]).filter(value => value !== null).sort((a, b) => a - b)
+      const half = values.length / 2
+      middles.set(key, (values[Math.floor(half - 0.5)] + values[Math.floor(half)]) / 2)
+    }
+    return middles.get(key)!
+  }
+  const above = (game: Replayed, side: 'home' | 'away', id: ClaimId): boolean | null => {
+    const value = game.offense[side][id]
+    return value === null ? null : value > middle(game, id)
+  }
+  const claims = new Map(games.map(game => [game, claimsOf(game.input)]))
+  const tracks: Partial<Record<ClaimId, Track>> = {}
+  const lines = ['| Finding | 2021-24 | 2025-26 | 2013-20 | 95% interval | Postseason | Passes |', '| --- | --- | --- | --- | --- | --- | --- |']
+  for (const id of CLAIM_IDS) {
+    const results = SPLITS.map(([split]) => {
+      const pool = games.filter(game => game.split === split)
+      const all = pool.flatMap(game => [above(game, 'home', id), above(game, 'away', id)]).filter(value => value !== null)
+      const fired = pool.flatMap(game => claims.get(game)!.filter(claim => claim.id === id).map(claim => above(game, claim.offense, id)))
+        .filter(value => value !== null)
+      return { n: fired.length, hits: fired.filter(Boolean).length, base: all.length ? mean(all.map(Number)) : 0 }
+    })
+    const [tune, check, untouched] = results
+    const cell = ({ n, hits, base }: (typeof results)[number]) => (n ? `${pct(hits / n)} (${hits} of ${n}) vs ${pct(base)}` : 'not charted')
+    // Blitzes are charted from 2022, so its interval has to come from 2022-24.
+    const judge = untouched.n ? untouched : tune
+    const [low, high] = wilson(judge.hits, judge.n)
+    const passes = [tune, check, ...(untouched.n ? [untouched] : [])].every(({ n, hits, base }) => hits / n > base) && low > judge.base
+    lines.push(`| ${CLAIM_LABELS[id]} | ${results.slice(0, 3).map(cell).join(' | ')} | ${pct(low)} to ${pct(high)}${untouched.n ? '' : ' (2022-24)'} | ${cell(results[3])} | ${passes ? 'Yes' : 'No'} |`)
+    // A claim that fails gets no track record on the page.
+    if (passes) {
+      const regular = [tune, check, untouched]
+      tracks[id] = {
+        hits: regular.reduce((sum, { hits }) => sum + hits, 0), games: regular.reduce((sum, { n }) => sum + n, 0), since: untouched.n ? 2013 : 2022,
+      }
+    }
+  }
+  return { lines, tracks }
+}
+
 async function main() {
   const games = await replay()
   const bySplit = new Map(SPLITS.map(([split]) => [split, games.filter(game => game.split === split)]))
@@ -124,6 +182,13 @@ async function main() {
       }
     }
     lines.push('', ...similar)
+    const graded = gradeClaims(games)
+    lines.push(
+      '', '## Do matchup findings come true', '',
+      'Graded on what happened on the field, not on the score or the line. Each cell: how often the offense (or the defense, for blitz) was above the middle team-game of its season, then how often any team was. The interval is on 2013-20.', '',
+      ...graded.lines,
+    )
+    writeFileSync(path.resolve(process.cwd(), 'engine/track-record.json'), `${JSON.stringify(graded.tracks, null, 2)}\n`)
   }
   console.log(lines.join('\n'))
   if (process.argv.includes('--rates')) return

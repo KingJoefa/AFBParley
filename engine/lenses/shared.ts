@@ -1,4 +1,4 @@
-import type { Fact, Finding, Lens, LensId, Metric, WeekGame } from '@/engine/contracts'
+import type { Fact, Finding, Lens, LensId, Metric, Side, WeekGame } from '@/engine/contracts'
 import { getTeamDisplayName, type TeamCode } from '@/lib/nfl/teams'
 
 export type { Fact, Finding, Lens, LensId, LensInput, Metric } from '@/engine/contracts'
@@ -12,6 +12,12 @@ export function ordinal(value: number): string {
 
 // Metric.rank is 1-32 with 1 = best (or "most"), so "4th in the league".
 export const rankText = (metric: Metric): string => `${ordinal(metric.rank)} in the league`
+
+// For habits, where rank 1 means "most" and says nothing about good or bad. Not worded
+// like rankText, because the writer is told what those ranks are worth.
+export const howOften = ({ rank }: Metric): string => (rank === 1 ? 'the most in the league'
+  : rank === 32 ? 'the least in the league'
+    : rank <= 16 ? `${ordinal(rank)}-most in the league` : `${ordinal(33 - rank)}-least in the league`)
 
 // "+0.12" / "-0.05", without a "-0.00".
 export function signed(value: number, digits = 2): string {
@@ -31,7 +37,7 @@ export type FactInput = {
   text: string // drops into a sentence: "4th in the league"
   value?: string // the number behind a rank, for the screen only
   team: TeamCode | null
-  source: string // "pbp", "games", "injuries", "schedule" or "nws"
+  source: string // "pbp", "games", "injuries", "schedule", "ftn" or "nws"
 }
 
 // const fact = factsFor('pressure'); fact('home_rush', { ... }) -> id "pressure_home_rush",
@@ -56,6 +62,9 @@ const NO_DATA_HEADLINE: Record<LensId, string> = {
   pressure: 'No pressure read for this game yet.',
   pace: 'No pace read for this game yet.',
   injuries: 'No injury read for this game yet.',
+  playcalling: 'No play-calling read for this game yet.',
+  bigplays: 'No big-play read for this game yet.',
+  blitz: 'No blitz read for this game yet.',
 }
 
 // `reason` is a finished sentence the reader sees.
@@ -90,4 +99,16 @@ export function quarterbackNotes(game: WeekGame, { nameReplacement = true } = {}
       ...(status === 'questionable' ? [`${name} is listed as questionable for the ${team}.`] : []),
     ]
   })
+}
+
+// For season numbers that depend on who was throwing.
+export function quarterbackCaveat(side: Side, team: TeamCode): string[] {
+  const { quarterback } = side
+  if (!quarterback) return []
+  const name = nickname(team)
+  // quarterbackNotes already covers a starter who is out.
+  if (quarterback.report_status === 'out' || quarterback.report_status === 'doubtful') return []
+  return quarterback.share < 0.5
+    ? [`The ${name}' numbers mostly come from games with other quarterbacks, not ${quarterback.name}.`]
+    : []
 }

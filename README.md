@@ -40,7 +40,7 @@ It works without any settings. `.env.example` lists the optional ones.
 | `npm run test:run` | Tests |
 | `npm run type-check` | Types |
 | `npm run data:build -- --out <dir>` | Build this week's file from live sources |
-| `npm run backtest` | Replay past seasons (needs the files in `.cache/nflverse`) |
+| `npm run backtest` | Replay past seasons and rewrite the track records (needs the files in `.cache/nflverse`, with `ftn_YYYY.parquet` from 2022) |
 | `npm run ripples` | Rebuild the counts behind "What usually comes with that ending" |
 | `npm run smoke -- <url>` | Check a running copy of the app |
 
@@ -50,4 +50,4 @@ Set `ANTHROPIC_API_KEY` to turn on written scripts. The app limits requests per 
 
 ## Credits
 
-[nflverse](https://github.com/nflverse) for play-by-play, injuries, snap counts, lines and starters (CC BY 4.0), ESPN for the schedule, and the US National Weather Service for forecasts. Opinions under "Outside angles" are short paraphrases credited to the source on each one; Week 16 is from Koalaty Stats (Substack) and Establish The Show (Establish The Run).
+[nflverse](https://github.com/nflverse) for play-by-play, injuries, snap counts, lines and starters (CC BY 4.0), FTN Data via nflverse for blitz counts (CC BY-SA 4.0), ESPN for the schedule, and the US National Weather Service for forecasts. Opinions under "Outside angles" are short paraphrases credited to the source on each one; Week 16 is from Koalaty Stats (Substack) and Establish The Show (Establish The Run).

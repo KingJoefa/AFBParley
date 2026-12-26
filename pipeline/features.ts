@@ -9,6 +9,7 @@ const RECENT_WEEKS = 4
 // Dropbacks of evidence before a quarterback's own rate outweighs replacement level.
 const QB_PRIOR_DROPBACKS = 150
 const LAST_SEASON_WEIGHT = 0.5
+const MIN_CHARTED_GAMES = 3
 
 export const finalRegularWeek = (season: number) => (season >= 2021 ? 18 : 17)
 
@@ -21,6 +22,7 @@ const DIRECTION: Record<MetricKey, 1 | -1> = {
   def_pass_epa: -1, def_rush_epa: -1, def_epa: -1, def_success: -1,
   off_epa_recent: 1, def_epa_recent: -1,
   off_pressure_allowed: -1, def_pressure: 1,
+  def_pass_lean: 1, off_big_pass: 1, def_big_pass: -1, def_blitz: 1,
   neutral_seconds_per_play: -1, pass_rate_over_expected: 1, plays_per_game: 1,
 }
 
@@ -51,13 +53,17 @@ export async function computeFeatures(store: Store, season: number, week: number
         avg(dropback::int) filter (live) dropback_share,
         avg(neutral_gap) neutral_seconds_per_play,
         avg(pass_oe) filter (live) / 100 pass_rate_over_expected,
-        avg(hit::int) filter (dropback) off_pressure_allowed
+        avg(hit::int) filter (dropback) off_pressure_allowed,
+        avg(big_pass::int) filter (dropback) off_big_pass
       from base group by 1),
     d as (select def as team,
         avg(epa) filter (live and dropback) def_pass_epa,
         avg(epa) filter (live and not dropback) def_rush_epa,
         avg(epa) filter (live) def_epa, avg(success) filter (live) def_success,
-        avg(hit::int) filter (dropback) def_pressure
+        avg(hit::int) filter (dropback) def_pressure,
+        avg(pass_oe) filter (live) / 100 def_pass_lean,
+        avg(big_pass::int) filter (dropback) def_big_pass,
+        case when count(distinct game_id) filter (blitz is not null) >= ${MIN_CHARTED_GAMES} then avg(blitz::int) end def_blitz
       from base group by 1),
     recent as (select l.team, avg(p.epa) filter (p.off = l.team and p.live) off_epa_recent,
         avg(p.epa) filter (p.def = l.team and p.live) def_epa_recent

@@ -39,6 +39,8 @@ export function fixtureFindings(game: WeekGame, lenses: readonly LensId[]): Find
   const fact = (id: string, team: TeamCode | null, label: string, text: string | null | undefined): Fact | null =>
     text ? { id, team, label, text, source_id: id.startsWith('weather') ? 'nws' : 'nflverse' } : null
   const rank = (metric: { rank: number } | null | undefined) => metric ? `${ordinal(metric.rank)} in the league` : null
+  const often = (metric: { value: number } | null | undefined) => metric
+    ? `${Math.round(Math.abs(metric.value) * 100)} percentage points ${metric.value < 0 ? 'less' : 'more'} often than the situation calls for` : null
   const share = (metric: { value: number } | null | undefined) => metric ? `${Math.round(metric.value * 100)}% of dropbacks` : null
 
   const build: Record<LensId, () => Finding> = {
@@ -65,6 +67,15 @@ export function fixtureFindings(game: WeekGame, lenses: readonly LensId[]): Find
         fact(`injuries_${side}_snaps`, team, `${name} ${first.position} listed out, share of ${first.unit} snaps played`, `${Math.round(first.snap_share * 100)}% of snaps`),
       ]
     })),
+    playcalling: () => finding('playcalling', perSide(game, (side, team, name) => [
+      fact(`playcalling_${side}_habit`, team, `${name} offense, how often it passes`, often(game[side].features?.pass_rate_over_expected)),
+    ])),
+    bigplays: () => finding('bigplays', perSide(game, (side, team, name) => [
+      fact(`bigplays_${side}_makes`, team, `${name} offense, rank in passes of 20 or more yards`, rank(game[side].features?.off_big_pass)),
+    ])),
+    blitz: () => finding('blitz', perSide(game, (side, team, name) => [
+      fact(`blitz_${side}_rate`, team, `${name} defense, how often it blitzes`, share(game[side].features?.def_blitz)),
+    ])),
     weather: () => finding('weather', game.venue?.roof === 'outdoor' ? [
       fact('weather_wind', null, 'Forecast wind at kickoff', '22 mph')!,
       fact('weather_temp', null, 'Forecast temperature at kickoff', '27°F')!,
