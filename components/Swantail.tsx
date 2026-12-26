@@ -147,7 +147,7 @@ export default function Swantail() {
       )}
 
       {data && (
-        <div className="mt-6 grid gap-8 lg:grid-cols-[19rem_minmax(0,1fr)]">
+        <div className="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-[19rem_minmax(0,1fr)]">
           <nav aria-label="Games" className={chosen ? 'hidden lg:block' : ''}>
             {days.map(([label, items]) => (
               <section key={label} className="mb-5">

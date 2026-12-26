@@ -299,7 +299,7 @@ export default function GameSheet({ item, scripts, saved, onChange }: {
               ))}
             </div>
           </fieldset>
-          <div aria-live="polite"><Ripples item={item} outcomes={outcomes} /></div>
+          <Ripples item={item} outcomes={outcomes} />
           {scripts ? (
             <>
               <button type="button" className="button mt-5" disabled={writing || !lenses.length} onClick={() => void write()}>
