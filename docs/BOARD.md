@@ -110,6 +110,6 @@ Update this section at every step.
 
 **Jaguars at Cowboys angles (released 2026-12-26 in [pull request 44](https://github.com/KingJoefa/AFBParley/pull/44)):** nine angles from Covers, Prediction News Network and DallasCowboys.com, collected by Grok Bot. Betting picks in those files were left out. The Koalaty Stats angle that had Trevor Lawrence in the concussion protocol was removed; he is off the injury report.
 
-**More Establish The Run angles (built 2026-12-27, not yet released):** 48 angles for the other 8 Sunday games from Establish The Million and Silva's Matchups. Grok Bot labeled them paid; the project owner says both are public, which was not checked. Two angles that only repeated the betting line were left out, and claims were brought in line with the final injury report.
+**More Establish The Run angles (released 2026-12-27 in [pull request 45](https://github.com/KingJoefa/AFBParley/pull/45)):** 48 angles for the other 8 Sunday games from Establish The Million and Silva's Matchups. Grok Bot labeled them paid; the project owner says both are public, which was not checked. Two angles that only repeated the betting line were left out, and claims were brought in line with the final injury report.
 
 **Not proven yet:** the alert when a data job fails (needs a real failure) and the shared daily cap on Vercel.
