@@ -1,0 +1,70 @@
+{
+  "season": 2026,
+  "week": 16,
+  "away": "JAX",
+  "home": "DAL",
+  "show": "Prediction News Network (PNN Staff)",
+  "published": "2026-12-25",
+  "angles": [
+    {
+      "claim": "PNN picks Jacksonville to win, citing the Jaguars' stingy defense and positive turnover margin against a Dallas team that scores a lot but defends poorly and turns the ball over.",
+      "type": "opinion",
+      "mechanism": "A defense that allows few points, paired with a positive turnover differential, gives Jacksonville an edge over an offense that scores well but a defense that allows a lot and a negative turnover differential.",
+      "condition": null,
+      "side": "away",
+      "total": "none",
+      "style": "none",
+      "predicted_score": null,
+      "line_at_recording": {
+        "spread": null,
+        "total": null
+      },
+      "stats_cited": [
+        "Jacksonville allows 16.6 points per game (3rd) with a +5 turnover differential",
+        "Dallas scores 29.1 points per game (3rd) but allows 29.8 (31st) and is -6 in turnover differential",
+        "Jacksonville has 15 defensive interceptions (tied 3rd); Dallas has 5 (tied 29th)"
+      ],
+      "timestamp": null
+    },
+    {
+      "claim": "The stakes favor Jacksonville: the Jaguars are chasing a higher AFC seed, while Dallas is eliminated and has lost three straight.",
+      "type": "opinion",
+      "mechanism": "A team playing for playoff seeding may be more motivated than one playing out the string.",
+      "condition": null,
+      "side": "away",
+      "total": "none",
+      "style": "none",
+      "predicted_score": null,
+      "line_at_recording": {
+        "spread": null,
+        "total": null
+      },
+      "stats_cited": [
+        "Jacksonville has clinched the AFC South and holds the AFC's No. 3 seed, with a shot at the No. 2 seed",
+        "Dallas is out of the playoffs, has lost three straight and has not won two straight games this season",
+        "Dallas is 2-5 at home"
+      ],
+      "timestamp": null
+    },
+    {
+      "claim": "Jacksonville's offensive line is depleted, which is a risk for its offense against Dallas.",
+      "type": "injury",
+      "mechanism": "Missing starting tackles leaves fill-in linemen protecting the quarterback.",
+      "condition": null,
+      "side": "home",
+      "total": "none",
+      "style": "none",
+      "predicted_score": null,
+      "line_at_recording": {
+        "spread": null,
+        "total": null
+      },
+      "stats_cited": [
+        "Tackles Anton Harrison and Walker Little are out for the season",
+        "Cole Van Lanen fractured his ankle and will miss Sunday",
+        "Daniel Faalele (ankle) was limited earlier in the week"
+      ],
+      "timestamp": null
+    }
+  ]
+}

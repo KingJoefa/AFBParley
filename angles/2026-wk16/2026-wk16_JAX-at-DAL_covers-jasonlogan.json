@@ -1,0 +1,50 @@
+{
+  "season": 2026,
+  "week": 16,
+  "away": "JAX",
+  "home": "DAL",
+  "show": "Covers - Jason Logan",
+  "published": "2026-12-26",
+  "angles": [
+    {
+      "claim": "Jason Logan expects Jacksonville to run the ball against a Dallas defense that ranks at the bottom of the league against the run, following the approach the Rams used last week.",
+      "type": "stat",
+      "mechanism": "A run-heavy, ball-control offense can wear down Dallas's weak run defense and keep Dak Prescott and the Cowboys offense off the field.",
+      "condition": null,
+      "side": "away",
+      "total": "none",
+      "style": "run_heavy",
+      "predicted_score": null,
+      "line_at_recording": {
+        "spread": null,
+        "total": null
+      },
+      "stats_cited": [
+        "Dallas ranks at the bottom of the NFL in EPA allowed per handoff and Run Defense DVOA, per FTN",
+        "Rams rushed 37 times for 5.1 yards per carry against Dallas and held the ball for nearly 37 minutes",
+        "Jacksonville runs the ball at the fourth-highest rate (47.8%), uses the second-most seconds per play (34.1) and ranks fourth in time of possession (31:49)"
+      ],
+      "timestamp": null
+    },
+    {
+      "claim": "Logan sees a good red-zone matchup for Jakobi Meyers, citing his heavy usage there against a soft Dallas secondary.",
+      "type": "stat",
+      "mechanism": "A receiver who draws many red-zone targets faces a defense that often allows receiver touchdowns and red-zone scores.",
+      "condition": null,
+      "side": "away",
+      "total": "none",
+      "style": "none",
+      "predicted_score": null,
+      "line_at_recording": {
+        "spread": null,
+        "total": null
+      },
+      "stats_cited": [
+        "Meyers tops all WRs in red-zone targets since Week 10 (13) but has caught 7 of 21 targets inside the 20, with two touchdowns",
+        "Dallas has allowed the fourth-most touchdowns to opposing receivers (16) and is 22nd in DVOA vs. WR2s at FTN",
+        "Dallas has allowed touchdowns on over 69% of opponents' red-zone attempts in the past three games"
+      ],
+      "timestamp": null
+    }
+  ]
+}
