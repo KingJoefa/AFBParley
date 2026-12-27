@@ -24,7 +24,7 @@ describe('GET /api/angles', () => {
   it('returns the opinions for one game', async () => {
     const { status, body } = await get(angles, ID)
     expect(status).toBe(200)
-    expect(AnglesResponseSchema.parse(body).angles).toHaveLength(5)
+    expect(AnglesResponseSchema.parse(body).angles).toHaveLength(11)
   })
 
   it('returns none after kickoff', async () => {

@@ -1,0 +1,84 @@
+{
+  "season": 2026,
+  "week": 16,
+  "away": "SF",
+  "home": "KC",
+  "show": "Silva's Matchups (Establish The Run)",
+  "published": "2026-12-25",
+  "angles": [
+    {
+      "claim": "Silva predicts the 49ers beat the Chiefs 27-20.",
+      "type": "prediction",
+      "mechanism": "San Francisco has a rest advantage, and a slumping Patrick Mahomes faces a stout 49ers pass defense.",
+      "condition": null,
+      "side": "away",
+      "total": "none",
+      "style": "none",
+      "predicted_score": null,
+      "line_at_recording": {
+        "spread": null,
+        "total": null
+      },
+      "stats_cited": [
+        "Predicted score: 49ers 27, Chiefs 20"
+      ],
+      "timestamp": null
+    },
+    {
+      "claim": "The 49ers visit with a significant rest advantage, coming off a mini-bye after last Thursday's win, while the Chiefs just lost on Monday night.",
+      "type": "opinion",
+      "mechanism": "More rest for San Francisco and a short turnaround for Kansas City is a situational edge for the 49ers.",
+      "condition": null,
+      "side": "away",
+      "total": "none",
+      "style": "none",
+      "predicted_score": null,
+      "line_at_recording": {
+        "spread": null,
+        "total": null
+      },
+      "stats_cited": [
+        "49ers coming off a mini-bye after the Thursday win over the Chargers",
+        "Chiefs lost to the Patriots on Monday night"
+      ],
+      "timestamp": null
+    },
+    {
+      "claim": "Silva says a slumping Patrick Mahomes, under constant pressure and recently out-coached, now faces a 49ers defense that allows few yards per pass attempt.",
+      "type": "stat",
+      "mechanism": "A struggling quarterback against a defense that limits passing efficiency points toward San Francisco.",
+      "condition": null,
+      "side": "away",
+      "total": "none",
+      "style": "none",
+      "predicted_score": null,
+      "line_at_recording": {
+        "spread": null,
+        "total": null
+      },
+      "stats_cited": [
+        "49ers defense: fourth-fewest yards per pass attempt allowed, 6.5; 11th-lowest passer rating allowed, 86.3"
+      ],
+      "timestamp": null
+    },
+    {
+      "claim": "Even without Mike Evans and Deebo Samuel, Silva calls Brock Purdy a matchup-proof quarterback and notes San Francisco still has the NFC's top seed to play for.",
+      "type": "injury",
+      "mechanism": "Missing two receivers is a concern, but Silva does not treat it as enough to knock Purdy or the motivated 49ers off track.",
+      "condition": null,
+      "side": "away",
+      "total": "none",
+      "style": "none",
+      "predicted_score": null,
+      "line_at_recording": {
+        "spread": null,
+        "total": null
+      },
+      "stats_cited": [
+        "Mike Evans (Achilles) and Deebo Samuel (shoulder) out",
+        "49ers have not yet clinched the NFC's number one seed"
+      ],
+      "timestamp": null
+    }
+  ]
+}

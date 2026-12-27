@@ -1,0 +1,65 @@
+{
+  "season": 2026,
+  "week": 16,
+  "away": "NE",
+  "home": "NYJ",
+  "show": "Silva's Matchups (Establish The Run)",
+  "published": "2026-12-25",
+  "angles": [
+    {
+      "claim": "Silva predicts the Jets beat the Patriots 20-17.",
+      "type": "prediction",
+      "mechanism": "He frames the game as a low-scoring affair, with New England on a short week and Tommy DeVito playing hurt.",
+      "condition": null,
+      "side": "home",
+      "total": "none",
+      "style": "none",
+      "predicted_score": null,
+      "line_at_recording": {
+        "spread": null,
+        "total": null
+      },
+      "stats_cited": [
+        "Predicted score: Jets 20, Patriots 17"
+      ],
+      "timestamp": null
+    },
+    {
+      "claim": "Silva calls this a projected low-scoring game, with the Patriots on a short week after beating Kansas City and Tommy DeVito believed to be playing through broken ribs.",
+      "type": "opinion",
+      "mechanism": "A short week plus a quarterback playing through broken ribs points toward a low-scoring game.",
+      "condition": "Tommy DeVito plays through the rib injury",
+      "side": "none",
+      "total": "under",
+      "style": "none",
+      "predicted_score": null,
+      "line_at_recording": {
+        "spread": null,
+        "total": null
+      },
+      "stats_cited": [
+        "Patriots on a short week after Monday night's upset of Kansas City",
+        "DeVito believed to be playing through broken ribs"
+      ],
+      "timestamp": null
+    },
+    {
+      "claim": "With the Jets eliminated, Silva says they are no longer tied to Geno Smith over rookie Cade Klubnik, and it would not be surprising to see both quarterbacks play.",
+      "type": "opinion",
+      "mechanism": "A split or change at quarterback for an eliminated team can change how the Jets offense operates.",
+      "condition": null,
+      "side": "none",
+      "total": "none",
+      "style": "none",
+      "predicted_score": null,
+      "line_at_recording": {
+        "spread": null,
+        "total": null
+      },
+      "stats_cited": [
+        "Jets officially eliminated from postseason contention"
+      ],
+      "timestamp": null
+    }
+  ]
+}

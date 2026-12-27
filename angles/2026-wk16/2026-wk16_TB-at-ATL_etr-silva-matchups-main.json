@@ -1,0 +1,66 @@
+{
+  "season": 2026,
+  "week": 16,
+  "away": "TB",
+  "home": "ATL",
+  "show": "Silva's Matchups (Establish The Run)",
+  "published": "2026-12-25",
+  "angles": [
+    {
+      "claim": "Silva predicts the Buccaneers beat the Falcons 24-17.",
+      "type": "prediction",
+      "mechanism": "He is buying the Buccaneers defense even without Vita Vea, while Atlanta starts Daniel Jones.",
+      "condition": null,
+      "side": "away",
+      "total": "none",
+      "style": "none",
+      "predicted_score": null,
+      "line_at_recording": {
+        "spread": null,
+        "total": null
+      },
+      "stats_cited": [
+        "Predicted score: Buccaneers 24, Falcons 17"
+      ],
+      "timestamp": null
+    },
+    {
+      "claim": "Daniel Jones will start for Atlanta without Bijan Robinson and Drake London, which is why Silva is buying the Buccaneers defense.",
+      "type": "injury",
+      "mechanism": "Jones looked uncomfortable in his early-season starts, and losing Bijan and London leaves Atlanta short of its main playmakers.",
+      "condition": null,
+      "side": "away",
+      "total": "none",
+      "style": "none",
+      "predicted_score": null,
+      "line_at_recording": {
+        "spread": null,
+        "total": null
+      },
+      "stats_cited": [
+        "Daniel Jones looked uncomfortable across 11 early-season starts with Indianapolis",
+        "Jones likely without Bijan Robinson and Drake London"
+      ],
+      "timestamp": null
+    },
+    {
+      "claim": "Silva says the eliminated Buccaneers raised the white flag by putting left tackle Tristan Wirfs and nose tackle Vita Vea on injured reserve, though he still backs the Buccaneers defense without Vea.",
+      "type": "opinion",
+      "mechanism": "Placing two starters on injured reserve signals a team that has stopped pushing, even if Silva still likes the defense in this matchup.",
+      "condition": null,
+      "side": "none",
+      "total": "none",
+      "style": "none",
+      "predicted_score": null,
+      "line_at_recording": {
+        "spread": null,
+        "total": null
+      },
+      "stats_cited": [
+        "Buccaneers eliminated from playoff contention",
+        "Tristan Wirfs and Vita Vea placed on injured reserve Wednesday"
+      ],
+      "timestamp": null
+    }
+  ]
+}
