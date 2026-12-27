@@ -102,4 +102,6 @@ Update this section at every step.
 
 **Next (proposed 2026-12-26):** `docs/ANGLE_ENGINE.md` plans the remaining angles from free data only. Angles are graded on whether the football claim happens, not on the betting line. Next is step 5, grading every angle shown this season. It also lists popular angles that did not hold up, such as quarterback splits by coverage. `research/angle_signals.py` reproduces the numbers.
 
+**Jaguars at Cowboys angles (built 2026-12-26, not yet released):** nine angles from Covers, Prediction News Network and DallasCowboys.com, collected by Grok Bot. Betting picks in those files were left out. The Koalaty Stats angle that had Trevor Lawrence in the concussion protocol was removed; he is off the injury report. Sixteen more files from Establish The Run, labeled paid, are held out of this public repo until the project owner confirms the shows are public.
+
 **Not proven yet:** the alert when a data job fails (needs a real failure) and the shared daily cap on Vercel.
