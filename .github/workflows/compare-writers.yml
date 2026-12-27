@@ -1,7 +1,7 @@
 name: Compare writers
 
 # Costs money, about a dollar. Runs only when this file changes on the branch below,
-# and stops before any model call if the key is not set.
+# and stops before any model call if the key is not set. Run 1: 2026-12-27.
 on:
   push:
     branches: [claude/zen-dirac-ad38cm]
