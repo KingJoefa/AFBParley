@@ -26,9 +26,12 @@ export type Replayed = {
   plays: number // rushes and dropbacks by both teams in this game
   offense: Record<'home' | 'away', Happened>
   carries: Map<string, number> // share of the team's carries, by player
+  value: Record<'home' | 'away', Value>
 }
 // What each offense did, in the same terms as the season numbers. Null when it cannot be counted.
 export type Happened = Record<ClaimId, number | null>
+// Points added per play by each offense, on every play and on pass plays.
+export type Value = { all: number | null; pass: number | null }
 
 type GameRow = {
   game_id: string; season: number; week: number; game_type: string; gameday: string; gametime: string | null
@@ -88,10 +91,15 @@ async function replaySeason(store: Store, season: number): Promise<Replayed[]> {
     from games g left join (select game_id, count(*) plays from plays group by 1) p using (game_id)
     where g.season = ${season} and g.week >= ${FIRST_WEEK} and g.home_score is not null
     order by g.week, g.game_id`)
-  const happened = new Map((await store.all<{ game_id: string; off: string } & Happened>(`
+  const happened = new Map((await store.all<{ game_id: string; off: string } & Happened & { value_all: number | null; value_pass: number | null }>(`
     select game_id, off, avg(hit::int) filter (dropback) pressure, avg(pass_oe) filter (live) pass_lean,
-      avg(big_pass::int) filter (dropback) big_pass, avg(blitz::int) blitz
+      avg(big_pass::int) filter (dropback) big_pass, avg(blitz::int) blitz,
+      avg(epa) value_all, avg(epa) filter (dropback) value_pass
     from plays where season = ${season} group by 1, 2`)).map(row => [`${row.game_id} ${row.off}`, row]))
+  const valueOf = (id: string, team: string): Value => {
+    const row = happened.get(`${id} ${team}`)
+    return { all: row?.value_all ?? null, pass: row?.value_pass ?? null }
+  }
   const nothing: Happened = { pressure: null, pass_lean: null, big_pass: null, blitz: null }
   const shares = await store.all<{ week: number; team: string; player_id: string; share: number }>(`
     select week, team, player_id, carries / greatest(sum(carries) over (partition by week, team), 1) as share
@@ -119,6 +127,7 @@ async function replaySeason(store: Store, season: number): Promise<Replayed[]> {
         },
         carries: new Map(shares.filter(item => Number(item.week) === week && [row.home_team, row.away_team].includes(item.team))
           .map(item => [item.player_id, item.share])),
+        value: { home: valueOf(row.game_id, row.home_team), away: valueOf(row.game_id, row.away_team) },
       })
     })
   }
