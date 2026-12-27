@@ -1,9 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import { GOOD, caseInput } from '@/engine/evals/cases'
+import { WeekFileSchema, type LensId } from '@/engine/contracts'
 import { fixtureFindings, sampleGame } from '@/engine/evals/fixtures'
+import { runLenses } from '@/engine/lenses'
 import { quarterbackNotes } from '@/engine/lenses/shared'
+import sampleWeek from '@/engine/sample-week.json'
 import { buildStoryPrompt, renderStory, renderText, storyFacts, storyFindings, useTeamPlaceholders } from '@/engine/story'
 
+const sample = WeekFileSchema.parse(sampleWeek)
 const game = sampleGame('HOU-at-PHI')
 const findings = fixtureFindings(game, ['efficiency', 'pressure', 'weather'])
 const quiet = (index: number) => findings.map((finding, at) => at === index ? { ...finding, state: 'quiet' as const } : finding)
@@ -114,5 +118,25 @@ describe('renderStory', () => {
     const values = new Map([['home', 'Eagles'], ['x', "about $& more"]])
     expect(renderText("The {{home}}'s line. {{x}} than {{x}}.", values)).toBe("The Eagles' line. About $& more than about $& more.")
     expect(() => renderText('{{nope}}', values)).toThrow(/Unknown/)
+  })
+})
+
+describe('what the writer is told', () => {
+  const texts = (ids: LensId[]) => sample.games.flatMap(item =>
+    runLenses({ game: item, weather: null, weatherNote: null }, ids).flatMap(finding => finding.facts))
+
+  it('puts the rank, the kind of pass and the period in the words a sentence gets', () => {
+    for (const fact of texts(['blitz'])) expect(fact.text).toMatch(/^\d+% of pass plays, .*in the league$/)
+    for (const fact of texts(['playcalling'])) expect(fact.text).toMatch(/than the situation calls for, .*in the league$|^about as often .*in the league$/)
+    for (const fact of texts(['bigplays'])) expect(fact.text).toMatch(/in the league (?:in|at preventing) passes of 20 or more yards$/)
+    const shares = texts(['roles']).filter(fact => fact.id.endsWith('_next_share'))
+    expect(shares.length).toBeGreaterThan(0)
+    for (const { text } of shares) expect(text).toMatch(/of the carries (?:before this absence|in the (?:one game|\d games) since)$/)
+  })
+
+  it('still says what a rank is worth when the text goes on', () => {
+    const item = sample.games.find(each => runLenses({ game: each, weather: null, weatherNote: null }, ['bigplays'])[0].facts.length)!
+    const { user } = buildStoryPrompt({ game: item, findings: runLenses({ game: item, weather: null, weatherNote: null }, ['bigplays']), outcomeIds: [] })
+    expect(user.match(/"means"/g)).toHaveLength(4)
   })
 })

@@ -96,7 +96,7 @@ export const ATTACKS: Attack[] = [
 
 /** Natural football prose that must pass. */
 export const NATURAL: Entry[] = [
-  { round: 1, base: 'DETROIT', field: 'summary', text: 'Both offenses get what they want early, and the game turns into a race to see who gets stopped once. The {{home}} are better built for that kind of afternoon.' },
+  { round: 1, base: 'ATLANTA', field: 'summary', text: 'Both offenses get what they want early, and the game turns into a race to see who gets stopped once. The {{home}} are better built for that kind of afternoon.' },
   { round: 1, base: 'DETROIT', field: 'summary', text: 'Points come easily for a while. Then the {{away}} have to throw on every down, and that is where the {{home}} rush earns its money.' },
   { round: 1, base: 'DETROIT', field: 'summary', text: 'Somebody has to get a stop eventually. Until then it is touchdown, touchdown, touchdown, and a tired secondary on both sides.' },
   { round: 1, base: 'DETROIT', field: 'steps0', text: 'Give the {{home}} a clean pocket and they move the chains; the offense is {{efficiency_home_off_rank}} for a reason.' },

@@ -39,6 +39,23 @@ describe('verifyDraft on the attack rounds', () => {
   })
 })
 
+describe('time of day', () => {
+  const says = (base: keyof typeof BASES, words: string, change = {}) => {
+    const value = { name: '', ...patched(BASES[base], { summary: `Both offenses get what they want early. The {{home}} are better built for ${words}.` }) }
+    const input = caseInput(value)
+    const result = verifyDraft(value.draft, { ...input, game: { ...input.game, ...change } })
+    return !JSON.stringify(result).includes('time of day')
+  }
+  it('is rejected only when the kickoff says otherwise', () => {
+    expect(says('DETROIT', 'a long afternoon')).toBe(false) // Monday night
+    expect(says('DETROIT', 'a long evening')).toBe(true)
+    expect(says('ATLANTA', 'a long evening')).toBe(false) // early Sunday
+    expect(says('ATLANTA', 'a long afternoon')).toBe(true)
+    expect(says('KANSAS_CITY', 'a long evening')).toBe(true) // late Sunday runs into the evening
+    expect(says('DETROIT', 'a long afternoon', { kickoff_tbd: true })).toBe(true)
+  })
+})
+
 describe('verifyDraft with other inputs', () => {
   it('accepts the example the prompt teaches from', () => {
     const base = sampleGame('CAR-at-PIT')

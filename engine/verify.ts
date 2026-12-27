@@ -501,13 +501,23 @@ const wins = (side: string) => any(
 )
 const COVERS = (side: string) => any(String.raw`@${side} (?:cover|beat) (?:the )?(?:spread|number|line)\b`, String.raw`@${side} cover(?=[.!]|$)`)
 
-function checkTone({ text }: Field, { facts }: Context): string[] {
+// Only plain misses: a late afternoon game runs into the evening, so it may be called either.
+function wrongHour(text: string, { game, kickoff_tbd }: Context['game']): string | null {
+  if (kickoff_tbd || game.neutral_site) return null // no time, or possibly another time zone
+  const eastern = Number(new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: 'numeric', hourCycle: 'h23' }).format(new Date(game.kickoff)))
+  if (eastern >= 19) return find(text, /\bafternoons?\b/i)
+  return eastern < 16 ? find(text, /\b(?:evenings?|tonight|nightcap|prime[- ]?time|under the lights)\b/i) : null
+}
+
+function checkTone({ text }: Field, { facts, game }: Context): string[] {
   const problems: string[] = []
   const clean = strip(text, NOT_BETTING)
   const betting = find(clean, BETTING)
   if (betting) problems.push(`uses betting or market language (${quote(betting)})`)
   const certain = find(clean, CERTAINTY)
   if (certain) problems.push(`claims certainty or a probability (${quote(certain)})`)
+  const hour = wrongHour(clean, game)
+  if (hour) problems.push(`says ${quote(hour)}, but the kickoff is at another time of day`)
   const history = find(clean, HISTORY)
   if (!facts.some(fact => /recent|last (?:four|three|five)/i.test(`${fact.id} ${fact.label} ${fact.text}`))) {
     const recent = find(clean, /\b(?:lately|in recent weeks|for (?:a month|weeks|the (?:last|past) (?:month|few weeks|few games))|(?:past|rough|bad|good|great) (?:month|few weeks)|of late)\b/i)

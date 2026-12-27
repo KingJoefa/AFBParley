@@ -40,12 +40,18 @@ const describe = ({ offense, defense, habit, draws }: Matchup): string =>
   `The ${nickname(offense)} pass ${lean(habit)}, ${howOften(habit)}.`
   + ` Teams facing the ${nickname(defense)} pass ${lean(draws)}, ${howOften(draws)}.`
 
+// The rank goes in the sentence and the points beside it, because the rank is what a reader can judge.
+function telling(metric: Metric): Pick<Fact, 'text' | 'value'> {
+  const [points, rest] = lean(metric).split(/ (?=more|less)/)
+  return rest ? { text: `${rest}, ${howOften(metric)}`, value: `by ${points}` } : { text: `${points}, ${howOften(metric)}` }
+}
+
 function factsOf({ key, offense, defense, habit, draws }: Matchup): Fact[] {
   const fact = factsFor('playcalling')
   const other = key === 'home' ? 'away' : 'home'
   return [
-    fact(`${key}_habit`, { subject: `${nickname(offense)} offense`, measure: 'how often it passes', text: lean(habit), value: howOften(habit), team: offense, source: 'pbp' }),
-    fact(`${other}_draws`, { subject: `${nickname(defense)} defense`, measure: 'how often opponents pass against it', text: lean(draws), value: howOften(draws), team: defense, source: 'pbp' }),
+    fact(`${key}_habit`, { subject: `${nickname(offense)} offense`, measure: 'how often it passes', ...telling(habit), team: offense, source: 'pbp' }),
+    fact(`${other}_draws`, { subject: `${nickname(defense)} defense`, measure: 'how often opponents pass against it', ...telling(draws), team: defense, source: 'pbp' }),
   ]
 }
 
