@@ -1,13 +1,15 @@
 import { unstable_cache } from 'next/cache'
 
-export const STORY_MODEL = 'claude-haiku-5-5'
-export const MAX_OUTPUT_TOKENS = 4_000
+// Chosen on 2026-12-27 by reading the same 8 games from four writers: docs/BOARD.md.
+export const STORY_MODEL = 'claude-sonnet-5-6'
+// Thinking counts here. Both drafts of a story together used under 2,000 in that test.
+export const MAX_OUTPUT_TOKENS = 3_000
 // Planning figure, not enforced here. A retry that resends a full-length draft can go over it.
-export const MAX_INPUT_TOKENS = 8_000
+export const MAX_INPUT_TOKENS = 6_000
 
 // Dollars per million tokens, which is also micro-dollars per token.
-const INPUT_PRICE = 0.1
-const OUTPUT_PRICE = 0.5
+const INPUT_PRICE = 2
+const OUTPUT_PRICE = 10
 export const CALL_COST_USD = (MAX_INPUT_TOKENS * INPUT_PRICE + MAX_OUTPUT_TOKENS * OUTPUT_PRICE) / 1e6
 
 const DEFAULT_MONTHLY_USD = 8
