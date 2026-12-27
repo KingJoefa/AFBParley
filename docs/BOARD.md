@@ -78,6 +78,8 @@ Update this section at every step.
 
 **Script wait (released 2026-12-27 in [pull request 46](https://github.com/KingJoefa/AFBParley/pull/46)):** while a script is written, the page says what is happening, that it can take up to a minute, and how many seconds have passed, with a Cancel button. It shows no stages, because the server cannot report them. Cancelling does not refund a model call already made. After 70 seconds without an answer the page gives up, so a dropped connection no longer leaves it writing forever.
 
+**Last audit items (built 2026-12-27, not merged):** each game has its own tab title; the Efficiency headline is one short claim, with the four ranks moved to the start of its detail; and the borders of the ending and idea buttons went from 1.3:1 to 3.3:1 contrast against the page. The Efficiency rule is unchanged. Link previews are still the same for every game: the game sits after `#` in the address, which preview bots never see, so that needs a real address per game.
+
 **Starters set by hand (2026-12-24):** `pipeline/starters.ts` corrects a starter when nflverse is behind, for one team in one week. The page says it was set by hand. First use: Tanner McKee for the Eagles in Week 16, confirmed by the project owner.
 
 **Ending picker (released 2026-12-26 in [pull request 37](https://github.com/KingJoefa/AFBParley/pull/37)):** it now comes before the outside angles, so our own material is together and opinions come last. The eight endings are grouped into four questions, because only one answer to each can be picked.

@@ -122,6 +122,15 @@ export default function Swantail() {
     sheet.current?.focus({ preventScroll: true })
   }, [chosenId])
 
+  // Names the game in the tab, the history and a bookmark.
+  const title = chosen && `${nickname(chosen.game.away_team)} ${chosen.game.neutral_site ? 'vs' : 'at'} ${nickname(chosen.game.home_team)} | Swantail`
+  useEffect(() => {
+    if (!title) return
+    const usual = document.title
+    document.title = title
+    return () => { document.title = usual }
+  }, [title])
+
   return (
     <div className="mx-auto max-w-6xl px-4 pb-12 sm:px-6">
       <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-1 border-b-4 border-ink pb-3 pt-6">

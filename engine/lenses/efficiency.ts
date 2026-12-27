@@ -208,19 +208,20 @@ export const efficiency: Lens = ({ game }) => {
 
   const lean = materialSide(game)
   const ranks = (one: Half) => `${offenseRank.get(one)} on offense and ${ordinal(one.defense.rank)} on defense`
+  const standing = (one: Half, other: Half) => `The ${one.name} rank ${ranks(one)}. The ${other.name} rank ${ranks(other)}.`
   if (lean !== 0) {
     const [better, worse] = lean > 0 ? [home, away] : [away, home]
     return {
       ...base,
       state: 'material',
-      headline: `The ${better.name} have been clearly better, play for play: ${ranks(better)}, against ${ranks(worse)} for the ${worse.name}.`,
-      detail: sentences.join(' '),
+      headline: `The ${better.name} have been clearly better than the ${worse.name}, play for play.`,
+      detail: [standing(better, worse), ...sentences].join(' '),
     }
   }
   return {
     ...base,
     state: 'quiet',
-    headline: `No clear gap between these teams: the ${away.name} are ${ranks(away)}, the ${home.name} ${ranks(home)}.`,
-    detail: sentences.join(' '),
+    headline: 'No clear gap between these teams, play for play.',
+    detail: [standing(away, home), ...sentences].join(' '),
   }
 }

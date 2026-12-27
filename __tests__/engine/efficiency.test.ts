@@ -36,11 +36,14 @@ describe('efficiency lens', () => {
   it('names the better team when the gap is material', () => {
     const finding = run(find('JAX-at-DAL'))
     expect(finding.state).toBe('material')
-    expect(finding.headline).toContain('The Jaguars have been clearly better')
+    expect(finding.headline).toBe('The Jaguars have been clearly better than the Cowboys, play for play.')
+    expect(finding.detail).toMatch(/^The Jaguars rank .+ on offense and .+ on defense\. The Cowboys rank /)
   })
 
   it('is quiet when the teams are close', () => {
-    expect(run(find('GB-at-CHI'))).toMatchObject({ state: 'quiet' })
+    const finding = run(find('GB-at-CHI'))
+    expect(finding).toMatchObject({ state: 'quiet', headline: 'No clear gap between these teams, play for play.' })
+    expect(finding.detail).toMatch(/^The Packers rank .+ The Bears rank /)
   })
 
   it('favors nobody in a dead heat', () => {

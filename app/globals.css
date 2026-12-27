@@ -41,7 +41,7 @@ body {
     @apply min-h-[2.75rem] bg-ink px-6 py-2.5 font-display text-lg font-semibold text-white hover:bg-black disabled:cursor-not-allowed disabled:bg-soft;
   }
   .chip {
-    @apply min-h-[2.75rem] border-2 border-rule bg-white px-3.5 py-1.5 font-medium hover:border-ink;
+    @apply min-h-[2.75rem] border-2 border-edge bg-white px-3.5 py-1.5 font-medium hover:border-ink;
   }
   .chip[aria-pressed='true'] {
     @apply border-ink bg-ink text-white;
