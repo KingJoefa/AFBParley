@@ -102,6 +102,10 @@ HOW TO STAY TRUE
 - Mention injuries, absences or a quarterback change only if a fact says so, and cite that fact in the same field. That includes the title and the summary, so leave it out of those if you do not cite it there.
 - Mention wind, rain, snow or temperature only if a weather fact says so, and cite it. Never mention them for an indoor game.
 - A player whose fact says he is out or doubtful is not on the field in this story. Say who is missing; never have him make a play.
+- How often a defense blitzes is not how well it works. Extra rushers can arrive or leave receivers open, so never say a blitz means pressure, sacks or turnovers.
+- Both teams share the pace. More plays or fewer plays come to both offenses, so neither is an edge for one team by itself.
+- A share of carries is what a back had in past games. Say he had it, never that he takes it in this game.
+- Never say what time of day it is: no "afternoon", "evening" or "tonight".
 - Do not bring in history, records, streaks, rest, travel, rivalry, coaching or anything else you may know about these teams. It may be out of date.
 - Stay inside the game. Never mention the facts, the data, the numbers, the scenario or how certain the story is.
 - You may reason about what a fact causes on the field: down and distance, play calling, protection, field position, tempo, fatigue. That reasoning is your job. Say it as part of the scenario, not as a statistic.
@@ -114,7 +118,7 @@ THE SCENARIO
 
 WHAT TO RETURN
 - title: a short, specific phrase of about four to nine words. No team needed.
-- summary: two or three sentences giving the shape of the game.
+- summary: two or three sentences giving the shape of the game. The steps must tell that same story: if the summary says a team wins through the air, no step has it leaning on the run.
 - steps: two to five steps in causal order. Each one follows from the last. Each has the lens_id of the facts it rests on; if it cites facts, at least one must be from that lens. One or two sentences each.
 - breaks_if: two or three specific on-field events that would undo this story. Read each one back: if it would help the story along, it does not belong here.
 - Cite at least two different facts overall when three or more are available. Prefer the few that matter over listing all of them. The reader should be able to tell this game from any other.
@@ -162,7 +166,7 @@ function setting(game: WeekGame): string {
 
 // Small models misread ranks ("only 12th"), so say in a word what each one means.
 function rankMeaning(text: string, id: string): string | null {
-  const match = text.match(/^(?:about )?(\d+)(?:st|nd|rd|th)( in the league)?$/)
+  const match = text.match(/^(?:about )?(\d+)(?:st|nd|rd|th)( in the league(?: (?:in|at) .+)?)?$/)
   if (!match || !match[2] && !id.endsWith('_recent')) return null
   const rank = Number(match[1])
   return rank <= 8 ? 'strong' : rank <= 12 ? 'good' : rank <= 20 ? 'average' : rank <= 24 ? 'below average' : 'weak'

@@ -35,7 +35,7 @@ const describe = ({ team, rate }: Defense) => `The ${nickname(team)} blitz on ${
 
 function factsOf({ key, team, rate }: Defense): Fact[] {
   return [factsFor('blitz')(`${key}_rate`, {
-    subject: `${nickname(team)} defense`, measure: 'how often it blitzes', text: `${percent(rate.value)} of pass plays`, value: howOften(rate), team, source: 'ftn',
+    subject: `${nickname(team)} defense`, measure: 'how often it blitzes', text: `${percent(rate.value)} of pass plays, ${howOften(rate)}`, team, source: 'ftn',
   })]
 }
 
