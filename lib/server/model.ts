@@ -47,7 +47,7 @@ async function writeStory(input: StoryInput): Promise<Story> {
       max_tokens: MAX_OUTPUT_TOKENS,
       system,
       messages,
-      output_config: { effort: 'low', format: zodOutputFormat(StoryDraftSchema) },
+      output_config: { effort: 'medium', format: zodOutputFormat(StoryDraftSchema) },
     }, { timeout: Math.min(TIMEOUT_MS, left) }).catch((error: unknown) => {
       // Name only: provider messages can echo the request.
       console.error('Story model call failed:', error instanceof Error ? error.name : 'unknown')

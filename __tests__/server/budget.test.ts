@@ -24,15 +24,15 @@ async function granted(reserve: (now: number) => Promise<boolean>, calls: number
 
 describe('daily allowance', () => {
   it('fits the monthly budget at worst-case cost', () => {
-    expect(CALL_COST_USD).toBeCloseTo(0.0028, 10)
-    expect(dailyCalls('')).toBe(92)
-    expect(dailyCalls('10')).toBe(115)
-    expect(115 * 31 * CALL_COST_USD).toBeLessThanOrEqual(10)
+    expect(CALL_COST_USD).toBeCloseTo(0.042, 10)
+    expect(dailyCalls('')).toBe(6)
+    expect(dailyCalls('10')).toBe(7)
+    expect(7 * 31 * CALL_COST_USD).toBeLessThanOrEqual(10)
   })
 
   it('can be lowered or switched off, never raised past $10', () => {
-    expect(dailyCalls('1')).toBe(11)
-    expect(dailyCalls('500')).toBe(115)
+    expect(dailyCalls('1')).toBe(0)
+    expect(dailyCalls('500')).toBe(7)
     for (const off of ['0', '-5', 'ten', 'NaN']) expect(dailyCalls(off)).toBe(0)
   })
 })
