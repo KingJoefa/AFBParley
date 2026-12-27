@@ -1,0 +1,84 @@
+{
+  "season": 2026,
+  "week": 16,
+  "away": "TEN",
+  "home": "LV",
+  "show": "Silva's Matchups (Establish The Run)",
+  "published": "2026-12-25",
+  "angles": [
+    {
+      "claim": "Silva predicts the Raiders beat the Titans 27-24.",
+      "type": "prediction",
+      "mechanism": "He describes the game as having an over-50-point total, indoors, against a weak Raiders defense.",
+      "condition": null,
+      "side": "home",
+      "total": "over",
+      "style": "none",
+      "predicted_score": null,
+      "line_at_recording": {
+        "spread": null,
+        "total": null
+      },
+      "stats_cited": [
+        "Predicted score: Raiders 27, Titans 24"
+      ],
+      "timestamp": null
+    },
+    {
+      "claim": "Silva points to this game's total being over 50 points, in an indoor setting, against a Raiders defense allowing the third-most points per game and possibly without Maxx Crosby.",
+      "type": "stat",
+      "mechanism": "Weak defense, a possible missing edge rusher, and a dome setup support a high-scoring game.",
+      "condition": "Maxx Crosby misses the game or is limited",
+      "side": "none",
+      "total": "over",
+      "style": "none",
+      "predicted_score": null,
+      "line_at_recording": {
+        "spread": null,
+        "total": null
+      },
+      "stats_cited": [
+        "Raiders defense allowing the third-most points per game, 29.4",
+        "Game total described as over 50 points"
+      ],
+      "timestamp": null
+    },
+    {
+      "claim": "Silva still likes Cam Ward's matchup against Las Vegas' defense without top receiver Carnell Tate.",
+      "type": "injury",
+      "mechanism": "Losing Tate hurts Tennessee's passing game, though the Raiders defense has been poor enough that Silva still expects Ward to produce.",
+      "condition": null,
+      "side": "none",
+      "total": "none",
+      "style": "none",
+      "predicted_score": null,
+      "line_at_recording": {
+        "spread": null,
+        "total": null
+      },
+      "stats_cited": [
+        "Tate dealing with a mild high left ankle sprain"
+      ],
+      "timestamp": null
+    },
+    {
+      "claim": "Tennessee's pass defense has allowed one of the league's highest completion rates, and its pass rush has faded since trading Jeffery Simmons, which Silva treats as a plus for Fernando Mendoza.",
+      "type": "stat",
+      "mechanism": "A defense that gives up completions easily, with a weaker pass rush, helps the Raiders quarterback.",
+      "condition": null,
+      "side": "home",
+      "total": "none",
+      "style": "none",
+      "predicted_score": null,
+      "line_at_recording": {
+        "spread": null,
+        "total": null
+      },
+      "stats_cited": [
+        "Titans allowed a league-high 70.5% completion rate, the second-most yards per pass attempt, 8.2, and the fifth-highest passer rating, 101.2",
+        "Mendoza has taken 27 sacks in 5 starts"
+      ],
+      "timestamp": null
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "season": 2026,
+  "week": 16,
+  "away": "NE",
+  "home": "NYJ",
+  "show": "Establish The Million (Establish The Run)",
+  "published": "2026-12-26",
+  "angles": [
+    {
+      "claim": "The hosts doubt the Jets running backs pile up plays the way they did last week, because New England's defense is competitive enough and the backfield is split.",
+      "type": "opinion",
+      "mechanism": "A competitive Patriots defense and a split Jets backfield make a repeat of last week's rushing volume less likely.",
+      "condition": null,
+      "side": "none",
+      "total": "none",
+      "style": "none",
+      "predicted_score": null,
+      "line_at_recording": {
+        "spread": null,
+        "total": null
+      },
+      "stats_cited": [
+        "Jets running backs had about 40 carries last week, as referenced by the hosts"
+      ],
+      "timestamp": null
+    },
+    {
+      "claim": "The show says Tommy DeVito takes a ton of sacks, though he has played well lately.",
+      "type": "opinion",
+      "mechanism": "A quarterback who takes many sacks can stall drives, even if his recent play has been better.",
+      "condition": null,
+      "side": "none",
+      "total": "none",
+      "style": "none",
+      "predicted_score": null,
+      "line_at_recording": {
+        "spread": null,
+        "total": null
+      },
+      "stats_cited": [
+        "DeVito described as taking a ton of sacks but playing well of late"
+      ],
+      "timestamp": null
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "season": 2026,
+  "week": 16,
+  "away": "CLE",
+  "home": "BAL",
+  "show": "Silva's Matchups (Establish The Run)",
+  "published": "2026-12-25",
+  "angles": [
+    {
+      "claim": "Silva predicts the Browns beat the Ravens 21-20.",
+      "type": "prediction",
+      "mechanism": "Cleveland still has a lot to play for, while eliminated Baltimore is banged up on defense and unsettled at quarterback.",
+      "condition": null,
+      "side": "away",
+      "total": "none",
+      "style": "none",
+      "predicted_score": null,
+      "line_at_recording": {
+        "spread": null,
+        "total": null
+      },
+      "stats_cited": [
+        "Predicted score: Browns 21, Ravens 20"
+      ],
+      "timestamp": null
+    },
+    {
+      "claim": "The Browns still have a lot to play for against an eliminated Ravens team that is nursing injuries to Mike Green, Kyle Hamilton, Marlon Humphrey, and Nate Wiggins.",
+      "type": "injury",
+      "mechanism": "A short-handed Baltimore defense gives Cleveland's offense a better chance, and the motivation gap favors the Browns.",
+      "condition": "Baltimore's injured defenders, including Humphrey and Wiggins, are limited or out",
+      "side": "away",
+      "total": "none",
+      "style": "none",
+      "predicted_score": null,
+      "line_at_recording": {
+        "spread": null,
+        "total": null
+      },
+      "stats_cited": [
+        "Ravens injuries cited: Mike Green (foot), Kyle Hamilton (groin), Marlon Humphrey (concussion), Nate Wiggins (concussion)"
+      ],
+      "timestamp": null
+    },
+    {
+      "claim": "Silva says the eliminated Ravens plan to start Jacoby Brissett but could turn to another quarterback.",
+      "type": "opinion",
+      "mechanism": "Quarterback uncertainty makes it harder for Baltimore to score.",
+      "condition": null,
+      "side": "away",
+      "total": "none",
+      "style": "none",
+      "predicted_score": null,
+      "line_at_recording": {
+        "spread": null,
+        "total": null
+      },
+      "stats_cited": [
+        "Browns defense already fourth in the NFL in sacks, 40"
+      ],
+      "timestamp": null
+    }
+  ]
+}

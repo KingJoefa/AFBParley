@@ -54,14 +54,14 @@ const load = (item: WeekGame, now = before(item)) => loadAngles(item, now, () =>
 describe('the committed Week 16 files', () => {
   it('are all valid and each matches a game', async () => {
     const names = await readdir(FILES)
-    expect(names).toHaveLength(26)
+    expect(names).toHaveLength(42)
     let count = 0
     const perGame = new Map<string, number>()
     for (const name of names) {
       const parsed = AngleFileSchema.parse(JSON.parse(await readFile(path.join(FILES, name), 'utf8')))
       const [game, source] = name.replace('2026-wk16_', '').split('_')
       expect(game).toBe(`${parsed.away}-at-${parsed.home}`)
-      expect(['koalatystats.json', 'etr-establish-the-show.json', 'covers-jasonlogan.json', 'predictionnewsnetwork.json', 'dallascowboys-gutfeeling.json']).toContain(source)
+      expect(['koalatystats.json', 'etr-establish-the-show.json', 'covers-jasonlogan.json', 'predictionnewsnetwork.json', 'dallascowboys-gutfeeling.json', 'etr-establish-the-million.json', 'etr-silva-matchups-main.json']).toContain(source)
       expect(gameOf(parsed.home).game.away_team).toBe(parsed.away)
       perGame.set(parsed.home, (perGame.get(parsed.home) ?? 0) + parsed.angles.length)
       count += parsed.angles.length
@@ -70,7 +70,7 @@ describe('the committed Week 16 files', () => {
       const item = gameOf(home)
       expect(await loadAngles(item, before(item))).toHaveLength(expected)
     }
-    expect(count).toBe(70)
+    expect(count).toBe(118)
   })
 })
 
