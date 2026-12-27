@@ -20,9 +20,10 @@ jobs:
     steps:
       - name: Check for the key
         env:
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.SWANTAIL_TEST }}
         run: |
-          if [ -z "$ANTHROPIC_API_KEY" ]; then echo "::error::ANTHROPIC_API_KEY is not set"; exit 1; fi
+          if [ -z "$ANTHROPIC_API_KEY" ]; then echo "::error::SWANTAIL_TEST is not set"; exit 1; fi
+          case "$ANTHROPIC_API_KEY" in sk-ant-*) ;; *) echo "::error::SWANTAIL_TEST does not look like an Anthropic key"; exit 1;; esac
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
@@ -37,7 +38,7 @@ jobs:
           curl -fsS -o compare/week.json https://raw.githubusercontent.com/KingJoefa/AFBParley/data/week.json
       - name: Write the scripts
         env:
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.SWANTAIL_TEST }}
         run: npx tsx scripts/compare-writers.ts compare live
       - name: Print them without the writers' names
         run: node scripts/blind-writers.mjs compare
