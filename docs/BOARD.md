@@ -76,7 +76,7 @@ Update this section at every step.
 
 **Script choices beside the button (released 2026-12-27 in [pull request 43](https://github.com/KingJoefa/AFBParley/pull/43)):** the "Use in script" boxes moved from the finding rows to one group above "Write the script", highlighted where the finding stands out. The defaults are unchanged. The rows are now only for reading.
 
-**Script wait (built 2026-12-27, not merged):** while a script is written, the page says what is happening, that it can take up to a minute, and how many seconds have passed, with a Cancel button. It shows no stages, because the server cannot report them. Cancelling does not refund a model call already made. After 70 seconds without an answer the page gives up, so a dropped connection no longer leaves it writing forever.
+**Script wait (released 2026-12-27 in [pull request 46](https://github.com/KingJoefa/AFBParley/pull/46)):** while a script is written, the page says what is happening, that it can take up to a minute, and how many seconds have passed, with a Cancel button. It shows no stages, because the server cannot report them. Cancelling does not refund a model call already made. After 70 seconds without an answer the page gives up, so a dropped connection no longer leaves it writing forever.
 
 **Starters set by hand (2026-12-24):** `pipeline/starters.ts` corrects a starter when nflverse is behind, for one team in one week. The page says it was set by hand. First use: Tanner McKee for the Eagles in Week 16, confirmed by the project owner.
 
