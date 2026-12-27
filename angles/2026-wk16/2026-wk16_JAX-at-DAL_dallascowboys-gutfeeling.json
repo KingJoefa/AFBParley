@@ -1,0 +1,86 @@
+{
+  "season": 2026,
+  "week": 16,
+  "away": "JAX",
+  "home": "DAL",
+  "show": "DallasCowboys.com - Gut Feeling staff predictions",
+  "published": "2026-12-25",
+  "angles": [
+    {
+      "claim": "Tommy picks Jacksonville 38-21, saying Lawrence adds to Jacksonville's run game and that Dallas must run early and actually sack Lawrence to win.",
+      "type": "prediction",
+      "mechanism": "Lawrence's mobility adds a running threat on top of Bhayshul Tuten, and Jacksonville's defensive line pressures Dallas up front and off the edge.",
+      "condition": null,
+      "side": "away",
+      "total": "none",
+      "style": "run_heavy",
+      "predicted_score": null,
+      "line_at_recording": {
+        "spread": null,
+        "total": null
+      },
+      "stats_cited": [
+        "Lawrence gives Jacksonville a +1 in the run game, and Bhayshul Tuten is already a handful",
+        "Travis Hunter didn't practice Wednesday and Thursday; Jourdan Lewis and Jessie Bates are still good players in the secondary",
+        "Cowboys need to get their run game going early and bring Lawrence down, not just bring pressure"
+      ],
+      "timestamp": null
+    },
+    {
+      "claim": "Nick picks Jacksonville 31-26, expecting an inspired Cowboys team to hang in and the Jaguars to win late.",
+      "type": "prediction",
+      "mechanism": "An eliminated team can play free and loose, so Dallas may keep it close, but Nick still expects Jacksonville to win.",
+      "condition": null,
+      "side": "away",
+      "total": "none",
+      "style": "none",
+      "predicted_score": null,
+      "line_at_recording": {
+        "spread": null,
+        "total": null
+      },
+      "stats_cited": [
+        "Nick said the Jaguars wearing all-black uniforms and helmets swayed his pick to Jacksonville"
+      ],
+      "timestamp": null
+    },
+    {
+      "claim": "Patrik picks Jacksonville 40-28, saying the Jaguars still have seeding to play for and their defense should keep the Dallas offense from scoring enough to cover for its own defense.",
+      "type": "prediction",
+      "mechanism": "Jacksonville has seeding incentive and a strong defense, while Dallas must make sure nobody has checked out after elimination.",
+      "condition": null,
+      "side": "away",
+      "total": "none",
+      "style": "none",
+      "predicted_score": null,
+      "line_at_recording": {
+        "spread": null,
+        "total": null
+      },
+      "stats_cited": [
+        "Patrik notes backup quarterbacks have not struggled against the Cowboys defense",
+        "Jaguars defense is described as tip-top"
+      ],
+      "timestamp": null
+    },
+    {
+      "claim": "Josh picks Dallas 30-27, hoping for a big Dak Prescott game, better offensive line play and pressure on Lawrence behind Jacksonville's depleted line.",
+      "type": "prediction",
+      "mechanism": "Another injury on Jacksonville's offensive line could let Dallas pressure Lawrence, if Dallas's own line plays better than it did against the Rams.",
+      "condition": null,
+      "side": "home",
+      "total": "none",
+      "style": "none",
+      "predicted_score": null,
+      "line_at_recording": {
+        "spread": null,
+        "total": null
+      },
+      "stats_cited": [
+        "Dallas hopes for a much better offensive line performance than against the Rams",
+        "Josh cites yet another injury along Jacksonville's offensive line"
+      ],
+      "timestamp": null
+    }
+  ]
+}

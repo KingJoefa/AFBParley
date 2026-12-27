@@ -50,4 +50,4 @@ Set `ANTHROPIC_API_KEY` to turn on written scripts. The app limits requests per 
 
 ## Credits
 
-[nflverse](https://github.com/nflverse) for play-by-play, player stats, rosters, injuries, snap counts, lines and starters (CC BY 4.0), FTN Data via nflverse for blitz counts (CC BY-SA 4.0), ESPN for the schedule and injury dates, and the US National Weather Service for forecasts. Opinions under "Outside angles" are short paraphrases credited to the source on each one; Week 16 is from Koalaty Stats (Substack) and Establish The Show (Establish The Run).
+[nflverse](https://github.com/nflverse) for play-by-play, player stats, rosters, injuries, snap counts, lines and starters (CC BY 4.0), FTN Data via nflverse for blitz counts (CC BY-SA 4.0), ESPN for the schedule and injury dates, and the US National Weather Service for forecasts. Opinions under "Outside angles" are short paraphrases credited to the source on each one; Week 16 is from Koalaty Stats (Substack), Establish The Show (Establish The Run), Covers, Prediction News Network and DallasCowboys.com.
