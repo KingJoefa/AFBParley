@@ -1,0 +1,46 @@
+{
+  "season": 2026,
+  "week": 16,
+  "away": "SF",
+  "home": "KC",
+  "show": "Establish The Million (Establish The Run)",
+  "published": "2026-12-26",
+  "angles": [
+    {
+      "claim": "One host calls this the only really good NFL game on the slate, the only matchup of two high-end teams, but says both defenses are pretty good and that pushes him away from the game.",
+      "type": "opinion",
+      "mechanism": "Good defenses on both sides can hold down scoring even between strong teams.",
+      "condition": null,
+      "side": "none",
+      "total": "none",
+      "style": "none",
+      "predicted_score": null,
+      "line_at_recording": {
+        "spread": null,
+        "total": null
+      },
+      "stats_cited": [
+        "Both defenses described as pretty darn good"
+      ],
+      "timestamp": null
+    },
+    {
+      "claim": "The other host is more optimistic about the tail outcomes, where pass volume for both teams rises and the game becomes a back-and-forth with high pass rates.",
+      "type": "opinion",
+      "mechanism": "If both teams have to throw more, the game can open up despite the defenses.",
+      "condition": null,
+      "side": "none",
+      "total": "over",
+      "style": "none",
+      "predicted_score": null,
+      "line_at_recording": {
+        "spread": null,
+        "total": null
+      },
+      "stats_cited": [
+        "Tail outcomes described as higher pass volume for both teams"
+      ],
+      "timestamp": null
+    }
+  ]
+}

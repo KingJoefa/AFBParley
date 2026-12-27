@@ -1,0 +1,64 @@
+{
+  "season": 2026,
+  "week": 16,
+  "away": "CLE",
+  "home": "BAL",
+  "show": "Establish The Million (Establish The Run)",
+  "published": "2026-12-26",
+  "angles": [
+    {
+      "claim": "One host worries that Cleveland, fighting for playoff positioning, could play conservatively and try to let its defense win if Baltimore has trouble scoring.",
+      "type": "opinion",
+      "mechanism": "A team protecting playoff position may slow the game down rather than open it up.",
+      "condition": null,
+      "side": "none",
+      "total": "under",
+      "style": "none",
+      "predicted_score": null,
+      "line_at_recording": {
+        "spread": null,
+        "total": null
+      },
+      "stats_cited": [
+        "Cleveland described as really fighting for playoff positioning"
+      ],
+      "timestamp": null
+    },
+    {
+      "claim": "The same host says Baltimore's offense is not explosive enough to run away from Cleveland and force the Browns to play fast, so the game may need Cleveland to start quickly.",
+      "type": "opinion",
+      "mechanism": "Without an explosive Ravens offense, Cleveland can stay conservative and keep the pace down.",
+      "condition": null,
+      "side": "none",
+      "total": "none",
+      "style": "none",
+      "predicted_score": null,
+      "line_at_recording": {
+        "spread": null,
+        "total": null
+      },
+      "stats_cited": [
+        "Host not excited about this game's potential to shoot out"
+      ],
+      "timestamp": null
+    },
+    {
+      "claim": "The other host notes Baltimore has had five straight weeks of positive pass rate over expectation, and hopes for an early big play from Zay Flowers.",
+      "type": "stat",
+      "mechanism": "A recent lean toward passing could add volume even if the game environment is not an obvious shootout.",
+      "condition": null,
+      "side": "none",
+      "total": "none",
+      "style": "none",
+      "predicted_score": null,
+      "line_at_recording": {
+        "spread": null,
+        "total": null
+      },
+      "stats_cited": [
+        "Ravens: five straight weeks of positive pass rate over expectation"
+      ],
+      "timestamp": null
+    }
+  ]
+}

@@ -1,0 +1,83 @@
+{
+  "season": 2026,
+  "week": 16,
+  "away": "TEN",
+  "home": "LV",
+  "show": "Establish The Million (Establish The Run)",
+  "published": "2026-12-26",
+  "angles": [
+    {
+      "claim": "The show calls Titans at Raiders the best game on the slate by a good margin, citing a 51.5 total, Tennessee's defensive play, and how well Cam Ward has played in the second half.",
+      "type": "opinion",
+      "mechanism": "A high total plus a weak Tennessee defense and a quarterback in good form point to a strong scoring environment.",
+      "condition": null,
+      "side": "none",
+      "total": "over",
+      "style": "none",
+      "predicted_score": null,
+      "line_at_recording": {
+        "spread": null,
+        "total": 51.5
+      },
+      "stats_cited": [
+        "Game total stated as 51.5",
+        "Described as by far the best game on the slate"
+      ],
+      "timestamp": null
+    },
+    {
+      "claim": "The hosts say the tempo and pace for both teams are pretty high, which makes the high total unsurprising.",
+      "type": "opinion",
+      "mechanism": "Two fast-paced teams in a high-total game supports more plays and more scoring.",
+      "condition": null,
+      "side": "none",
+      "total": "over",
+      "style": "none",
+      "predicted_score": null,
+      "line_at_recording": {
+        "spread": null,
+        "total": null
+      },
+      "stats_cited": [
+        "Tempo and pace for both teams described as pretty high"
+      ],
+      "timestamp": null
+    },
+    {
+      "claim": "Maxx Crosby has been dinged up and may not play, and the show calls him Las Vegas' one great defensive piece.",
+      "type": "injury",
+      "mechanism": "If Crosby sits, the Raiders lose the defender most able to disrupt the other offense.",
+      "condition": "Maxx Crosby does not play",
+      "side": "away",
+      "total": "none",
+      "style": "none",
+      "predicted_score": null,
+      "line_at_recording": {
+        "spread": null,
+        "total": null
+      },
+      "stats_cited": [
+        "Crosby dinged up; hosts unsure he plays this week"
+      ],
+      "timestamp": null
+    },
+    {
+      "claim": "One host says the Raiders cannot run the ball effectively, so they will have to move it through the air.",
+      "type": "opinion",
+      "mechanism": "A weak Raiders run game pushes Las Vegas toward passing.",
+      "condition": null,
+      "side": "home",
+      "total": "none",
+      "style": "none",
+      "predicted_score": null,
+      "line_at_recording": {
+        "spread": null,
+        "total": null
+      },
+      "stats_cited": [
+        "Without Carnell Tate, the hosts say Tennessee lacks a receiver who can carry Cam Ward"
+      ],
+      "timestamp": null
+    }
+  ]
+}

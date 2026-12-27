@@ -1,0 +1,66 @@
+{
+  "season": 2026,
+  "week": 16,
+  "away": "ARI",
+  "home": "NO",
+  "show": "Silva's Matchups (Establish The Run)",
+  "published": "2026-12-25",
+  "angles": [
+    {
+      "claim": "Silva predicts the Saints beat the Cardinals 24-20.",
+      "type": "prediction",
+      "mechanism": "Arizona starts Carson Beck behind a damaged offensive line, while Spencer Rattler faces a Cardinals defense that has been generous to quarterbacks.",
+      "condition": null,
+      "side": "home",
+      "total": "none",
+      "style": "none",
+      "predicted_score": null,
+      "line_at_recording": {
+        "spread": null,
+        "total": null
+      },
+      "stats_cited": [
+        "Predicted score: Saints 24, Cardinals 20"
+      ],
+      "timestamp": null
+    },
+    {
+      "claim": "Carson Beck starts for Arizona without center Hjalte Froholdt and right tackle Jayden Williams, and Silva calls the immobile Beck an inviting target for a Saints defense led by Chase Young.",
+      "type": "injury",
+      "mechanism": "Missing two offensive linemen leaves a stationary quarterback exposed to New Orleans' pass rush.",
+      "condition": "Carson Beck starts without the injured center and right tackle",
+      "side": "home",
+      "total": "none",
+      "style": "none",
+      "predicted_score": null,
+      "line_at_recording": {
+        "spread": null,
+        "total": null
+      },
+      "stats_cited": [
+        "Beck has taken five sacks on 45 career dropbacks",
+        "Center Hjalte Froholdt and right tackle Jayden Williams out with knee injuries"
+      ],
+      "timestamp": null
+    },
+    {
+      "claim": "Silva expects Spencer Rattler to land toward the high end of his outcomes against a Cardinals defense that has allowed a high completion rate, yards per attempt, and passer rating.",
+      "type": "stat",
+      "mechanism": "A defense that has been easy to throw on gives the Saints quarterback a chance to score toward the top of his range.",
+      "condition": null,
+      "side": "home",
+      "total": "none",
+      "style": "none",
+      "predicted_score": null,
+      "line_at_recording": {
+        "spread": null,
+        "total": null
+      },
+      "stats_cited": [
+        "Cardinals allowed the 8th-highest completion rate, 65.6%, the 4th-most yards per pass attempt, and the 2nd-highest passer rating, 106.6",
+        "Cardinals have allowed the 5th-most fantasy quarterback points"
+      ],
+      "timestamp": null
+    }
+  ]
+}

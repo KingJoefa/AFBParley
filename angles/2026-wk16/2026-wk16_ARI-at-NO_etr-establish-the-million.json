@@ -1,0 +1,66 @@
+{
+  "season": 2026,
+  "week": 16,
+  "away": "ARI",
+  "home": "NO",
+  "show": "Establish The Million (Establish The Run)",
+  "published": "2026-12-26",
+  "angles": [
+    {
+      "claim": "The show calls Arizona's defense comically bad and completely unserious, and says this is a good spot for the Saints to put up a big number.",
+      "type": "opinion",
+      "mechanism": "A very poor Cardinals defense gives New Orleans a chance to score freely.",
+      "condition": null,
+      "side": "home",
+      "total": "none",
+      "style": "none",
+      "predicted_score": null,
+      "line_at_recording": {
+        "spread": null,
+        "total": null
+      },
+      "stats_cited": [
+        "Arizona defense described as comically bad",
+        "Cardinals had been unserious lately while playing at home against the Jets, Philadelphia, and Washington"
+      ],
+      "timestamp": null
+    },
+    {
+      "claim": "It is a dome game, and the hosts say the Saints showed fight in a competitive game at Tampa after their season was effectively ended by Carolina.",
+      "type": "opinion",
+      "mechanism": "Indoor conditions and a team still trying to finish strong support the Saints putting up points.",
+      "condition": null,
+      "side": "home",
+      "total": "none",
+      "style": "none",
+      "predicted_score": null,
+      "line_at_recording": {
+        "spread": null,
+        "total": null
+      },
+      "stats_cited": [
+        "Dome game, so no weather concerns"
+      ],
+      "timestamp": null
+    },
+    {
+      "claim": "The show says the Saints defense, with Chase Young playing well, has been able to generate pressure, and the Cardinals' offensive line is in shambles, which creates upside for a defense facing Arizona's current quarterbacks.",
+      "type": "injury",
+      "mechanism": "A broken offensive line against a defense that generates pressure can stall Arizona and help New Orleans.",
+      "condition": null,
+      "side": "home",
+      "total": "none",
+      "style": "none",
+      "predicted_score": null,
+      "line_at_recording": {
+        "spread": null,
+        "total": null
+      },
+      "stats_cited": [
+        "Cardinals offensive line described as in shambles",
+        "Chase Young described as playing awesome down the stretch"
+      ],
+      "timestamp": null
+    }
+  ]
+}

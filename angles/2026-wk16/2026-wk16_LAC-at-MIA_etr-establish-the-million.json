@@ -1,0 +1,65 @@
+{
+  "season": 2026,
+  "week": 16,
+  "away": "LAC",
+  "home": "MIA",
+  "show": "Establish The Million (Establish The Run)",
+  "published": "2026-12-26",
+  "angles": [
+    {
+      "claim": "The show calls Miami one of the weakest defenses in the league and treats Justin Herbert facing that defense as a strong spot.",
+      "type": "opinion",
+      "mechanism": "A weak Dolphins defense gives the Chargers quarterback room to produce.",
+      "condition": null,
+      "side": "away",
+      "total": "none",
+      "style": "none",
+      "predicted_score": null,
+      "line_at_recording": {
+        "spread": null,
+        "total": null
+      },
+      "stats_cited": [
+        "Miami described as one of the weakest defenses in the league"
+      ],
+      "timestamp": null
+    },
+    {
+      "claim": "Since the Chargers' coordinator change, the show says they have posted positive pass rate over expectation, including a high dropback rate, which it calls a good sign for upside.",
+      "type": "stat",
+      "mechanism": "A higher pass rate can speed the game up and raise the ceiling for the Chargers' passing game.",
+      "condition": null,
+      "side": "away",
+      "total": "none",
+      "style": "none",
+      "predicted_score": null,
+      "line_at_recording": {
+        "spread": null,
+        "total": null
+      },
+      "stats_cited": [
+        "Pass rate over expectation: plus 9.9 vs. Las Vegas and plus 6.8 vs. San Francisco",
+        "Raw dropback rate 76.6% in one of those games"
+      ],
+      "timestamp": null
+    },
+    {
+      "claim": "The hosts have been frustrated with Miami's pace under Malik Willis, but say the Chargers defense is bad enough that a big Miami play could speed the game up compared with what Miami usually does.",
+      "type": "opinion",
+      "mechanism": "If Miami hits a big play, the game can move faster than the Dolphins' usual pace.",
+      "condition": null,
+      "side": "none",
+      "total": "none",
+      "style": "none",
+      "predicted_score": null,
+      "line_at_recording": {
+        "spread": null,
+        "total": null
+      },
+      "stats_cited": [
+        "Chargers defense described as bad enough to allow a big Miami play"
+      ],
+      "timestamp": null
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+{
+  "season": 2026,
+  "week": 16,
+  "away": "LAC",
+  "home": "MIA",
+  "show": "Silva's Matchups (Establish The Run)",
+  "published": "2026-12-25",
+  "angles": [
+    {
+      "claim": "Silva predicts the Chargers beat the Dolphins 24-20.",
+      "type": "prediction",
+      "mechanism": "The Chargers come in off extra rest against a Dolphins defense that has been giving up points and completions.",
+      "condition": null,
+      "side": "away",
+      "total": "none",
+      "style": "none",
+      "predicted_score": null,
+      "line_at_recording": {
+        "spread": null,
+        "total": null
+      },
+      "stats_cited": [
+        "Predicted score: Chargers 24, Dolphins 20"
+      ],
+      "timestamp": null
+    },
+    {
+      "claim": "Miami's defense has been leaking, allowing 28, 29, and 41 points in its last three games, and it allows one of the league's highest completion rates.",
+      "type": "stat",
+      "mechanism": "A defense allowing that many points and completions gives the opposing passing game room to score.",
+      "condition": null,
+      "side": "away",
+      "total": "none",
+      "style": "none",
+      "predicted_score": null,
+      "line_at_recording": {
+        "spread": null,
+        "total": null
+      },
+      "stats_cited": [
+        "Dolphins allowed 28 at Green Bay, 29 vs. Chicago, and 41 at Denver in the last three games",
+        "Dolphins defense: highest completion rate allowed, 70.5%; third-most yards per pass attempt, 8.1; third-highest passer rating allowed, 105.8"
+      ],
+      "timestamp": null
+    },
+    {
+      "claim": "The Chargers come off a mini-bye after their Thursday night loss to San Francisco.",
+      "type": "opinion",
+      "mechanism": "Extra rest before this game is a situational edge Silva notes for the Chargers.",
+      "condition": null,
+      "side": "away",
+      "total": "none",
+      "style": "none",
+      "predicted_score": null,
+      "line_at_recording": {
+        "spread": null,
+        "total": null
+      },
+      "stats_cited": [
+        "Chargers coming off a mini-bye after the Week 15 Thursday loss to San Francisco"
+      ],
+      "timestamp": null
+    }
+  ]
+}
