@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import FitCheck from '@/components/FitCheck'
 import OutsideAngles from '@/components/OutsideAngles'
 import Ripples from '@/components/Ripples'
 import { city, day, kickoffTime, nickname, outcomeText, spreadText, stamp, statusText } from '@/components/format'
@@ -19,6 +20,7 @@ import {
   type Side,
   type WeekGame,
 } from '@/engine/contracts'
+import type { Idea } from '@/engine/fit'
 import { quarterbackNotes } from '@/engine/lenses/shared'
 import { chosenLenses, sheetOrder, weekFindings, type LensChoices } from '@/engine/standouts'
 import { TEAM_COLORS } from '@/lib/nfl/colors'
@@ -147,7 +149,7 @@ const ENDING_QUESTIONS: [group: (typeof OUTCOME_GROUP)[OutcomeId], question: str
   ['total', 'Total points'],
 ]
 
-export type Picks = { lenses: LensChoices; outcomes: OutcomeId[]; result: ScriptResponse | null }
+export type Picks = { lenses: LensChoices; outcomes: OutcomeId[]; ideas: Idea[]; result: ScriptResponse | null }
 
 export default function GameSheet({ item, scripts, saved, onChange }: {
   item: WeekGame
@@ -165,13 +167,14 @@ export default function GameSheet({ item, scripts, saved, onChange }: {
   const [choices, setChoices] = useState<LensChoices>(saved?.lenses ?? {})
   const lenses = chosenLenses(findings, choices)
   const [outcomes, setOutcomes] = useState<OutcomeId[]>(saved?.outcomes ?? [])
+  const [ideas, setIdeas] = useState<Idea[]>(saved?.ideas ?? [])
   const [result, setResult] = useState<ScriptResponse | null>(saved?.result ?? null)
   const [writing, setWriting] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
   const keep = useRef(onChange)
   useEffect(() => { keep.current = onChange })
-  useEffect(() => { keep.current({ lenses: choices, outcomes, result }) }, [choices, outcomes, result])
+  useEffect(() => { keep.current({ lenses: choices, outcomes, ideas, result }) }, [choices, outcomes, ideas, result])
 
   const load = useCallback(async (signal?: AbortSignal) => {
     setFailed(false)
@@ -365,6 +368,13 @@ export default function GameSheet({ item, scripts, saved, onChange }: {
           </p>
         )}
       </section>
+
+      <FitCheck
+        item={item}
+        ideas={ideas}
+        outcomes={outcomes}
+        onToggle={idea => setIdeas(current => (current.includes(idea) ? current.filter(other => other !== idea) : [...current, idea]))}
+      />
 
       <OutsideAngles gameId={game.game_id} kickoff={game.kickoff} />
     </div>
