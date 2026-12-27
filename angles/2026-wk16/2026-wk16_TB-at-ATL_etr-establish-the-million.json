@@ -1,0 +1,64 @@
+{
+  "season": 2026,
+  "week": 16,
+  "away": "TB",
+  "home": "ATL",
+  "show": "Establish The Million (Establish The Run)",
+  "published": "2026-12-26",
+  "angles": [
+    {
+      "claim": "The show notes a lot of uncertainty in Buccaneers at Falcons, with Atlanta without Drake London and Bijan Robinson.",
+      "type": "injury",
+      "mechanism": "Missing London and Bijan removes Atlanta's top playmakers and adds uncertainty to how the game plays.",
+      "condition": null,
+      "side": "none",
+      "total": "none",
+      "style": "none",
+      "predicted_score": null,
+      "line_at_recording": {
+        "spread": null,
+        "total": null
+      },
+      "stats_cited": [
+        "No Drake London and no Bijan Robinson for Atlanta"
+      ],
+      "timestamp": null
+    },
+    {
+      "claim": "One host says Vita Vea going on injured reserve is a really big deal for the strength of Tampa Bay's run defense.",
+      "type": "injury",
+      "mechanism": "Losing Vea weakens the Buccaneers against the run.",
+      "condition": null,
+      "side": "home",
+      "total": "none",
+      "style": "none",
+      "predicted_score": null,
+      "line_at_recording": {
+        "spread": null,
+        "total": null
+      },
+      "stats_cited": [
+        "Vita Vea placed on injured reserve"
+      ],
+      "timestamp": null
+    },
+    {
+      "claim": "The hosts describe a lot of week-to-week variance with Baker Mayfield, and one says Mayfield is capable of handing the Falcons defense points.",
+      "type": "opinion",
+      "mechanism": "Mayfield's volatility can swing the game, including by giving points away.",
+      "condition": null,
+      "side": "none",
+      "total": "none",
+      "style": "none",
+      "predicted_score": null,
+      "line_at_recording": {
+        "spread": null,
+        "total": null
+      },
+      "stats_cited": [
+        "Baker described as varying a lot week to week"
+      ],
+      "timestamp": null
+    }
+  ]
+}

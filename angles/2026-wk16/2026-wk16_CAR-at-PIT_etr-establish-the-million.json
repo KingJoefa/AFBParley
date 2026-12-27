@@ -1,0 +1,46 @@
+{
+  "season": 2026,
+  "week": 16,
+  "away": "CAR",
+  "home": "PIT",
+  "show": "Establish The Million (Establish The Run)",
+  "published": "2026-12-26",
+  "angles": [
+    {
+      "claim": "The show expects both teams to try to run the ball a lot, and says the game is going to play slow.",
+      "type": "opinion",
+      "mechanism": "Two run-heavy approaches point to a slower game.",
+      "condition": null,
+      "side": "none",
+      "total": "none",
+      "style": "none",
+      "predicted_score": null,
+      "line_at_recording": {
+        "spread": null,
+        "total": null
+      },
+      "stats_cited": [
+        "Both teams expected to run the ball a lot"
+      ],
+      "timestamp": null
+    },
+    {
+      "claim": "Pittsburgh is starting Will Howard, a quarterback with no experience, and the hosts say Carolina's defense has been playing better lately, including against Cincinnati.",
+      "type": "injury",
+      "mechanism": "An inexperienced quarterback against a defense playing better is a tough spot for Pittsburgh.",
+      "condition": "Will Howard starts",
+      "side": "away",
+      "total": "none",
+      "style": "none",
+      "predicted_score": null,
+      "line_at_recording": {
+        "spread": null,
+        "total": null
+      },
+      "stats_cited": [
+        "Panthers defense described as playing better of late and well against Cincinnati"
+      ],
+      "timestamp": null
+    }
+  ]
+}

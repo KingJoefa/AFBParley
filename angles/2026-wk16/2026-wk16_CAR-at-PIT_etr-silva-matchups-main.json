@@ -1,0 +1,67 @@
+{
+  "season": 2026,
+  "week": 16,
+  "away": "CAR",
+  "home": "PIT",
+  "show": "Silva's Matchups (Establish The Run)",
+  "published": "2026-12-25",
+  "angles": [
+    {
+      "claim": "Silva predicts the Panthers beat the Steelers 27-17.",
+      "type": "prediction",
+      "mechanism": "Carolina's offense is rolling, while Pittsburgh is starting a debuting quarterback for its low-scoring offense.",
+      "condition": null,
+      "side": "away",
+      "total": "none",
+      "style": "none",
+      "predicted_score": null,
+      "line_at_recording": {
+        "spread": null,
+        "total": null
+      },
+      "stats_cited": [
+        "Predicted score: Panthers 27, Steelers 17"
+      ],
+      "timestamp": null
+    },
+    {
+      "claim": "Silva says Carolina is moving like an unstoppable offense, while Pittsburgh looks fractured by internal discontent with its head coach.",
+      "type": "opinion",
+      "mechanism": "A hot offense against a team dealing with locker-room discontent favors the visiting Panthers.",
+      "condition": null,
+      "side": "away",
+      "total": "none",
+      "style": "none",
+      "predicted_score": null,
+      "line_at_recording": {
+        "spread": null,
+        "total": null
+      },
+      "stats_cited": [
+        "Bryce Young leads the NFL in passing yards, 1,465, and passing touchdowns, 14",
+        "Carolina has scored a league-high 20 touchdowns in the last month"
+      ],
+      "timestamp": null
+    },
+    {
+      "claim": "Pittsburgh will start Will Howard for the first snaps of his career, and Silva describes the Steelers as the lowest-scoring offense, now with a debuting quarterback and a split backfield.",
+      "type": "injury",
+      "mechanism": "A first-time starter in the lowest-scoring offense limits Pittsburgh's ability to keep up.",
+      "condition": "Will Howard makes his NFL debut with Aaron Rodgers and Mason Rudolph unavailable",
+      "side": "away",
+      "total": "none",
+      "style": "none",
+      "predicted_score": null,
+      "line_at_recording": {
+        "spread": null,
+        "total": null
+      },
+      "stats_cited": [
+        "Aaron Rodgers and Mason Rudolph shelved",
+        "Steelers produced three offensive touchdowns over their last four games",
+        "Jalen Warren and Rico Dowdle each handled 15 touches against Baltimore"
+      ],
+      "timestamp": null
+    }
+  ]
+}
