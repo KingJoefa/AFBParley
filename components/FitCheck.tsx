@@ -51,7 +51,7 @@ export default function FitCheck({ item, ideas, outcomes, onToggle }: {
                 const picked = ideas.includes(idea)
                 return (
                   <button
-                    key={role} type="button" className="chip disabled:cursor-not-allowed disabled:text-soft disabled:opacity-60 disabled:hover:border-rule"
+                    key={role} type="button" className="chip disabled:cursor-not-allowed disabled:text-soft disabled:opacity-60 disabled:hover:border-edge"
                     aria-pressed={picked} disabled={full && !picked} onClick={() => onToggle(idea)}
                   >
                     {SHORT[role]}
