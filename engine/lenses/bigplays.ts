@@ -39,8 +39,8 @@ function factsOf({ key, offense, defense, makes, allows }: Matchup): Fact[] {
   const fact = factsFor('bigplays')
   const other = key === 'home' ? 'away' : 'home'
   return [
-    fact(`${key}_makes`, { subject: `${nickname(offense)} offense`, measure: 'rank in passes of 20 or more yards', text: rankText(makes), value: `${percent(makes.value)} of pass plays`, team: offense, source: 'pbp' }),
-    fact(`${other}_allows`, { subject: `${nickname(defense)} defense`, measure: 'rank in preventing passes of 20 or more yards', text: rankText(allows), value: `${percent(allows.value)} of pass plays`, team: defense, source: 'pbp' }),
+    fact(`${key}_makes`, { subject: `${nickname(offense)} offense`, measure: 'long passes completed', text: `${rankText(makes)} in passes of 20 or more yards`, value: `${percent(makes.value)} of pass plays`, team: offense, source: 'pbp' }),
+    fact(`${other}_allows`, { subject: `${nickname(defense)} defense`, measure: 'long passes allowed', text: `${rankText(allows)} at preventing passes of 20 or more yards`, value: `${percent(allows.value)} of pass plays`, team: defense, source: 'pbp' }),
   ]
 }
 

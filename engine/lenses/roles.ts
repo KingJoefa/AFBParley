@@ -65,8 +65,10 @@ function factsOf({ key, team, back, next }: Absence): Fact[] {
     fact(`${key}_next`, { subject: `${name} next running back`, measure: 'in line for more carries', text: next.player, team, source: 'players' }),
     fact(`${key}_next_share`, {
       subject: `${name} next running back`,
-      measure: next.since === null ? 'share of the team\'s carries before this absence' : 'share of the team\'s carries since the lead back went out',
-      text: `${percent(next.since ?? next.usual)} of the carries`, team, source: 'players',
+      measure: 'share of the team\'s carries',
+      // When it was goes in the sentence too, or a story reads one game as his role.
+      text: next.since === null ? `${percent(next.usual)} of the carries before this absence`
+        : `${percent(next.since)} of the carries in the ${back.missed === 1 ? 'one game' : `${back.missed} games`} since`, team, source: 'players',
     }),
   ]
 }
