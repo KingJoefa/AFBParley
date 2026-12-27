@@ -141,6 +141,31 @@ function StoryView({ result }: { result: ScriptResponse }) {
   )
 }
 
+// The server gives up after 60 seconds. This covers a connection that drops without saying so.
+const SCRIPT_TIMEOUT_MS = 70_000
+
+// The server cannot say which step it is on, so this says what happens and how long it has been.
+function Writing({ onCancel }: { onCancel: () => void }) {
+  const [seconds, setSeconds] = useState(0)
+  useEffect(() => {
+    const start = Date.now()
+    const timer = setInterval(() => setSeconds(Math.floor((Date.now() - start) / 1000)), 1000)
+    return () => clearInterval(timer)
+  }, [])
+  return (
+    <div className="border-l-4 border-ink bg-white px-4 py-3">
+      <p className="font-medium">
+        Writing your script<span className="tabular-nums" aria-hidden>, {seconds} {seconds === 1 ? 'second' : 'seconds'} so far</span>
+      </p>
+      <p className="mt-1 max-w-prose text-[0.95rem] text-soft">
+        AI writes a draft, then we check its facts against the findings. If the draft fails, it gets one more try. This
+        can take up to a minute. Changing a choice above or leaving this game stops it.
+      </p>
+      <button type="button" className="min-h-[2.75rem] font-semibold underline underline-offset-4" onClick={onCancel}>Cancel</button>
+    </div>
+  )
+}
+
 // One question per group, because only one answer in each can be picked.
 const ENDING_QUESTIONS: [group: (typeof OUTCOME_GROUP)[OutcomeId], question: string][] = [
   ['winner', 'Who wins'],
@@ -222,6 +247,9 @@ export default function GameSheet({ item, scripts, saved, onChange }: {
     setWriting(true)
     // Settle every tick, so a forecast that arrives later cannot change what this script was asked for.
     setChoices(Object.fromEntries(LENS_IDS.map(id => [id, lenses.includes(id)])))
+    let timedOut = false
+    const timer = setTimeout(() => { timedOut = true; controller.abort() }, SCRIPT_TIMEOUT_MS)
+    const dropped = () => controller.signal.aborted && !timedOut
     try {
       const response = await fetch('/api/script', {
         method: 'POST',
@@ -231,12 +259,20 @@ export default function GameSheet({ item, scripts, saved, onChange }: {
       })
       if (!response.ok) throw new Error('script')
       const next = ScriptResponseSchema.parse(await response.json())
-      if (!controller.signal.aborted) setResult(next)
+      if (!dropped()) setResult(next)
     } catch {
-      if (!controller.signal.aborted) setError('The script did not load. Check your connection and try again.')
+      if (!dropped()) setError('The script did not load. Check your connection and try again.')
     } finally {
-      if (!controller.signal.aborted) setWriting(false)
+      clearTimeout(timer)
+      if (!dropped()) setWriting(false)
     }
+  }
+
+  const writeButton = useRef<HTMLButtonElement>(null)
+  const cancel = () => {
+    discard()
+    // The Cancel button is about to go, so hand the keyboard back once this one can take it.
+    requestAnimationFrame(() => writeButton.current?.focus())
   }
 
   const questions = ENDING_QUESTIONS.filter(([group]) => line || !['spread', 'total'].includes(group))
@@ -353,11 +389,12 @@ export default function GameSheet({ item, scripts, saved, onChange }: {
                 {quiet.map(tick)}
               </div>
             </fieldset>
-            <button type="button" className="button mt-4" disabled={writing || !lenses.length} onClick={() => void write()}>
+            <button ref={writeButton} type="button" className="button mt-4" disabled={writing || !lenses.length} onClick={() => void write()}>
               {writing ? 'Writing the script…' : 'Write the script'}
             </button>
             {!lenses.length && <p className="mt-2 text-sm text-soft">Tick at least one finding.</p>}
             <div className="mt-6" aria-live="polite">
+              {writing && <Writing onCancel={cancel} />}
               {error && <p className="border-l-4 border-warn bg-white px-4 py-3">{error}</p>}
               {result && <StoryView result={result} />}
             </div>
