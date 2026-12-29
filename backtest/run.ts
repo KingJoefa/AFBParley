@@ -5,7 +5,7 @@ import { runLenses } from '@/engine/lenses'
 import { bigplaysClaims } from '@/engine/lenses/bigplays'
 import { blitzClaims } from '@/engine/lenses/blitz'
 import { EFFICIENCY_RULES } from '@/engine/lenses/efficiency'
-import { INJURIES_RULES } from '@/engine/lenses/injuries'
+import { INJURIES_RULES, shortHanded } from '@/engine/lenses/injuries'
 import { PACE_RULES } from '@/engine/lenses/pace'
 import { absences, LEAD_SHARE, type NextTrack } from '@/engine/lenses/roles'
 import { playcallingClaims } from '@/engine/lenses/playcalling'
@@ -178,7 +178,9 @@ async function main() {
   const findings = new Map(games.map(game => [game, runLenses(game.input, LENS_IDS)]))
 
   const share = (pool: Replayed[], index: number, state: string) =>
-    mean(pool.map(game => Number(findings.get(game)![index].state === state)))
+    mean(pool.map(game => Number(LENS_IDS[index] === 'injuries' && state === 'material'
+      ? shortHanded(game.input).length > 0 // never stands out on the page, but its size is still worth watching
+      : findings.get(game)![index].state === state)))
   const lines = [
     '## How often each lens is material',
     '',

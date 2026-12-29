@@ -17,22 +17,25 @@ const run = (home: Injury[] | null, away: Injury[] | null) =>
 const wideout = hurt('Will Wideout', 'WR')
 
 describe('injuries lens', () => {
-  it('is material when two starters go down in one position group', () => {
+  it('says who is out without ever standing out, when two starters go down in one position group', () => {
     const finding = run([hurt('Lane Johnson', 'T'), hurt('Gary Guard', 'G', 0.5)], [])
-    expect(finding.state).toBe('material')
+    expect(finding.state).toBe('quiet')
+    expect(finding.caveats).toContain('In past seasons, teams this short-handed played about as well as they usually do.')
     expect(finding.headline).toBe('The Eagles will be without 2 starting offensive linemen.')
     expect(finding.facts).toContainEqual({
       id: 'injuries_home_missing_1', text: 'Lane Johnson', label: 'Eagles tackle, ruled out', team: 'PHI', source_id: 'injuries',
     })
   })
 
-  it('is material on heavy losses spread around, and softens for doubtful players', () => {
+  it('counts heavy losses spread around, and softens for doubtful players', () => {
     const finding = run([], [wideout, hurt('Carl Corner', 'CB', 0.9, 'doubtful'), hurt('Lou Backer', 'LB')])
     expect(finding.headline).toBe('The Texans will likely be without 3 regular starters.')
   })
 
-  it('stays quiet for one or two scattered starters', () => {
-    expect(run([wideout, hurt('Carl Corner', 'CB')], [hurt('Lou Backer', 'LB')]).state).toBe('quiet')
+  it('does not call one or two scattered starters short-handed', () => {
+    const finding = run([wideout, hurt('Carl Corner', 'CB')], [hurt('Lou Backer', 'LB')])
+    expect(finding.headline).toBe('Neither team is missing an unusual number of regular starters.')
+    expect(finding.caveats).toEqual(['Players on injured reserve are not counted.'])
   })
 
   it('ignores part-time players and never counts questionable ones, but mentions them', () => {
@@ -64,7 +67,7 @@ describe('injuries lens', () => {
     expect(run(null, null)).toMatchObject({ state: 'no_data', facts: [] })
     expect(run([wideout], null).state).toBe('no_data')
     const oneSided = run([hurt('Lane Johnson', 'T'), hurt('Gary Guard', 'G')], null)
-    expect(oneSided.state).toBe('material')
+    expect(oneSided.headline).toBe('The Eagles will be without 2 starting offensive linemen.')
     expect(oneSided.detail).toContain('The Texans have not said who will miss this game yet.')
   })
 

@@ -173,6 +173,24 @@ The fit check compares two things in the same game: a player beating his own sea
 | loss.rb_carries | 39% | 52% | 2254 |
 <!-- fit:end -->
 
+## Report card, 2026 through six games of Week 16
+
+`npx tsx backtest/report-card.ts <out folder> [season ...]` grades every angle that stood out in a season, on the football it describes. Its rules are at the top of the file and were written before its first run; the "shortcut" checks were added after it. "Without" is how often the same thing happens where the angle does not stand out. Earlier seasons are 2013-25 (blitz from 2022, lead backs from 2017).
+
+| Angle | 2026 | Without | Earlier | Without | Shortcut, earlier | Verdict |
+| --- | --- | --- | --- | --- | --- | --- |
+| Next man up | 28 of 28 | 54% | 89% of 323 | 50% | | Keep |
+| Pace | 23 of 31 | 54% | 68% of 570 | 55% | | Keep |
+| Pressure | 16 of 24 | 48% | 71% of 513 | 47% | Poor protection alone: 62% | Keep |
+| Blitz | 32 of 40, from 6 teams | 46% | 78% of 210 | 45% | | Keep, as a habit |
+| Efficiency | 32 of 40 | 63% | 73% of 617 | 60% | Betting favorite, same games: 73% | Context only |
+| Play calling | 20 of 31 | 49% | 74% of 472 | 48% | Pass-heavy offense alone: 70% | Simplify |
+| Long passes | 9 of 17 | 49% | 62% of 308 | 49% | Big-pass offense alone: 56% | Watch |
+| Injuries | 21 of 50 | 50% | 50% of 675 | 49% | | Rework: being short-handed made no difference we could find |
+| Weather | no recorded weather | | 64% of 245 | 49% | | Cannot be graded this season |
+
+Separate Python code recounted all 261 results for 2026 from the raw files and agreed on every one. This is not a blind test: several angles were chosen after seeing most of 2026. No threshold was changed. Since 2026-12-29 Injuries no longer stands out on the site; its row in "How often each lens is material" is how often a team is short-handed.
+
 ## Thresholds and how they were set
 
 | Setting | Value | How |

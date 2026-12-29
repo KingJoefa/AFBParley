@@ -180,6 +180,10 @@ function withoutQuarterbacks(text: string, game: WeekGame): string {
   }, text)
 }
 
+const role = ({ lens_id, state }: Finding): string => (state === 'material' ? 'Stands out: build the story on this.'
+  : lens_id === 'injuries' ? 'Context: who is out. Do not build the story on it or call it an edge for the other team.'
+    : 'Context: nothing unusual here, so do not oversell it.')
+
 export function buildStoryPrompt({ game, findings, outcomeIds }: StoryInput): { system: string; user: string } {
   const used = storyFindings(findings)
   if (used.length === 0) throw new Error('No finding has facts, so there is nothing to write a story from')
@@ -189,7 +193,7 @@ export function buildStoryPrompt({ game, findings, outcomeIds }: StoryInput): { 
   const side = (team: TeamCode | null) => team === home_team ? 'home' : team === away_team ? 'away' : null
 
   const blocks = used.map(finding => [
-    `lens_id: ${finding.lens_id} (${LENS_LABELS[finding.lens_id]}). ${finding.state === 'material' ? 'Stands out: build the story on this.' : 'Context: nothing unusual here, so do not oversell it.'}`,
+    `lens_id: ${finding.lens_id} (${LENS_LABELS[finding.lens_id]}). ${role(finding)}`,
     ...finding.facts.map(({ id, label, text, team }) => {
       const means = rankMeaning(text, id)
       return JSON.stringify({ id, label: withoutQuarterbacks(label, game), text, team: side(team), ...(means && { means }) })

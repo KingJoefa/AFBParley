@@ -56,13 +56,14 @@ function Numbers({ facts }: { facts: Fact[] }) {
   )
 }
 
-function StandoutRow({ finding }: { finding: Finding }) {
+// Also used for Injuries, without the highlight: who is out should never need a tap.
+function OpenRow({ finding }: { finding: Finding }) {
   const label = LENS_LABELS[finding.lens_id]
   return (
     <li className="grid gap-x-5 gap-y-2 px-4 py-4 sm:grid-cols-[7rem_minmax(0,1fr)] sm:px-5">
       <h4 className="font-display text-lg font-semibold leading-tight">{label}</h4>
       <div className="min-w-0">
-        <p className="font-medium"><mark>{finding.headline}</mark></p>
+        <p className="font-medium">{finding.state === 'material' ? <mark>{finding.headline}</mark> : finding.headline}</p>
         <p className="mt-1 max-w-prose text-[0.95rem] text-soft">{finding.detail}</p>
         {finding.caveats.map(caveat => (
           <p key={caveat} className="mt-1 max-w-prose text-[0.95rem]">{caveat}</p>
@@ -329,7 +330,7 @@ export default function GameSheet({ item, scripts, saved, onChange }: {
               {loaded || failed ? 'Nothing we checked stands out in this game.' : 'Nothing stands out so far.'}
             </li>
           )}
-          {material.map(finding => <StandoutRow key={finding.lens_id} finding={finding} />)}
+          {material.map(finding => <OpenRow key={finding.lens_id} finding={finding} />)}
           {!loaded && (
             <li className="flex min-h-[3.25rem] flex-wrap items-center gap-x-4 px-4 py-1 text-[0.95rem] text-soft sm:px-5">
               <p role={failed ? 'alert' : 'status'}>
@@ -343,7 +344,9 @@ export default function GameSheet({ item, scripts, saved, onChange }: {
               )}
             </li>
           )}
-          {quiet.map(finding => <QuietRow key={finding.lens_id} finding={finding} />)}
+          {quiet.map(finding => (finding.lens_id === 'injuries'
+            ? <OpenRow key={finding.lens_id} finding={finding} />
+            : <QuietRow key={finding.lens_id} finding={finding} />))}
           {missing.length > 0 && (
             <li className="space-y-1 px-4 py-4 text-[0.95rem] text-soft sm:px-5">
               {missing.map(finding => (
