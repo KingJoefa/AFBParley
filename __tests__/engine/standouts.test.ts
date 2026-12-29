@@ -9,7 +9,8 @@ describe('standouts', () => {
       const sheet = runLenses({ game, weather: null, weatherNote: null }, [...LENS_IDS])
         .filter(finding => finding.state === 'material' && finding.lens_id !== 'weather')
         .map(finding => finding.lens_id)
-      expect(standouts(game)).toEqual(sheet)
+      expect([...standouts(game)].sort()).toEqual(sheet.sort())
+      expect(standouts(game)).not.toContain('injuries')
     }
     expect(SAMPLE_WEEK.games.some(game => standouts(game).length > 0)).toBe(true)
   })
@@ -44,8 +45,14 @@ describe('sheetOrder', () => {
     return [...material, ...quiet].map(one => one.lens_id)
   }
 
+  it('leads with who is out, next man up and pace', () => {
+    expect(rows(LENS_IDS.map(id => finding(id, id === 'injuries' ? 'quiet' : 'material')))).toEqual(
+      ['roles', 'pace', 'pressure', 'blitz', 'efficiency', 'playcalling', 'bigplays', 'weather', 'injuries'])
+    expect(rows(LENS_IDS.map(id => finding(id, 'quiet'))).slice(0, 4)).toEqual(['weather', 'injuries', 'roles', 'pace'])
+  })
+
   it('puts weather in the same place whether or not it stands out', () => {
-    const expected = ['pressure', 'blitz', 'weather', 'efficiency', 'pace']
+    const expected = ['pressure', 'blitz', 'weather', 'pace', 'efficiency']
     expect(rows([finding('weather', 'quiet'), ...others])).toEqual(expected)
     expect(rows([finding('weather', 'material'), ...others])).toEqual(expected)
   })
@@ -56,6 +63,12 @@ describe('chosenLenses', () => {
 
   it('starts from what stands out plus efficiency', () => {
     expect(chosenLenses(findings, {})).toEqual(['efficiency', 'weather'])
+  })
+
+  it('tells the writer who is out, unless the reader says no', () => {
+    const filed = [finding('efficiency', 'quiet'), finding('injuries', 'quiet')]
+    expect(chosenLenses(filed, {})).toEqual(['efficiency', 'injuries'])
+    expect(chosenLenses(filed, { injuries: false })).toEqual(['efficiency'])
   })
 
   it('lets the reader override either way, but never uses a lens without data', () => {

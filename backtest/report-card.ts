@@ -5,6 +5,7 @@ import { runLenses } from '@/engine/lenses'
 import { bigplaysClaims } from '@/engine/lenses/bigplays'
 import { blitzClaims } from '@/engine/lenses/blitz'
 import { efficiencyEdge } from '@/engine/lenses/efficiency'
+import { shortHanded } from '@/engine/lenses/injuries'
 import { expectedExtraPlays } from '@/engine/lenses/pace'
 import { playcallingClaims } from '@/engine/lenses/playcalling'
 import { pressureClaims } from '@/engine/lenses/pressure'
@@ -147,15 +148,14 @@ export function casesOf(season: Replayed[]): { cases: Map<Replayed, Case[]>; fav
     }
 
     if (stood.get('injuries') !== 'no_data') {
-      const hurt = runLenses(input, ['injuries'])[0]
+      const hurt = shortHanded(input)
       for (const side of sides) {
         const { features } = week[side]
         const mine = value[side].all
         const theirs = value[other(side)].all
         if (!features?.off_epa || !features.def_epa || mine === null || theirs === null) continue
         const usual = features.off_epa.value - features.def_epa.value
-        // The headline names every short-handed team and nobody else.
-        const fired = hurt.state === 'material' && hurt.headline.includes(name(side))
+        const fired = hurt.includes(side)
         cases.push({ lens: 'injuries', fired, team: name(side), hit: mine - theirs < usual, who: name(side), got: points(mine - theirs), bar: points(usual) })
       }
     }
@@ -191,7 +191,7 @@ async function main() {
     Object.assign(lenses.efficiency, { shortcut: favorites.filter(Boolean).length / Math.max(favorites.length, 1), shortcutN: favorites.length })
     const rows = games.map(game => {
       const { game: { game_id, week, away_team, home_team }, line } = game.input.game
-      const findings = runLenses(game.input, LENS_IDS).filter(finding => finding.state === 'material')
+      const findings = runLenses(game.input, LENS_IDS).filter(finding => finding.state === 'material' || (finding.lens_id === 'injuries' && shortHanded(game.input).length > 0))
       return {
         game_id, week, away: nickname(away_team), home: nickname(home_team), score: [game.away, game.home], line,
         angles: findings.map(({ lens_id, headline, detail }) => ({

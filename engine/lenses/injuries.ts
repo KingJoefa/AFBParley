@@ -2,7 +2,10 @@
 // they play. Quarterbacks belong to the efficiency lens. Questionable players are
 // mentioned but never decide anything.
 //
-// The threshold comes from the 2021-24 distribution, not from results: a team
+// It never stands out. Short-handed teams played about as well as usual, in 2026 and in
+// 2013-25 (backtest/RESULTS.md, "Report card"), so who is out is context, not an edge.
+//
+// What counts as short-handed comes from the 2021-24 distribution, not from results: a team
 // missing 2.25 full-time players' worth of snaps, or two starters from the same
 // position group, happens in about 24% of regular-season games from Week 5 on.
 //
@@ -183,6 +186,9 @@ function headline(hurt: Report[]): string {
   return `The ${nickname(team)} ${verb} without ${what}.`
 }
 
+/** Teams missing an unusual number of regular starters. For the backtest and report card. */
+export const shortHanded = (input: LensInput): ('home' | 'away')[] => reports(input).filter(report => report.hurt).map(report => report.key)
+
 export const injuries: Lens = input => {
   const both = reports(input)
   const ordered = [...both].sort((a, b) => Number(b.hurt) - Number(a.hurt) || b.weight - a.weight)
@@ -194,7 +200,7 @@ export const injuries: Lens = input => {
   }
   return {
     lens_id: 'injuries',
-    state: hurt.length ? 'material' : 'quiet',
+    state: 'quiet',
     headline: headline(hurt),
     detail: ordered.map(describe).join(' '),
     facts: ordered.flatMap(factsOf),
@@ -204,6 +210,7 @@ export const injuries: Lens = input => {
         ? [`Quarterback ${quarterback.player} (${nickname(team)}, ${STATUS_TEXT[quarterback.status]}) is not in this count.`]
         : [])),
       'Players on injured reserve are not counted.',
+      ...(hurt.length ? ['In past seasons, teams this short-handed played about as well as they usually do.'] : []),
     ],
   }
 }

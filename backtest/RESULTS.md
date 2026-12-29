@@ -189,7 +189,7 @@ The fit check compares two things in the same game: a player beating his own sea
 | Injuries | 21 of 50 | 50% | 50% of 675 | 49% | | Rework: being short-handed made no difference we could find |
 | Weather | no recorded weather | | 64% of 245 | 49% | | Cannot be graded this season |
 
-Separate Python code recounted all 261 results for 2026 from the raw files and agreed on every one. This is not a blind test: several angles were chosen after seeing most of 2026. No threshold was changed.
+Separate Python code recounted all 261 results for 2026 from the raw files and agreed on every one. This is not a blind test: several angles were chosen after seeing most of 2026. No threshold was changed. Since 2026-12-29 Injuries no longer stands out on the site; its row in "How often each lens is material" is how often a team is short-handed.
 
 ## Thresholds and how they were set
 
